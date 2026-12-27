@@ -12,7 +12,7 @@
 | 发布者 | [rock-ttml](https://github.com/rock-ttml) |
 | 许可证 | [AGPL-3.0](LICENSE) |
 | 运行平台 | 浏览器（手机 / 平板 / 电脑），支持 PWA 装机与离线使用 |
-| 官方网站 | https://rock-ttml.github.io/ttml-editor/ |
+| 在线使用 | [rock-ttml.github.io/ttml-editor](https://rock-ttml.github.io/ttml-editor/) |
 
 
 <p align="center">
@@ -29,7 +29,7 @@ TTML Editor 是浏览器里就能用的歌词编辑工具：载入歌曲或歌�
 
 | 方式 | 说明 |
 | --- | --- |
-| [在线使用](https://rock-ttml.github.io/ttml-editor/) | 官方网站直接打开，无需安装，始终为最新版 |
+| [在线使用](https://rock-ttml.github.io/ttml-editor/) | 浏览器直接打开，无需安装，始终为最新版 |
 | [下载最新版 v3.0.8](https://github.com/rock-ttml/ttml-editor/releases/latest) | 单文件 HTML，下载后双击离线使用；旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
 | PWA 装机 | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
 
@@ -42,7 +42,7 @@ TTML Editor 是浏览器里就能用的歌词编辑工具：载入歌曲或歌�
 ## 目录
 
 - [下载与安装](#下载与安装) · [系统要求](#系统要求) · [快速开始](#快速开始) · [能做什么](#能做什么) · [工作流](#工作流) · [技术栈](#技术栈) · [架构](#架构) · [本地开发](#本地开发)
-- [部署与版本](#部署与版本) · [更新日志](#更新日志) · [鸣谢](#鸣谢) · [联系](#联系) · [支持渠道](#支持渠道) · [开源与贡献](#开源与贡献)
+- [部署与版本](#部署与版本) · [更新日志](#更新日志) · [鸣谢](#鸣谢) · [支持渠道](#支持渠道) · [开源与贡献](#开源与贡献)
 
 ## 快速开始
 
@@ -182,9 +182,6 @@ python3 -m http.server 8000
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
 | EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
 | [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v3.0.8 单文件下载，旧版保留 |
-| [使用须知](https://rock-ttml.github.io/ttml-editor/notice.html) | 用法、打轴说明、版权与词库来源、联系方式 |
-| [歌词仓库](https://github.com/rock-ttml/ttml-lyrics) | 一键贡献与免登录搜索 |
-| [Wiki](https://github.com/rock-ttml/ttml-editor/wiki) | 快速开始、注音翻译、打轴、贡献、常见问题 |
 | Packages | 容器镜像与 npm 包随发行版自动同步 |
 
 ## 更新日志
@@ -219,7 +216,7 @@ v3.0.8 之后未发版的更新（34 项）：
 
 词库来源与授权细节见使用须知版权节。
 
-## 联系
+## 支持渠道
 
 <p align="center">
   <a href="mailto:rockdev2003@gmail.com"><img alt="邮箱" src="assets/buttons/email-v3.svg" height="36"></a>
@@ -230,26 +227,18 @@ v3.0.8 之后未发版的更新（34 项）：
   <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
 </p>
 
-## 支持渠道
-
 | 渠道 | 用途 |
 | --- | --- |
 | [使用须知](https://rock-ttml.github.io/ttml-editor/notice.html) / [Wiki](https://github.com/rock-ttml/ttml-editor/wiki) | 用法说明、打轴教程、常见问题 |
 | [GitHub Issue](https://github.com/rock-ttml/ttml-editor/issues/new/choose) | Bug 报告与功能建议（带版本、设备 / 浏览器、复现步骤与样本） |
-| [Telegram](https://t.me/ttmlxiugai) | 动态与交流 |
-| 邮箱 rockdev2003@gmail.com | 安全问题与私下联系（见 [SECURITY.md](SECURITY.md)） |
+| 安全问题 | 不要公开开 Issue，见 [SECURITY.md](SECURITY.md)；其余见 [SUPPORT.md](SUPPORT.md) |
 
-
-- 先看[使用须知](https://rock-ttml.github.io/ttml-editor/notice.html)与 [Wiki 常见问题](https://github.com/rock-ttml/ttml-editor/wiki)；刷新后仍是旧版，先清浏览器缓存再试。
-- 安全问题不要公开开 Issue，见 [SECURITY.md](SECURITY.md)；其余支持渠道见 [SUPPORT.md](SUPPORT.md)。
+- 刷新后仍是旧版，先清浏览器缓存再试。
 - 引用本项目可用仓库页的「Cite this repository」（[CITATION.cff](CITATION.cff)）。
 
 ## 开源与贡献
 
-本项目以 [AGPL-3.0](LICENSE) 许可证开源：改了对外提供服务，须公开源码。
-
 - 贡献代码：[贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md)
-- 报告问题：[Issue](https://github.com/rock-ttml/ttml-editor/issues/new/choose) · 安全问题见 [SECURITY.md](SECURITY.md)
 - 更新记录：[CHANGELOG.md](CHANGELOG.md) · [发行版](https://github.com/rock-ttml/ttml-editor/releases)
 - 歌词贡献不用写代码：工具里登录 GitHub 一键贡献即可；代码贡献先看贡献指南，注音逐段对齐、歌词板隔离等硬规格不要改坏
 
