@@ -2695,27 +2695,84 @@ html body #llmBox .llm-pie::after{inset:12px!important;background:#1f1f22!import
     shareBtn.type = "button";
     shareBtn.className = "pv-ctl";
     shareBtn.setAttribute("aria-label", "分享当前行定位链接");
-    shareBtn.title = "分享当前行（仓库里的歌）";
+    shareBtn.title = "分享歌词板（自动截屏并下载图片）"; /* pv-share-shot-20261227 */
     shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.2 10.8 7-4M8.2 13.2l7 4"/></svg>';
     pvControls.appendChild(shareBtn);
-    shareBtn.addEventListener("click", function () {
-      var f = activeFile();
-      if (!f) { if (typeof toast === "function") toast("先载入一首歌"); return; }
-      if (/示例歌|粘贴/.test(f.name)) {
-        if (typeof toast === "function") toast("分享定位只对仓库里已有的歌，本地歌不上传");
-        return;
-      }
-      var seek = $("pvSeek");
-      var t = seek ? Math.round(parseFloat(seek.value || "0")) : 0;
-      var url = location.origin + location.pathname +
-        "?preview=" + encodeURIComponent(f.name) + "&t=" + t;
-      function done() { if (typeof toast === "function") toast("已复制定位链接，打开直达这一行附近"); }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done).catch(function () {
-          window.prompt("复制这个链接", url);
+    function shareShot() {
+      var panel = document.getElementById("previewPanel");
+      var lines = panel ? Array.from(panel.querySelectorAll(".pv-line")) : [];
+      if (!lines.length) { if (typeof toast === "function") toast("先载入歌词再分享"); return; }
+      var ai = lines.findIndex(function (el) { return el.classList.contains("active"); });
+      if (ai < 0) ai = 0;
+      var picked = lines.slice(Math.max(0, ai - 2), ai + 4);
+      var meta = panel.querySelector(".pv-meta");
+      var metaLines = meta ? meta.innerText.split("\n").map(function (x) { return x.trim(); }).filter(Boolean) : [];
+      var f = typeof activeFile === "function" ? activeFile() : null;
+      var title = metaLines[0] || (f ? f.name.replace(/\.[^.]+$/, "") : "歌词");
+      var artist = metaLines[1] || "";
+      var W = 1080, H = 1350, cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var c = cv.getContext("2d");
+      var g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#17171d"); g.addColorStop(.55, "#0b0b10"); g.addColorStop(1, "#1d1114");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = "#ff3b30"; c.fillRect(72, 76, 56, 8);
+      function wrap(text, font, maxW) {
+        c.font = font; var out = [], cur = "";
+        Array.from(text || "").forEach(function (ch) {
+          if (c.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; }
+          else cur += ch;
         });
-      } else window.prompt("复制这个链接", url);
-    });
+        if (cur) out.push(cur);
+        return out.slice(0, 3);
+      }
+      function drawText(text, x, y, font, color, maxW, lh) {
+        c.font = font; c.fillStyle = color; c.textBaseline = "top";
+        wrap(text, font, maxW).forEach(function (ln, i) { c.fillText(ln, x, y + i * lh); });
+        return y + Math.max(1, wrap(text, font, maxW).length) * lh;
+      }
+      var y = 112;
+      y = drawText(title, 72, y, "800 56px MiSans,system-ui,sans-serif", "#fff", W - 300, 68);
+      if (artist) y = drawText(artist, 72, y + 6, "500 34px MiSans,system-ui,sans-serif", "rgba(255,255,255,.68)", W - 300, 44);
+      var cover = panel.querySelector(".pv-cover img");
+      if (cover && cover.complete && cover.naturalWidth && /^(data:|blob:)/.test(cover.src)) {
+        try {
+          c.save(); c.beginPath();
+          if (c.roundRect) c.roundRect(W - 212, 96, 140, 140, 24); else c.rect(W - 212, 96, 140, 140);
+          c.clip(); c.drawImage(cover, W - 212, 96, 140, 140); c.restore();
+        } catch (e) {}
+      }
+      y = Math.max(y + 54, 330);
+      picked.forEach(function (el) {
+        var main = el.querySelector(".pv-main");
+        var roman = el.querySelector(".pv-roman");
+        var tr = el.querySelector(".pv-tr");
+        var bg = el.querySelector(".pv-bg");
+        var active = el.classList.contains("active");
+        if (roman && roman.innerText.trim())
+          y = drawText(roman.innerText.trim(), 72, y, "500 27px MiSans,system-ui,sans-serif", "rgba(255,255,255,.72)", W - 144, 36) + 2;
+        y = drawText(main ? main.innerText.trim() : el.innerText.trim(), 72, y,
+          (active ? "800 58px" : "650 42px") + " MiSans,system-ui,sans-serif",
+          active ? "#fff" : "rgba(255,255,255,.58)", W - 144, active ? 72 : 56) + 6;
+        if (bg && bg.innerText.trim())
+          y = drawText(bg.innerText.trim(), 72, y, "500 29px MiSans,system-ui,sans-serif", "rgba(255,179,171,.85)", W - 144, 38) + 2;
+        if (tr && tr.innerText.trim())
+          y = drawText(tr.innerText.trim(), 72, y, "500 29px MiSans,system-ui,sans-serif", "rgba(255,255,255,.78)", W - 144, 38) + 2;
+        y += active ? 30 : 20;
+      });
+      c.font = "600 27px MiSans,system-ui,sans-serif"; c.fillStyle = "rgba(255,255,255,.55)";
+      c.fillText("TTML 修改 · 歌词板", 72, H - 78);
+      cv.toBlob(function (blob) {
+        if (!blob) { if (typeof toast === "function") toast("截屏生成失败"); return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = title.replace(/[\\/:*?"<>|]/g, " ").trim() + "-歌词板.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        if (typeof toast === "function") toast("歌词板图片已生成，开始下载");
+      }, "image/png");
+    }
+    shareBtn.addEventListener("click", shareShot);
   }
   /* 打开分享链接：t 参数定位播放进度 */
   try {
