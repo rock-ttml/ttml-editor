@@ -5640,5 +5640,11 @@ html body #llmBox.llm-box.llm-box.llm-box.llm-box.llm-box.llm-box:not(.collapsed
 html body #llmBox .llm-sheet-handle.llm-sheet-handle.llm-sheet-handle{width:calc(100% + 30px)!important;margin:-8px -15px 0!important;height:30px!important;min-height:30px!important;top:-8px!important;background:transparent!important;background-image:none!important;border:none!important;border-radius:24px 24px 0 0!important;box-shadow:none!important;outline:none!important}
 html body #llmBox .llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head{margin:0 -15px!important;padding:12px 16px!important;background:rgba(22,22,24,.97)!important;background-image:none!important;backdrop-filter:blur(20px) saturate(1.5)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;box-shadow:none!important;outline:none!important}
 </style>
+<style id="llm-popup-sticky-fix-20261227">
+/* 大模型弹窗粘性标题上下透字修复(用户2026-12-27截图):滚动容器padding-top:8px使sticky标题top:0停在距弹窗顶9px处,上方透明把手区露出滚动中的档位卡图标与文字,标题下沿同卡被切成两截。去掉容器上内边距并把把手上边距归零(初始布局不变),标题贴弹窗顶边粘住、左右齐边,毛玻璃实底完整覆盖;饼图不动,.llm-pie background不加!important */
+html body #llmBox.llm-box.llm-box.llm-box.llm-box.llm-box.llm-box.llm-box:not(.collapsed){padding-top:0!important}
+html body #llmBox .llm-sheet-handle.llm-sheet-handle.llm-sheet-handle.llm-sheet-handle{width:calc(100% + 32px)!important;margin:0 -16px!important;top:0!important}
+html body #llmBox .llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head{position:sticky!important;top:0!important;z-index:100!important;margin:0 -16px!important;padding:12px 16px!important;background:rgba(22,22,24,.98)!important;background-image:none!important;backdrop-filter:blur(20px) saturate(1.5)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;box-shadow:0 14px 28px -18px rgba(0,0,0,.85)!important;outline:none!important}
+</style>
 </body>
 </html>
