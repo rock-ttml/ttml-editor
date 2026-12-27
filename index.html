@@ -529,6 +529,34 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 
 
 </style>
+<style id="tap-scroll-complete-20261227">
+/* 打轴播放划不动+显示不完整(用户2026-12-27截图77605):列表touch-action pan-y手势直达;
+   演唱者行换行完整(撤销/重做不截);面板压缩给列表让高,背景行完整可见字格不裁 */
+.lt-tap-list{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:10px;padding-bottom:28px;min-height:0}
+.lt-tap-singers{flex-wrap:wrap;overflow:visible;row-gap:4px}
+.lt-tap-singers .undo{margin-left:0}
+.lt-tap-main{grid-template-rows:minmax(0,1fr) auto;gap:6px;padding-top:6px}
+.lt-tap-panel{max-height:48dvh}
+.lt-tap-line{scroll-margin-top:8px}
+@media (max-width:560px){
+.lt-tap-meta{padding:2px 2px 4px}.lt-tap-cover{width:30px;height:30px}
+.lt-tap-singers{padding-top:3px}
+.lt-tap-panel{max-height:50dvh;padding-top:5px}
+.lt-tap-modes{margin-bottom:2px}.lt-tap-seg button{min-height:30px;padding:4px 12px}
+.lt-tap-check{min-height:30px}
+.lt-tap-cursorinfo{min-height:14px;font-size:11.5px}
+.lt-tap-cur{font-size:13.5px;min-height:18px}
+.lt-tap-progress{margin:1px 0 4px}
+.lt-tap-playrow{margin-top:4px;gap:7px}
+.lt-tap-playrow [data-tap=pause],.lt-tap-playrow [data-tap=tools]{min-height:36px;padding:0 13px}
+.lt-tap-wave{height:34px}
+.lt-tap-ops{margin-top:6px}.lt-tap-ops button{min-height:46px}
+.lt-tap-sub{margin-top:5px}.lt-tap-sub button{min-height:30px}
+.lt-tap-line{padding:6px 10px 6px 38px}
+.lt-tap-bg{margin-top:5px}
+}
+@media (min-width:900px){.lt-tap-main{grid-template-rows:minmax(0,1fr)}.lt-tap-panel{max-height:calc(100dvh - 150px)}}
+</style>
 </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="glassBend" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="11" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" /></filter></defs></svg>
@@ -3345,7 +3373,7 @@ document.addEventListener("click",function(e){
    重叠声部/间奏被压掉、背景时间被一起 remap、退行不恢复、结束点目标含糊、无逐字打点。
    新逻辑：逐字逐 span 打点、下一字自动收尾（长音也可点结束）；逐行保留字内相对比例，
    原本重叠的声部不强行收尾；背景绝对时间不动；退字/退行用历史快照精确恢复。 */
-var tap={open:false,mode:"word",idx:0,widx:0,snapshot:null,rate:1,autoClose:true,history:[],awaiting:null,done:{},fileKey:"",timer:null,hint:"touch",splitUndo:null,genWas:false,playIdx:-1,playWidx:-1,started:false,target:"main",bgWidx:0,bgEdit:-1,dirty:false,_scrollAnim:null,_tick:0,_userScrollAt:0,_autoScrollAt:0,_lineEls:null,_wordEls:null};
+var tap={open:false,mode:"word",idx:0,widx:0,snapshot:null,rate:1,autoClose:true,history:[],awaiting:null,done:{},fileKey:"",timer:null,hint:"touch",splitUndo:null,genWas:false,playIdx:-1,playWidx:-1,started:false,target:"main",bgWidx:0,bgEdit:-1,dirty:false,_scrollAnim:null,_tick:0,_userScrollAt:0,_autoScrollAt:0,_userScrolling:false,_suppressClickUntil:0,_gestureY:null,_lineEls:null,_wordEls:null};
 var tapEl=null;
 function tapLines(){return lines()||[];}
 function tapMain(l){return mainOf(l)||"";}
@@ -3444,14 +3472,16 @@ function tapSyncToPlay(){
 }
 function tapScrollListTo(el,force){
   var list=tapEl.querySelector("[data-tap-list]");if(!list||!el)return;
-  if(!force&&Date.now()-tap._userScrollAt<4000)return;
+  if(force){tap._userScrollAt=0;tap._userScrolling=false;}
+  else if(tap._userScrolling||Date.now()-tap._userScrollAt<4000)return;
   var lr=list.getBoundingClientRect(),er=el.getBoundingClientRect();
-  var target=list.scrollTop+(er.top-lr.top)-list.clientHeight*0.38;
+  var target=list.scrollTop+(er.top-lr.top)-list.clientHeight*0.22;
   target=Math.max(0,Math.min(target,list.scrollHeight-list.clientHeight));
   if(tap._scrollAnim)cancelAnimationFrame(tap._scrollAnim);
   if(force){list.scrollTop=target;return;}
   var last=performance.now();
   var step=function(now){
+    if(tap._userScrolling||Date.now()-tap._userScrollAt<4000){tap._scrollAnim=null;return;}
     var dt=Math.min(50,now-last);last=now;
     var diff=target-list.scrollTop;
     if(Math.abs(diff)<0.6){list.scrollTop=target;tap._scrollAnim=null;return;}
@@ -3602,7 +3632,25 @@ function buildTap(){
     if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));}catch(err){}tapSyncClock();tapFollow(true);}
   });
   var tapListEl=tapEl.querySelector("[data-tap-list]");
-  ["wheel","touchmove"].forEach(function(ev){tapListEl.addEventListener(ev,function(){tap._userScrollAt=Date.now();},{passive:true});});
+  /* 播放中手动划列表立即生效:手势一开始就取消自动滚动动画并暂停跟随,
+     松手后4秒或点「同步播放」再恢复;自动滚动与手势绝不双写scrollTop */
+  var tapGestureStart=function(y){tap._userScrolling=true;tap._userScrollAt=Date.now();tap._gestureY=(typeof y==="number"?y:null);
+    if(tap._scrollAnim){cancelAnimationFrame(tap._scrollAnim);tap._scrollAnim=null;}};
+  var tapGestureMove=function(y){tap._userScrollAt=Date.now();
+    if(tap._gestureY!==null&&typeof y==="number"&&Math.abs(y-tap._gestureY)>8)tap._suppressClickUntil=Date.now()+350;};
+  var tapGestureEnd=function(){tap._userScrolling=false;tap._userScrollAt=Date.now();tap._gestureY=null;};
+  tapListEl.addEventListener("touchstart",function(e){tapGestureStart(e.touches&&e.touches[0]?e.touches[0].clientY:null);},{passive:true});
+  tapListEl.addEventListener("touchmove",function(e){tapGestureMove(e.touches&&e.touches[0]?e.touches[0].clientY:null);},{passive:true});
+  ["touchend","touchcancel"].forEach(function(ev){tapListEl.addEventListener(ev,tapGestureEnd,{passive:true});});
+  tapListEl.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")tapGestureStart(e.clientY);},{passive:true});
+  tapListEl.addEventListener("pointermove",function(e){if(tap._userScrolling)tapGestureMove(e.clientY);},{passive:true});
+  ["pointerup","pointercancel"].forEach(function(ev){tapListEl.addEventListener(ev,function(){if(tap._userScrolling)tapGestureEnd();},{passive:true});});
+  tapListEl.addEventListener("wheel",function(){tapGestureStart(null);tap._suppressClickUntil=Date.now()+350;
+    clearTimeout(tapListEl._wheelEnd);tapListEl._wheelEnd=setTimeout(tapGestureEnd,180);},{passive:true});
+  /* 滑动后误触字格点选拦截:位移>8px的点击不算点字 */
+  tapEl.addEventListener("click",function(e){
+    if(Date.now()<tap._suppressClickUntil&&e.target.closest("[data-tap-list]")){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
+  },true);
   tapEl.querySelector("[data-tap-timeline]").addEventListener("click",function(e){
     var tl=e.currentTarget,r=tl.getBoundingClientRect(),a=audioEl();
     if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));}catch(err){}tapSyncClock();tapFollow(true);}
