@@ -21,7 +21,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '更新日志自动更新') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # release 事件默认检出 tag 的分离 HEAD，git push 会失败；固定检出 main
           ref: main
