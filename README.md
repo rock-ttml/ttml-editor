@@ -174,7 +174,21 @@ python3 -m http.server 8000
 ## 更新日志
 
 <!-- changelog:start -->
-v3.0.8 之后未发版的更新见[提交记录](https://github.com/rock-ttml/ttml-editor/commits/main)。
+v3.0.8 之后未发版的更新（29 项）：
+
+- `2026-12-27 17:23` README 去掉 SVG 卡片，改纯文字标题
+- `2026-12-27 16:58` README 卡片化繁为简：hero/发行/板块/更新日志卡精简
+- `2026-12-27 16:58` ci: sync lyrics from rock-ttml/ttml-lyrics
+- `2026-12-27 16:57` ci: update image source repository to rock-ttml/ttml-editor
+- `2026-12-27 16:54` 清理残余 ttml-xiu-gai 字样改 TTML Editor（偏好导入保留旧标识兼容）
+- `2026-12-27 16:53` 完善仓库可填项：支持/引用/模板配置/Dependabot 与 README 目录徽章
+- `2026-12-27 16:38` README 更像码农开源项目：技术栈、架构、本地开发与徽章行
+- `2026-12-27 16:09` README 其余各节补完整
+- `2026-12-27 16:09` 补全 README 鸣谢参考仓库
+- `2026-12-27 16:08` 补完整 README 翻译与大模型一节
+- `2026-12-27 15:41` README 加版本/许可证/Stars 徽章
+- `2026-12-27 15:32` README 卡片加 TTML LOGO
+- 还有 17 项，见提交记录。
 <!-- changelog:end -->
 
 ## 鸣谢
