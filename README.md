@@ -1,4 +1,8 @@
-# TTML Editor
+<p align="center">
+  <a href="https://rock-ttml.github.io/ttml-editor/"><img alt="TTML Editor" src="assets/icon-512.png" width="128"></a>
+</p>
+
+<h1 align="center">TTML Editor</h1>
 
 **TTML 修改** — 逐字歌词编辑工具：注音 · 翻译 · 打轴 · 一键贡献
 
