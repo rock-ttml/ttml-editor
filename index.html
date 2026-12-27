@@ -448,6 +448,7 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 .lt-tap-voicebtns{display:inline-flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .lt-tap-voicebtns button{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:rgba(255,255,255,.72);border-radius:999px;font-size:11.5px;padding:3px 10px;min-height:26px;cursor:pointer}
 .lt-tap-voicebtns button.on{background:rgba(255,59,48,.85);border-color:transparent;color:#fff;font-weight:700}
+.lt-tap-singers>span:first-child{white-space:nowrap;flex:0 0 auto}
 .lt-tap-singers{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:7px 2px 0;font-size:12.5px;color:rgba(255,255,255,.66)}
 .lt-tap-singers .sg{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;color:#fff;background:rgba(255,255,255,.06);white-space:nowrap;flex:0 0 auto}
 .lt-tap-singers button{white-space:nowrap;flex:0 0 auto;appearance:none;border:1px dashed rgba(255,255,255,.3);background:none;color:rgba(255,255,255,.8);border-radius:999px;font-size:12.5px;padding:4px 12px;min-height:28px;cursor:pointer}
@@ -503,6 +504,29 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 .lt-tap-words{font-size:21px}
 .lt-tap-panel{align-self:stretch;overflow-y:auto}
 }
+/* editor.amll.dev 清晰度对齐(用户2026-12-27截图,深色保留):字格时间胶囊上绿下红、当前整格高亮选中框、行号左栏、行/音节属性、波形进度 */
+.lt-tap-line{position:relative;padding-left:44px}
+.lt-tap-lmeta .lno{position:absolute;left:10px;top:14px;font-size:17px;font-weight:800;color:rgba(255,255,255,.75)}
+.lt-tap-line.playing .lno,.lt-tap-line.cur .lno{color:#ff8a80}
+.lt-tap-words{display:flex;flex-wrap:wrap;gap:2px}
+.lt-tap-word,.lt-tap-bgword{min-width:52px;padding:4px 4px 5px;border-radius:10px;background:rgba(255,255,255,.03)}
+.lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:20px;font-weight:700;line-height:1.35}
+.lt-tap-wtime{background:rgba(74,222,128,.18);color:#4ade80;border-radius:6px;padding:1px 5px;font-size:9.5px}
+.lt-tap-wend{background:rgba(255,59,48,.16);color:#ff8a80;border-radius:6px;padding:1px 5px;font-size:9.5px}
+.lt-tap-word.cur,.lt-tap-bgword.cur{background:rgba(255,59,48,.2);border-color:#ff3b30;outline:1.5px solid rgba(255,59,48,.65);outline-offset:1px}
+.lt-tap-word.play,.lt-tap-bgword.play{background:rgba(74,222,128,.16)}
+.lt-tap-bg .bgwords{display:flex;flex-wrap:wrap;gap:2px}
+.lt-tap-props{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.lt-tap-props h4{margin:0 0 6px;font-size:12px;color:rgba(255,255,255,.55);font-weight:700}
+.lt-tap-props label{display:flex;align-items:center;gap:7px;font-size:13.5px;min-height:30px;cursor:pointer}
+.lt-tap-props input[type=checkbox]{width:18px;height:18px;accent-color:#ff3b30}
+.lt-tap-props .fld{display:grid;grid-template-columns:64px 1fr;gap:7px;align-items:center;font-size:13px;margin-bottom:6px}
+.lt-tap-props .fld input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:9px;color:#fff;padding:7px 9px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.lt-tap-wave{position:relative;height:38px;border-radius:10px;background:rgba(255,255,255,.045);overflow:hidden;cursor:pointer;min-width:0}
+.lt-tap-wave canvas{width:100%;height:100%;display:block}
+.lt-tap-wave .head{position:absolute;top:0;bottom:0;width:2px;background:#ff3b30;box-shadow:0 0 8px rgba(255,59,48,.8)}
+@media (max-width:560px){.lt-tap-line{padding-left:38px}.lt-tap-lmeta .lno{left:7px;font-size:15px}.lt-tap-word,.lt-tap-bgword{min-width:46px}.lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:18px}}
+
 
 </style>
 </head>
@@ -3479,7 +3503,7 @@ function buildTap(){
     +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose checked>自动收尾</label><label class="lt-tap-check"><input type="checkbox" data-tap-wtime checked>字上时间</label><span class="lt-note" data-tap-info></span></div>'
     +'<div class="lt-tap-cursorinfo" data-tap-cursorinfo></div><div class="lt-tap-cur" data-tap-cur></div><div class="lt-tap-next" data-tap-next></div>'
     +'<div class="lt-tap-progress"><i data-tap-prog></i></div>'
-    +'<div class="lt-tap-playrow"><button type="button" data-tap="pause">▶ 播放</button><input type="range" min="0" max="1000" value="0" data-tap-seek aria-label="播放进度"><span class="lt-tap-mstime"><span data-tap-curtime>0:00.000</span> / <span data-tap-dur>0:00</span></span><button type="button" data-tap="tools" aria-expanded="false">工具 ▾</button></div>'
+    +'<div class="lt-tap-playrow"><button type="button" data-tap="pause">▶ 播放</button><div class="lt-tap-wave" data-tap-wave title="波形进度：点任意位置跳转"><canvas width="600" height="76"></canvas><div class="head" data-tap-wavehead></div></div><input type="range" min="0" max="1000" value="0" data-tap-seek aria-label="播放进度" hidden><span class="lt-tap-mstime"><span data-tap-curtime>0:00.000</span> / <span data-tap-dur>0:00</span></span><button type="button" data-tap="tools" aria-expanded="false">工具 ▾</button></div>'
     +'<div class="lt-tap-ops"><button type="button" data-tap="prevword" aria-label="上一字" title="上一字">⏮</button><button type="button" data-tap="startonly">起始</button><button type="button" data-tap="hit">连续</button><button type="button" data-tap="end">结束</button><button type="button" data-tap="nextword" aria-label="下一字" title="下一字">⏭</button></div>'
     +'<div class="lt-tap-sub">'
     +'<button type="button" data-tap="syncplay">同步播放</button>'
@@ -3489,6 +3513,20 @@ function buildTap(){
     +'<button type="button" data-tap="undoall">撤销整批</button>'
     +'</div>'
     +'<div class="lt-tap-tools" data-tap-tools hidden>'
+    +'<div class="lt-tap-row"><span class="lt-note">内容</span>'
+    +'<button type="button" class="lt-btn" data-tap-split="all">批量断字</button>'
+    +'<button type="button" class="lt-btn" data-tap="metadata">元数据</button>'
+    +'<button type="button" class="lt-btn" data-tap="findreplace">查找替换</button></div>'
+    +'<div class="lt-tap-props"><div><h4>行属性（当前行）</h4>'
+    +'<label><input type="checkbox" data-tap-prop="duet">对唱行</label>'
+    +'<label><input type="checkbox" data-tap-prop="bgline">背景行</label>'
+    +'<label><input type="checkbox" data-tap-prop="ignore">时轴中忽略</label>'
+    +'<label><input type="checkbox" data-tap-prop="contnext">续至下行</label></div>'
+    +'<div><h4>音节属性（当前字）</h4>'
+    +'<div class="fld"><span>开始时间</span><input type="text" data-tap-syl="begin" placeholder="01:27.395"></div>'
+    +'<div class="fld"><span>结束时间</span><input type="text" data-tap-syl="end" placeholder="01:27.546"></div>'
+    +'<div class="fld"><span>持续时长</span><input type="number" data-tap-syl="dur" placeholder="毫秒"></div>'
+    +'<button type="button" class="lt-btn" data-tap="sylapply">应用音节时间</button></div></div>'
     +'<div class="lt-tap-row"><span class="lt-note">大模型</span>'
     +'<button type="button" class="lt-btn" data-tap-ai="roman-all">整首注音</button>'
     +'<button type="button" class="lt-btn" data-tap-ai="trans-all">整首翻译</button>'
@@ -3543,6 +3581,9 @@ function buildTap(){
     else if(act==="startonly")tapStartOnly();
     else if(act==="addsinger")tapAddSinger();
     else if(act==="redo")tapRedo();
+    else if(act==="metadata")tapMetadata();
+    else if(act==="findreplace")tapFindReplace();
+    else if(act==="sylapply")tapSylApply();
     else if(act==="pause")tapPause();
     else if(act==="syncplay")tapSyncToPlay();
     else if(act==="tools"){var td=tapEl.querySelector("[data-tap-tools]");td.hidden=!td.hidden;b.setAttribute("aria-expanded",String(!td.hidden));b.textContent=td.hidden?"工具 ▾":"工具 ▴";}
@@ -3555,6 +3596,11 @@ function buildTap(){
   });
   tapEl.querySelector("[data-tap-autoclose]").addEventListener("change",function(e){tap.autoClose=e.target.checked;tapShow();});
   tapEl.querySelector("[data-tap-wtime]").addEventListener("change",function(e){tapEl.classList.toggle("hide-wtime",!e.target.checked);});
+  tapEl.querySelectorAll("[data-tap-prop]").forEach(function(cb){cb.addEventListener("change",function(){tapProp(cb.getAttribute("data-tap-prop"),cb.checked);});});
+  tapEl.querySelector("[data-tap-wave]").addEventListener("click",function(e){
+    var r=e.currentTarget.getBoundingClientRect(),a=audioEl();
+    if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));}catch(err){}tapSyncClock();tapFollow(true);}
+  });
   var tapListEl=tapEl.querySelector("[data-tap-list]");
   ["wheel","touchmove"].forEach(function(ev){tapListEl.addEventListener(ev,function(){tap._userScrollAt=Date.now();},{passive:true});});
   tapEl.querySelector("[data-tap-timeline]").addEventListener("click",function(e){
@@ -3699,7 +3745,7 @@ function tapLineHTML(l,i){
     var on=o[0]==="bg"?!!hasBg:(o[0]==="none"?!l.agent:l.agent===o[0]);
     return '<button type="button" class="'+(on?"on":"")+'" data-tap-voice="'+o[0]+'" data-tap-voiceline="'+i+'">'+o[1]+"</button>";
   }).join("");
-  return '<div class="lt-tap-line" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span>L'+(i+1)+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
+  return '<div class="lt-tap-line" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span class="lno">'+(i+1)+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
     +'<div class="lt-tap-words">'+(words||esc(tapMain(l)||"（空行）"))+"</div>"
     +(l.roman?'<div class="lt-tap-roman">'+esc(l.roman)+"</div>":"")
     +(l.translation?'<div class="lt-tap-trans">'+esc(l.translation)+"</div>":"")+bg+"</div>";
@@ -3715,6 +3761,8 @@ function tapSyncClock(){
   tapEl.querySelector("[data-tap=pause]").textContent=a&&!a.paused?"⏸ 暂停":"▶ 播放";
   var ph=tapEl.querySelector("[data-tap-playhead]");
   if(ph&&dur>0)ph.style.left=(cur/dur*100)+"%";
+  var wh=tapEl.querySelector("[data-tap-wavehead]");
+  if(wh&&dur>0)wh.style.left=(cur/dur*100)+"%";
 }
 function tapFollow(force){
   if(!tapEl||!tap.open)return;
@@ -3724,6 +3772,7 @@ function tapFollow(force){
   for(var i=0;i<ls.length;i++){
     var b=parseTime(ls[i].begin),e2=parseTime(ls[i].end);
     if(null===b)continue;
+    if(ls[i]._ignoreSync)continue;
     if(t>=b&&(null===e2||t<e2)){active.push(i);pi=i;}
     else if(t>=b&&pi<0)pi=i; /* 间奏时停在上一行 */
     else if(t>=b&&!active.length)pi=i;
@@ -3796,7 +3845,7 @@ function tapShow(scroll){
   var ls=tapLines(),cur=ls[tap.idx],refs=cur?tapUnitRefs(cur):[],ref=refs[tap.widx];
   var total=tap.mode==="word"?tapTotalUnits():ls.filter(function(l){return tapMain(l).trim();}).length;
   var doneN=tap.mode==="word"?tapDoneCount():Object.keys(tap.done).filter(function(k){return k.indexOf(":line")>0;}).length;
-  tapCursorInfo();
+  tapCursorInfo();tapSyncProps();
   tapEl.querySelectorAll("[data-tap-mode]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tap-mode")===tap.mode);});
   tapEl.querySelector("[data-tap-autoclose]").checked=tap.autoClose;
   tapEl.querySelector("[data-tap=back]").textContent=tap.mode==="word"?"退一字":"退一行";
@@ -3869,7 +3918,7 @@ function openTap(){
   var f=file();tap.fileKey=f?f.name+"|"+ls.length:"";
   tapEl.hidden=false;document.body.classList.add("lt-tap-open");
   var a=audioEl();try{a.playbackRate=tap.rate;}catch(e){}
-  tapRenderList();tapShow(true);
+  tapRenderList();tapShow(true);tapDrawWave();
   if(tap.timer)clearInterval(tap.timer);
   tapFollow(true);
   tap.timer=setInterval(function(){
@@ -4051,6 +4100,105 @@ function tapRedo(){
   var h=tap.redoStack.pop();
   tap.history.push({snap:snap(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting,done:JSON.parse(JSON.stringify(tap.done)),label:"redo"});
   tapRestoreHistory(h);tapRenderList();tapShow(true);toast("已重做");
+}
+function tapSyncProps(){
+  if(!tapEl)return;
+  var ls=tapLines(),cur=ls[tap.idx];if(!cur)return;
+  var set=function(k,v){var el=tapEl.querySelector('[data-tap-prop="'+k+'"]');if(el&&document.activeElement!==el)el.checked=!!v;};
+  set("duet",cur.agent==="v2");set("bgline",!!(cur.bg&&String(cur.bg).trim()));
+  set("ignore",!!cur._ignoreSync);set("contnext",!!cur._contNext);
+  var obj=null;
+  if(tap.target==="bg"){var bu=tapBgUnits(cur);obj=bu[tap.bgWidx];}
+  else{var refs=tapUnitRefs(cur);obj=refs[tap.widx]&&refs[tap.widx].obj;}
+  var put=function(k,v){var el=tapEl.querySelector('[data-tap-syl="'+k+'"]');if(el&&document.activeElement!==el)el.value=v;};
+  if(obj){
+    var b=parseTime(obj.begin),e=parseTime(obj.end);
+    put("begin",null!==b?tapFmtMs(b):"");put("end",null!==e?tapFmtMs(e):"");
+    put("dur",null!==b&&null!==e?Math.round((e-b)*1000):"");
+  }
+}
+function tapProp(kind,on){
+  var ls=tapLines(),cur=ls[tap.idx];if(!cur)return;
+  tap.dirty=true;
+  if(kind==="bgline"){
+    if(on){tap.bgEdit=tap.idx;tapRenderList();tapShow(false);
+      var inp=tapEl.querySelector('[data-bgfield="text"]');if(inp)inp.focus();}
+    else mutate("L"+(tap.idx+1)+" 背景已删除（可撤销）",function(){cur.bg=null;cur._bgDirty=true;cur.bgTimed=[];});
+    tapRenderList();tapShow(false);return;
+  }
+  mutate("L"+(tap.idx+1)+" 行属性已改",function(){
+    if(kind==="duet"){cur.agent=on?"v2":"v1";cur.agentType="person";cur._agentDirty=true;if(!cur.agentName)cur.agentName=voiceLabel(cur);}
+    if(kind==="ignore")cur._ignoreSync=on;
+    if(kind==="contnext"){cur._contNext=on;
+      if(on){var nxt=ls[tap.idx+1],nb=nxt?parseTime(nxt.begin):null,cb=parseTime(cur.begin);
+        if(null!==nb&&null!==cb&&nb>cb)tapSetLine(cur,cb,nb);}}
+  });
+  tapRenderList();tapShow(false);
+}
+function tapSylApply(){
+  var ls=tapLines(),cur=ls[tap.idx];if(!cur)return;
+  var gv=function(k){var el=tapEl.querySelector('[data-tap-syl="'+k+'"]');return el?el.value.trim():"";};
+  var b=parseTime(gv("begin")),e=parseTime(gv("end")),dur=parseFloat(gv("dur"));
+  if(null===b)return toast("开始时间格式不对，如 01:27.395");
+  if(null===e&&isFinite(dur)&&dur>0)e=b+dur/1000;
+  if(null===e||e<=b)return toast("结束时间要晚于开始时间");
+  tap.dirty=true;tapPushHistory("syl");
+  if(tap.target==="bg"){
+    var bu=tapBgUnits(cur),br=bu[tap.bgWidx];if(!br)return;
+    br.begin=formatTime(b);br.end=formatTime(e);tapBgSyncRoman(cur);
+  }else{
+    var refs=tapUnitRefs(cur),ref=refs[tap.widx];if(!ref)return;
+    ref.obj.begin=formatTime(b);ref.obj.end=formatTime(e);tapSyncSpan(cur,ref.si);tapSyncLineFromUnits(cur);
+  }
+  tapRenderList();tapShow(true);toast("音节时间已应用 "+tapFmtMs(b)+" → "+tapFmtMs(e));
+}
+function tapMetadata(){
+  var m=tapMeta();
+  var title=prompt("歌名",m.title==="未载入歌曲"?"":m.title);if(title===null)return;
+  var artist=prompt("歌手",m.artist||"");if(artist===null)return;
+  tap.dirty=true;
+  mutate("元数据已改",function(){
+    var f=file();if(f&&f.model){f.model.title=title.trim();f.model.artist=artist.trim();}
+    if(typeof audioState!=="undefined"&&audioState.meta){audioState.meta.title=title.trim();audioState.meta.artist=artist.trim();}
+  });
+  tapRenderMeta();toast("元数据已更新，导出时带上");
+}
+function tapFindReplace(){
+  var find=prompt("查找（歌词原文）","");if(!find)return;
+  var rep2=prompt("替换为","");if(rep2===null)return;
+  var n=0;tap.dirty=true;
+  mutate("查找替换",function(ls2){
+    (ls2||tapLines()).forEach(function(l){
+      var main=tapMain(l);
+      if(main&&main.indexOf(find)>=0){n+=main.split(find).length-1;l.editedMain=main.split(find).join(rep2);l.mainText=l.editedMain;
+        (l.timedSpans||[]).forEach(function(sp){if(sp.text&&sp.text.indexOf(find)>=0)sp.text=sp.text.split(find).join(rep2);});
+        (l.segments||[]).forEach(function(sg){if(sg.text&&sg.text.indexOf(find)>=0)sg.text=sg.text.split(find).join(rep2);});}
+      if(l.bg&&String(l.bg).indexOf(find)>=0){n+=String(l.bg).split(find).length-1;l.bg=String(l.bg).split(find).join(rep2);l._bgDirty=true;}
+    });
+  });
+  tapRenderList();tapShow(false);toast(n?("已替换 "+n+" 处（可撤销）"):"没找到「"+find+"」");
+}
+function tapDrawWave(){
+  var cv=tapEl&&tapEl.querySelector("[data-tap-wave] canvas");if(!cv)return;
+  var bytes=null;try{bytes=audioState&&audioState.bytes;}catch(e){}
+  var key=bytes?(bytes.byteLength||bytes.length||0)+""+(audioState.name||""):"";
+  if(!bytes||tap._waveKey===key)return;
+  tap._waveKey=key;
+  try{
+    var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return;
+    var buf=bytes instanceof ArrayBuffer?bytes.slice(0):(bytes.buffer?bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength):null);
+    if(!buf)return;
+    var ctx=new AC(1,44100,44100);
+    ctx.decodeAudioData(buf).then(function(ab){
+      var ch=ab.getChannelData(0),W=cv.width,H=cv.height,g=cv.getContext("2d");
+      g.clearRect(0,0,W,H);g.fillStyle="rgba(74,222,128,.75)";
+      var step=Math.max(1,Math.floor(ch.length/W));
+      for(var x=0;x<W;x++){
+        var mx=0;for(var j=0;j<step;j+=Math.max(1,step>>4)){var v=Math.abs(ch[x*step+j]||0);if(v>mx)mx=v;}
+        var h=Math.max(2,mx*H);g.fillRect(x,(H-h)/2,1,h);
+      }
+    }).catch(function(){});
+  }catch(e){}
 }
 function tapBack(){
   if(tap.history.length){
