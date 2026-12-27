@@ -65,5 +65,5 @@ jobs:
             ghcr.io/zjbenjamin/ttml-xiu-gai:${{ steps.version.outputs.version }}
             ghcr.io/zjbenjamin/ttml-xiu-gai:latest
           labels: |
-            org.opencontainers.image.source=https://github.com/zjbenjamin/ttml-xiu-gai
+            org.opencontainers.image.source=https://github.com/rock-ttml/ttml-editor
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
