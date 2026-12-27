@@ -3103,8 +3103,10 @@ function buildTap(){
     +'<button type="button" class="lt-btn" data-tap="rate">倍速 1x</button>'
     +'<button type="button" class="lt-btn" data-tap="undoall">撤销整批</button>'
     +'<button type="button" class="lt-btn" data-tap="done">完成</button>'
-    +'</div><div class="lt-tap-next">手机：点大按钮记本行开始，自动跳下一行；长按大按钮或点「退一行」重打。电脑/平板：空格记点，退格退一行，P 暂停。</div>';
+    +'</div><div class="lt-tap-next" data-tap-hint></div>';
   document.body.appendChild(tapEl);
+  tapHint(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches?"kbd":"touch");
+  tapEl.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"||e.pointerType==="pen")tapHint("touch");});
   var pressTimer=null,longPressed=false;
   var big=tapEl.querySelector("[data-tap=hit]");
   big.addEventListener("pointerdown",function(){longPressed=false;pressTimer=setTimeout(function(){longPressed=true;tapBack();},550);});
@@ -3120,6 +3122,13 @@ function buildTap(){
     else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tap.snapshot=snap();toast("已撤销整批打轴");tapShow();}}
     else if(act==="done")closeTap();
   });
+}
+function tapHint(mode){
+  if(!tapEl)return;
+  var el=tapEl.querySelector("[data-tap-hint]");if(!el)return;
+  el.textContent=mode==="kbd"
+    ?"键盘：空格记本行开始，退格/← 退一行，P 暂停，↑↓ 切行，Enter 收尾，Esc 完成。触摸点大按钮也一样能打。"
+    :"手机：点大按钮记本行开始，自动跳下一行；长按大按钮或点「退一行」重打。接键盘后空格也能记点。";
 }
 function tapShow(){
   if(!tapEl)return;
@@ -3200,6 +3209,7 @@ document.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"){e.preventDefault();doUndo();return;}
   if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.shiftKey&&e.key.toLowerCase()==="z"))){e.preventDefault();doRedo();return;}
   if(!tap.open)return;
+  tapHint("kbd");
   if(e.code==="Space"||e.key===" "){e.preventDefault();tapHit();}
   else if(e.key==="Backspace"||e.key==="ArrowLeft"){e.preventDefault();tapBack();}
   else if(e.key.toLowerCase()==="p"){e.preventDefault();tapPause();}
