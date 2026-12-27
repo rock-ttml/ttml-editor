@@ -3745,22 +3745,26 @@ function tapSyncToPlay(){
   tapShow(true);tapFollow(true);toast("打轴游标已同步到播放位置 L"+(tap.idx+1));
 }
 function tapScrollListTo(el,force){
+  /* tap-smooth-scroll-20261227:播放中上下弹真凶之一——每换一行就把该行硬拉到22%锚点,
+     行高又随「+添加背景」显隐变化,动画目标边算边变。现:播放行在舒适区(12%~55%)内不滚动,
+     只在离开舒适区时用280ms easeOutCubic一次到位;小位移死区跳过,不回弹不追赶 */
   var list=tapEl.querySelector("[data-tap-list]");if(!list||!el)return;
   if(force){tap._userScrollAt=0;tap._userScrolling=false;}
   else if(tap._userScrolling||Date.now()-tap._userScrollAt<4000)return;
   var lr=list.getBoundingClientRect(),er=el.getBoundingClientRect();
-  var target=list.scrollTop+(er.top-lr.top)-list.clientHeight*0.22;
+  var relTop=er.top-lr.top;
+  if(!force&&relTop>list.clientHeight*0.12&&relTop<list.clientHeight*0.55)return;
+  var target=list.scrollTop+relTop-list.clientHeight*0.22;
   target=Math.max(0,Math.min(target,list.scrollHeight-list.clientHeight));
+  if(Math.abs(target-list.scrollTop)<24&&!force)return;
   if(tap._scrollAnim)cancelAnimationFrame(tap._scrollAnim);
-  if(force){list.scrollTop=target;return;}
-  var last=performance.now();
+  if(force){list.scrollTop=target;tap._scrollAnim=null;return;}
+  var from=list.scrollTop,start=performance.now(),dur=280;
   var step=function(now){
     if(tap._userScrolling||Date.now()-tap._userScrollAt<4000){tap._scrollAnim=null;return;}
-    var dt=Math.min(50,now-last);last=now;
-    var diff=target-list.scrollTop;
-    if(Math.abs(diff)<0.6){list.scrollTop=target;tap._scrollAnim=null;return;}
-    list.scrollTop+=diff*(1-Math.exp(-dt/140)); /* 临界阻尼式平滑,不回弹 */
-    tap._scrollAnim=requestAnimationFrame(step);
+    var k=Math.min(1,(now-start)/dur),ease=1-Math.pow(1-k,3);
+    list.scrollTop=from+(target-from)*ease;
+    if(k<1)tap._scrollAnim=requestAnimationFrame(step);else tap._scrollAnim=null;
   };
   tap._scrollAnim=requestAnimationFrame(step);
 }
@@ -4143,6 +4147,23 @@ function tapRenderTimeline(){
   });
   tl.innerHTML=html;tl._dur=dur;
 }
+function tapDoneTagState(i,total){
+  /* tap-done-tag-20261227:已打轴小标签——整行打完绿「已打轴」,打了一部分黄「已打 x/y」,没打占位隐藏不挤布局 */
+  if(!total)return{cls:"",txt:"已打轴"};
+  if(tap.done[i+":line"])return{cls:" on",txt:"已打轴"};
+  var n=0;for(var wi=0;wi<total;wi++)if(tap.done[tapKey(i,wi)])n++;
+  if(n>=total)return{cls:" on",txt:"已打轴"};
+  if(n>0)return{cls:" part",txt:"已打 "+n+"/"+total};
+  return{cls:"",txt:"已打轴"};
+}
+function tapPaintDoneTag(i){
+  var row=tap._lineEls&&tap._lineEls[i];if(!row)return;
+  var tag=row.querySelector("[data-tap-donetag]");if(!tag)return;
+  var st=tapDoneTagState(i,+tag.getAttribute("data-total")||0);
+  var cls="lt-tap-donetag"+st.cls;
+  if(tag.className!==cls)tag.className=cls;
+  if(tag.textContent!==st.txt)tag.textContent=st.txt;
+}
 function tapLineHTML(l,i){
   var refs=tapMain(l).trim()?tapUnitRefs(l):[];
   var words=refs.map(function(r,wi){
@@ -4172,7 +4193,8 @@ function tapLineHTML(l,i){
   }).join("");
   var _segEff=tapEffectiveSeg(tapLines(),i),_segStart=!!l.songPartStart;
   vb+='<button type="button" class="segbtn'+(_segStart?" on":(_segEff?" inherit":""))+'" data-tap-seg="'+i+'" aria-haspopup="menu" title="段落类型：本行起一段，后续行继承到下一段落">段落'+(_segEff?" · "+tapSegLabel(_segEff):"")+'</button>';
-  return '<div class="lt-tap-line'+(i===tap.idx?" cur":"")+'" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span class="lno">'+(i+1)+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
+  var _dtag=tapDoneTagState(i,refs.length);
+  return '<div class="lt-tap-line'+(i===tap.idx?" cur":"")+'" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span class="lno">'+(i+1)+'</span><span class="lt-tap-donetag'+_dtag.cls+'" data-tap-donetag data-total="'+refs.length+'">'+_dtag.txt+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
     +'<div class="lt-tap-words">'+(words||'<span class="lt-tap-word lt-tap-emptyword" data-tap-emptyline="'+i+'" title="点或长按填歌词">（空行 · 点填歌词）</span>')+"</div>"
     +(l.roman?'<div class="lt-tap-roman">'+esc(l.roman)+"</div>":"")
     +(l.translation?'<div class="lt-tap-trans">'+esc(l.translation)+"</div>":"")+bg+"</div>";
@@ -4181,10 +4203,12 @@ function tapSyncClock(){
   if(!tapEl||!tap.open)return;
   var a=null;try{a=audioEl();}catch(e){}
   var cur=a?a.currentTime:0,dur=a&&isFinite(a.duration)?a.duration:0;
-  tapEl.querySelector("[data-tap-curtime]").textContent=tapFmtMs(cur);
-  tapEl.querySelector("[data-tap-dur]").textContent=tapFmtClock(dur);
-  var seek=tapEl.querySelector("[data-tap-seek]");
-  if(document.activeElement!==seek)seek.value=dur>0?Math.round(cur/dur*1000):0;
+  var _ct=tapFmtMs(cur),_cte=tapEl.querySelector("[data-tap-curtime]");
+  if(_cte.textContent!==_ct)_cte.textContent=_ct;
+  var _dt=tapFmtClock(dur),_dte=tapEl.querySelector("[data-tap-dur]");
+  if(_dte.textContent!==_dt)_dte.textContent=_dt;
+  var seek=tapEl.querySelector("[data-tap-seek]"),_sv=dur>0?Math.round(cur/dur*1000):0;
+  if(document.activeElement!==seek&&+seek.value!==_sv)seek.value=_sv;
   var _playing=!!(a&&!a.paused);
   if(tap._pauseState!==_playing){tap._pauseState=_playing;
   tapEl.querySelector("[data-tap=pause]").innerHTML=_playing?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M8 5v14M16 5v14"/></svg>暂停':'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M7 4.5v15l13-7.5z"/></svg>播放';}
@@ -4218,7 +4242,7 @@ function tapFollow(force){
   if(tap._lineEls){
     var actKey=active.join(",");
     if(actKey!==tap._activeKey){tap._activeKey=actKey;
-      Object.keys(tap._lineEls).forEach(function(k){tap._lineEls[k].classList.toggle("playing",active.indexOf(+k)>=0);});
+      (tap._activeEls||[]).forEach(function(el){el.classList.remove("playing");});tap._activeEls=active.map(function(ai){return tap._lineEls[ai];}).filter(Boolean);tap._activeEls.forEach(function(el){el.classList.add("playing");});
     }
   }
   /* 多行并行进度(用户2026-12-27:有一行进度没有跟上):按每条并行行各自当前字签名更新,
@@ -4234,13 +4258,13 @@ function tapFollow(force){
   var _wordKey=_apws.map(function(x){return x.ai+":"+x.apw;}).join(",");
   if(tapEl&&_wordKey!==tap._wordActiveKey){
     tap._wordActiveKey=_wordKey;
-    tapEl.querySelectorAll(".lt-tap-word.play,.lt-tap-word.sung").forEach(function(el){el.classList.remove("play");el.classList.remove("sung");el.style.removeProperty("--fill");});
+    (tap._playSungEls||[]).forEach(function(el){el.classList.remove("play");el.classList.remove("sung");el.style.removeProperty("--fill");});tap._playSungEls=[];
     _apws.forEach(function(x){
       var ai=x.ai,arefs=x.arefs,apw=x.apw;
       if(apw<0)return;
-      for(var k=0;k<apw;k++){var se=tap._wordEls&&tap._wordEls[ai+":"+k];if(se)se.classList.add("sung");}
+      for(var k=0;k<apw;k++){var se=tap._wordEls&&tap._wordEls[ai+":"+k];if(se){se.classList.add("sung");tap._playSungEls.push(se);}}
       var pe=tap._wordEls&&tap._wordEls[ai+":"+apw];
-      if(pe){pe.classList.add("play");
+      if(pe){pe.classList.add("play");tap._playSungEls.push(pe);
         var fb2=parseTime(arefs[apw].obj.begin),fe2=parseTime(arefs[apw].obj.end);
         if(null!==fb2&&null!==fe2&&fe2>fb2)pe.style.setProperty("--fill",Math.max(0,Math.min(100,(t-fb2)/(fe2-fb2)*100))+"%");}
     });
@@ -4284,7 +4308,7 @@ function tapFollow(force){
   }
   /* 背景播放字高亮 */
   if(tapEl){
-    tapEl.querySelectorAll(".lt-tap-bgword.play").forEach(function(el){el.classList.remove("play");el.style.removeProperty("--fill");});
+    if(tap._bgPlayEl){tap._bgPlayEl.classList.remove("play");tap._bgPlayEl.style.removeProperty("--fill");tap._bgPlayEl=null;}
     active.forEach(function(ai){
       if(!ls[ai]||!ls[ai].bg)return;
       var bunits=tapBgUnits(ls[ai]);
@@ -4292,7 +4316,7 @@ function tapFollow(force){
         var bb=parseTime(bunits[bj].begin),be=parseTime(bunits[bj].end);
         if(null!==bb&&t>=bb&&(null===be||t<be)){
           var bel=tap._bgWordEls&&tap._bgWordEls[ai+":"+bj];
-          if(bel){bel.classList.add("play");if(null!==be&&be>bb)bel.style.setProperty("--fill",Math.max(0,Math.min(100,(t-bb)/(be-bb)*100))+"%");}
+          if(bel){bel.classList.add("play");tap._bgPlayEl=bel;if(null!==be&&be>bb)bel.style.setProperty("--fill",Math.max(0,Math.min(100,(t-bb)/(be-bb)*100))+"%");}
           break;
         }
       }
@@ -4338,7 +4362,7 @@ function tapShow(scroll){
   Object.keys(_paint).forEach(function(k){
     var i=+k,l=ls[i];if(!l)return;
     var row=tap._lineEls&&tap._lineEls[i];
-    if(row){row.classList.toggle("cur",i===tap.idx);var lt=row.querySelector("[data-tap-ltime]");if(lt)lt.textContent=(l.begin||"—")+" → "+(l.end||"—");}
+    if(row){row.classList.toggle("cur",i===tap.idx);tapPaintDoneTag(i);var lt=row.querySelector("[data-tap-ltime]");if(lt)lt.textContent=(l.begin||"—")+" → "+(l.end||"—");}
     if(tapMain(l).trim())tapUnitRefs(l).forEach(function(r,wi){
       var el=tap._wordEls&&tap._wordEls[i+":"+wi];if(!el)return;
       el.classList.toggle("cur",tap.target!=="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.widx);
@@ -4428,7 +4452,13 @@ function tapSyncMain(){
 function tapSyncMainSoon(){
   if(!tap.dirty)return;
   if(tapSyncTimer)clearTimeout(tapSyncTimer);
+  if(!tap._syncSince)tap._syncSince=Date.now();
   tapSyncTimer=setTimeout(function(){tapSyncTimer=null;
+    var a=null;try{a=audioEl();}catch(e){}
+    /* tap-smooth-scroll-20261227:播放中不跑全量renderAll(主页歌词板+编辑区重绘=卡一下),
+       等暂停再同步;连续打轴最长拖10秒,关闭打轴页时closeTap强制同步不丢 */
+    if(tap.open&&a&&!a.paused&&Date.now()-tap._syncSince<10000){tapSyncMainSoon();return;}
+    tap._syncSince=0;
     var run=function(){if(tap.open)tapSyncMain();};
     if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2000});else run();
   },900);
@@ -5996,8 +6026,33 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .lt-tap-word,.lt-tap-bgword{min-width:56px!important}
  .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:22px!important}
 }
+
+/* tap-smooth-scroll-20261227 tap-done-tag-20261227:播放中上下弹/卡顿修复+已打轴标签。
+   「+添加背景」原只在cur/playing行display,行高随播放变=上下弹;改visibility占位行高恒定。
+   控制区当前行/下一行/大按钮单行截断,文案长短不再撑高面板挤列表。标签占位隐藏不挤布局 */
+.lt-tap-bg.add{display:flex!important;visibility:hidden}
+.lt-tap-line.cur .lt-tap-bg.add,.lt-tap-line.playing .lt-tap-bg.add{visibility:visible}
+.lt-tap-list{scroll-behavior:auto!important}
+.lt-tap-donetag{flex:0 0 auto;min-width:58px;text-align:center;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid transparent;visibility:hidden;white-space:nowrap}
+.lt-tap-donetag.on{visibility:visible;color:#7ee2a0;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.12)}
+.lt-tap-donetag.part{visibility:visible;color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.10)}
+.lt-tap-cur,.lt-tap-next,.lt-tap-cursorinfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-tap-ops button,.lt-tap-big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* pv-landscape-full-20261227:横屏歌词板完整展示在左边,不被遮不截断。
+   原横屏板sticky top80+pv-body 72dvh+头/播放区,短高下底部被导出栏遮/截断;
+   现横屏>=761统一左列,板高=视口-页头-导出栏,内部flex:头/元数据/播放区固定,歌词区自适应收缩滚动 */
+@media (min-width:761px) and (orientation:landscape){
+ .grid{grid-template-columns:min(400px,38vw) minmax(0,1fr)!important;grid-template-areas:"preview controls" "preview editor"!important;column-gap:18px!important;align-items:start!important}
+ html body #previewPanel{grid-area:preview!important;position:sticky!important;top:72px!important;height:calc(100dvh - 72px - 98px)!important;max-height:calc(100dvh - 72px - 98px)!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;margin:0!important}
+ #previewPanel .pv-head{flex:none!important}
+ #previewPanel .song-meta{flex:none!important;max-height:36%!important;overflow-y:auto!important}
+ #previewPanel .pv-body-wrap{flex:1 1 auto!important;min-height:0!important}
+ #previewPanel .pv-body{height:100%!important;max-height:none!important;min-height:0!important;box-sizing:border-box!important}
+ #previewPanel .pv-deck{flex:none!important}
+}
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 -->
 </body>
 </html>
 
