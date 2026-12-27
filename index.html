@@ -489,6 +489,20 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 .lt-tap-sub{margin-top:6px}.lt-tap-sub button{min-height:32px}
 .lt-tap-panel{padding-top:6px}
 }
+/* 大屏逻辑(参考AMLL Editor/AMLL TTML Tool公开文档2026-12-27:左列表右编辑双栏、底部播放器、时间轴、键盘流;手机保持LunaBeat参考) */
+.lt-tap-timeline{display:none}
+@media (min-width:761px){
+.lt-tap-timeline{display:block;position:relative;height:34px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:10px;overflow:hidden;cursor:pointer}
+.lt-tap-timeline .blk{position:absolute;top:7px;height:12px;border-radius:4px;background:rgba(255,255,255,.28)}
+.lt-tap-timeline .blk.bg{top:22px;height:6px;background:rgba(255,179,171,.55)}
+.lt-tap-timeline .blk.playing{background:#ff3b30}
+.lt-tap-timeline .head{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+}
+@media (min-width:900px){
+.lt-tap-main{grid-template-columns:minmax(0,1fr) 420px}
+.lt-tap-words{font-size:21px}
+.lt-tap-panel{align-self:stretch;overflow-y:auto}
+}
 
 </style>
 </head>
@@ -3460,7 +3474,7 @@ function buildTap(){
     +'<div class="lt-tap-meta"><div class="lt-tap-cover" data-tap-cover>♪</div><div class="lt-tap-song"><b data-tap-title></b><span data-tap-sub></span></div><div class="lt-tap-chips" data-tap-chips></div></div>'
     +'<div class="lt-tap-singers" data-tap-singers></div>'
     +'<div class="lt-tap-main"><div class="lt-tap-list" data-tap-list></div>'
-    +'<div class="lt-tap-panel">'
+    +'<div class="lt-tap-panel"><div class="lt-tap-timeline" data-tap-timeline title="时间轴：点任意位置跳转"><div class="head" data-tap-playhead></div></div>'
     +'<div class="lt-tap-modes"><span class="lt-tap-seg"><button type="button" data-tap-mode="word">逐字打轴</button><button type="button" data-tap-mode="line">逐行打轴</button></span>'
     +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose checked>自动收尾</label><label class="lt-tap-check"><input type="checkbox" data-tap-wtime checked>字上时间</label><span class="lt-note" data-tap-info></span></div>'
     +'<div class="lt-tap-cursorinfo" data-tap-cursorinfo></div><div class="lt-tap-cur" data-tap-cur></div><div class="lt-tap-next" data-tap-next></div>'
@@ -3543,6 +3557,10 @@ function buildTap(){
   tapEl.querySelector("[data-tap-wtime]").addEventListener("change",function(e){tapEl.classList.toggle("hide-wtime",!e.target.checked);});
   var tapListEl=tapEl.querySelector("[data-tap-list]");
   ["wheel","touchmove"].forEach(function(ev){tapListEl.addEventListener(ev,function(){tap._userScrollAt=Date.now();},{passive:true});});
+  tapEl.querySelector("[data-tap-timeline]").addEventListener("click",function(e){
+    var tl=e.currentTarget,r=tl.getBoundingClientRect(),a=audioEl();
+    if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));}catch(err){}tapSyncClock();tapFollow(true);}
+  });
   tapEl.querySelector("[data-tap-seek]").addEventListener("input",function(e){
     var a=audioEl();if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*(+e.target.value)/1000;}catch(err){}tapSyncClock();tapFollow(true);}
   });
@@ -3597,8 +3615,8 @@ function tapHint(mode){
   tap.hint=mode;if(!tapEl)return;
   var el=tapEl.querySelector("[data-tap-hint]");if(!el)return;
   el.textContent=mode==="kbd"
-    ?"键盘：空格记点，退格/← 退一字（逐行退一行），P 播放/暂停，↑↓ 切行，Enter 结束，Esc 返回。触摸点大按钮也一样。"
-    :"手机：播放后点大按钮记"+(tap.mode==="word"?"本字":"本行")+"开始，自动跳下一"+(tap.mode==="word"?"字":"行")+"；长按大按钮退回重打。接键盘后空格也能记点。";
+    ?"键盘：F 起始，G/空格 连续记点，H/Enter 结束，退格退一字，P 播放/暂停，↑↓ 切行，Ctrl+1 逐行 / Ctrl+2 逐字 / Ctrl+3 工具，Esc 返回。"
+    :"手机：播放后点「连续」记"+(tap.mode==="word"?"本字":"本行")+"开始并推进，「起始」只记开始，「结束」收尾；点字可定位。";
 }
 function tapFirstIdx(){var ls=tapLines();for(var i=0;i<ls.length;i++)if(tapMain(ls[i]).trim())return i;return 0;}
 function tapRenderMeta(){
@@ -3640,7 +3658,22 @@ function tapRenderList(){
     tapCacheEls();return;
   }
   box.innerHTML=ls.map(function(l,i){return tapLineHTML(l,i);}).join("");
-  tapCacheEls();
+  tapCacheEls();tapRenderTimeline();
+}
+function tapRenderTimeline(){
+  var tl=tapEl&&tapEl.querySelector("[data-tap-timeline]");if(!tl)return;
+  var ls=tapLines(),a=null;try{a=audioEl();}catch(e){}
+  var dur=a&&isFinite(a.duration)&&a.duration>0?a.duration:0;
+  if(!dur){ls.forEach(function(l){var e=parseTime(l.end);if(null!==e&&e>dur)dur=e;});}
+  if(!dur)dur=1;
+  var html='<div class="head" data-tap-playhead></div>';
+  ls.forEach(function(l,i){
+    var b=parseTime(l.begin),e=parseTime(l.end);if(null===b)return;
+    if(null===e||e<=b)e=b+0.5;
+    html+='<div class="blk'+(i===tap.playIdx?" playing":"")+'" data-tl-line="'+i+'" style="left:'+(b/dur*100)+'%;width:'+Math.max(0.4,(e-b)/dur*100)+'%"></div>';
+    if(l.bg&&String(l.bg).trim())html+='<div class="blk bg" style="left:'+(b/dur*100)+'%;width:'+Math.max(0.4,(e-b)/dur*100)+'%"></div>';
+  });
+  tl.innerHTML=html;tl._dur=dur;
 }
 function tapLineHTML(l,i){
   var refs=tapMain(l).trim()?tapUnitRefs(l):[];
@@ -3680,6 +3713,8 @@ function tapSyncClock(){
   var seek=tapEl.querySelector("[data-tap-seek]");
   if(document.activeElement!==seek)seek.value=dur>0?Math.round(cur/dur*1000):0;
   tapEl.querySelector("[data-tap=pause]").textContent=a&&!a.paused?"⏸ 暂停":"▶ 播放";
+  var ph=tapEl.querySelector("[data-tap-playhead]");
+  if(ph&&dur>0)ph.style.left=(cur/dur*100)+"%";
 }
 function tapFollow(force){
   if(!tapEl||!tap.open)return;
@@ -3752,7 +3787,7 @@ function tapFollow(force){
       }
     });
   }
-  if(lineChanged||force)tapCursorInfo();
+  if(lineChanged||force){tapCursorInfo();tapRenderTimeline();}
   if((lineChanged||force)&&pi>=0&&tap._lineEls&&tap._lineEls[pi])tapScrollListTo(tap._lineEls[pi],force);
 }
 function tapShow(scroll){
@@ -4435,7 +4470,13 @@ document.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.shiftKey&&e.key.toLowerCase()==="z"))){e.preventDefault();doRedo();return;}
   if(!tap.open)return;
   tapHint("kbd");
+  if((e.ctrlKey||e.metaKey)&&e.key==="1"){e.preventDefault();tapSetMode("line");return;}
+  if((e.ctrlKey||e.metaKey)&&e.key==="2"){e.preventDefault();tapSetMode("word");return;}
+  if((e.ctrlKey||e.metaKey)&&e.key==="3"){e.preventDefault();var _td=tapEl.querySelector("[data-tap-tools]");if(_td)_td.hidden=!_td.hidden;return;}
   if(e.code==="Space"||e.key===" "){e.preventDefault();tapHit();}
+  else if(e.key.toLowerCase()==="f"){e.preventDefault();tapStartOnly();}
+  else if(e.key.toLowerCase()==="g"){e.preventDefault();tapHit();}
+  else if(e.key.toLowerCase()==="h"){e.preventDefault();tapEnd();}
   else if(e.key==="Backspace"){e.preventDefault();tapBack();}
   else if(e.key==="ArrowLeft"){e.preventDefault();if(tap.mode==="word"&&tap.widx>0)tapGoto(tap.idx,tap.widx-1);else tapBack();}
   else if(e.key==="ArrowRight"){e.preventDefault();var _refs=tapCurRefs();if(tap.mode==="word"&&tap.widx<_refs.length-1)tapGoto(tap.idx,tap.widx+1);else if(tap.idx<tapLines().length-1)tapGoto(tap.idx+1,0);}
