@@ -8,7 +8,7 @@
 
 | 产品 | TTML Editor（TTML 修改） |
 | --- | --- |
-| 最新版本 | v3.0.8 |
+| 最新版本 | v3.0.9 |
 | 发布者 | [rock-ttml](https://github.com/rock-ttml) |
 | 许可证 | [AGPL-3.0](LICENSE) |
 | 运行平台 | 浏览器（手机 / 平板 / 电脑），支持 PWA 装机与离线使用 |
@@ -30,7 +30,7 @@ TTML Editor 是浏览器里就能用的歌词编辑工具：载入歌曲或歌�
 | 方式 | 说明 |
 | --- | --- |
 | [在线使用](https://rock-ttml.github.io/ttml-editor/) | 浏览器直接打开，无需安装，始终为最新版 |
-| [下载最新版 v3.0.8](https://github.com/rock-ttml/ttml-editor/releases/latest) | 单文件 HTML，下载后双击离线使用；旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
+| [下载最新版 v3.0.9](https://github.com/rock-ttml/ttml-editor/releases/latest) | 单文件 HTML，下载后双击离线使用；旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
 | PWA 装机 | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
 
 ## 系统要求
@@ -181,7 +181,7 @@ python3 -m http.server 8000
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
 | EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
-| [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v3.0.8 单文件下载，旧版保留 |
+| [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v3.0.9 单文件下载，旧版保留 |
 | Packages | 容器镜像与 npm 包随发行版自动同步 |
 
 ## 更新日志
@@ -246,4 +246,4 @@ v3.0.8 之后未发版的工具更新（37 项）：
 
 © 2026 rock-ttml · 运营者 Rock。本项目以 [AGPL-3.0](LICENSE) 许可证开源：可自由使用与修改，改后对外提供服务须公开源码。歌词内容版权归原作者所有，歌词仓库仅作学习交流；第三方词库与参考项目授权见[鸣谢](#鸣谢)与使用须知版权节。
 
-<sub>TTML Editor v3.0.8 · rock-ttml 官方发布</sub>
+<sub>TTML Editor v3.0.9 · rock-ttml 官方发布</sub>
