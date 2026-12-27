@@ -8,9 +8,9 @@
   <a href="https://t.me/ttmlxiugai">Telegram</a>
 </p>
 
-<p align="center"><sub>v3.0.7 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
+<p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
 
-<p align="center"><a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/tag/v3.0.7"><img alt="v3.0.7" src="assets/release-v307.svg" width="920"></a></p>
+<p align="center"><a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308.svg" width="920"></a></p>
 
 ## 能做什么
 
@@ -18,6 +18,11 @@
 <p align="center"><img alt="处理" src="assets/card-process.svg" width="920"></p>
 <p align="center"><img alt="预览" src="assets/card-preview.svg" width="920"></p>
 <p align="center"><img alt="导出" src="assets/card-export.svg" width="920"></p>
+
+- **打轴编辑器**（参考 LunaBeat 与 editor.amll.dev）：逐字 / 逐行打轴、多行跟随、每字上下时间、背景歌词进列编辑、声部与段落、波形进度、起始 / 连续 / 结束
+- **逐行编辑十项**：本行翻译、试听、时间微调、复制 / 删除 / 插入 / 合并 / 拆分、声部与背景、批量操作、撤销重做、单行简繁
+- **简繁词级互转**：按词义选字（着 / 著、变 / 變、乐 / 樂）
+- **导出**：复制歌词 / 贡献歌词 / 导出歌词，格式自制菜单选 TTML 逐字 / 逐行、LRC，或嵌入 MP3 / FLAC / M4A
 
 <p align="center"><img alt="注音" src="assets/card-roman.svg" width="920"></p>
 
@@ -42,7 +47,7 @@
 ## 更新日志
 
 <!-- changelog:start -->
-<p align="center"><img alt="更新日志：v3.0.7 之后未发版的更新" src="assets/changelog.svg?v=10789520" width="920"></p>
+<p align="center"><img alt="更新日志" src="assets/changelog.svg" width="920"></p>
 <!-- changelog:end -->
 
 ## 联系
