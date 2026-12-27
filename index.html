@@ -3840,15 +3840,22 @@ function tapFollow(force){
       Object.keys(tap._lineEls).forEach(function(k){tap._lineEls[k].classList.toggle("playing",active.indexOf(+k)>=0);});
     }
   }
-  if(tapEl&&(wordChanged||active.join(",")!==tap._wordActiveKey)){
-    tap._wordActiveKey=active.join(",");
+  /* 多行并行进度(用户2026-12-27:有一行进度没有跟上):按每条并行行各自当前字签名更新,
+     不能只看主行wordChanged——主行字没变时其他并行行推进会被整块跳过 */
+  var _apws=active.map(function(ai){
+    var arefs=tapUnitRefs(ls[ai]),apw=-1;
+    for(var aj=0;aj<arefs.length;aj++){var ab=parseTime(arefs[aj].obj.begin),ae=parseTime(arefs[aj].obj.end);
+      if(null!==ab&&t>=ab&&(null===ae||t<ae)){apw=aj;break;}
+      if(null!==ab&&t>=ab)apw=aj;
+      if(null!==ab&&ab>t)break;}
+    return {ai:ai,arefs:arefs,apw:apw};
+  });
+  var _wordKey=_apws.map(function(x){return x.ai+":"+x.apw;}).join(",");
+  if(tapEl&&_wordKey!==tap._wordActiveKey){
+    tap._wordActiveKey=_wordKey;
     tapEl.querySelectorAll(".lt-tap-word.play,.lt-tap-word.sung").forEach(function(el){el.classList.remove("play");el.classList.remove("sung");el.style.removeProperty("--fill");});
-    active.forEach(function(ai){
-      var arefs=tapUnitRefs(ls[ai]),apw=-1;
-      for(var aj=0;aj<arefs.length;aj++){var ab=parseTime(arefs[aj].obj.begin),ae=parseTime(arefs[aj].obj.end);
-        if(null!==ab&&t>=ab&&(null===ae||t<ae)){apw=aj;break;}
-        if(null!==ab&&t>=ab)apw=aj;
-        if(null!==ab&&ab>t)break;}
+    _apws.forEach(function(x){
+      var ai=x.ai,arefs=x.arefs,apw=x.apw;
       if(apw<0)return;
       for(var k=0;k<apw;k++){var se=tap._wordEls&&tap._wordEls[ai+":"+k];if(se)se.classList.add("sung");}
       var pe=tap._wordEls&&tap._wordEls[ai+":"+apw];
@@ -3858,6 +3865,12 @@ function tapFollow(force){
     });
   }
   tap.playIdx=pi;tap.playWidx=pw;
+  _apws.forEach(function(x){
+    if(x.apw<0)return;
+    var _pe=tap._wordEls&&tap._wordEls[x.ai+":"+x.apw];
+    var _fb=parseTime(x.arefs[x.apw].obj.begin),_fe=parseTime(x.arefs[x.apw].obj.end);
+    if(_pe&&null!==_fb&&null!==_fe&&_fe>_fb)_pe.style.setProperty("--fill",Math.max(0,Math.min(100,(t-_fb)/(_fe-_fb)*100))+"%");
+  });
   if(pi>=0&&pw>=0&&refs[pw]){
     var fb=parseTime(refs[pw].obj.begin),fe=parseTime(refs[pw].obj.end);
     var pel=tap._wordEls&&tap._wordEls[pi+":"+pw];
