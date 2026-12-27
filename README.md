@@ -1,16 +1,27 @@
 <p align="center"><img alt="TTML 修改" src="assets/hero-white.svg" width="920"></p>
 
 <p align="center">
-  <a href="https://zjbenjamin.github.io/ttml-xiu-gai/">在线使用</a> ·
-  <a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest">下载最新版</a> ·
-  <a href="https://zjbenjamin.github.io/ttml-xiu-gai/notice.html">使用须知</a> ·
-  <a href="https://github.com/zjbenjamin/ttml-lyrics">歌词仓库</a> ·
-  <a href="https://t.me/ttmlxiugai">Telegram</a>
+  <a href="https://zjbenjamin.github.io/ttml-xiu-gai/"><img alt="在线使用" src="assets/buttons/online-white-v1.svg" height="36"></a>
+  <a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest"><img alt="下载最新版" src="assets/buttons/download-white-v1.svg" height="36"></a>
+  <a href="https://zjbenjamin.github.io/ttml-xiu-gai/notice.html"><img alt="使用须知" src="assets/buttons/notice-white-v1.svg" height="36"></a>
+  <a href="https://github.com/zjbenjamin/ttml-lyrics"><img alt="歌词仓库" src="assets/buttons/lyrics-white-v1.svg" height="36"></a>
+  <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
 </p>
 
 <p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
 
 <p align="center"><a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308.svg" width="920"></a></p>
+
+浏览器里就能用的歌词助手：载入歌曲或歌词，注音、翻译、打轴、逐行编辑都在本机完成，再导出或一键贡献到歌词仓库。单文件工具，不用安装。
+
+## 快速开始
+
+1. 打开[在线使用](https://zjbenjamin.github.io/ttml-xiu-gai/)（GitHub Pages 为最新版），或从[发行版](https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest)下载单文件离线用。EdgeOne 入口暂时是旧版。
+2. 载入歌曲文件或歌词文件，也可以直接粘贴歌词。歌曲的元数据与内嵌 TTML 会自动识别载入；LRC / QRC / KRC / YRC / SRT / ASS / VTT 按内容识别转 TTML。
+3. 在处理区生成注音或翻译，或点「开始打轴」逐字 / 逐行对时间轴；逐行编辑里改单行。
+4. 在歌词板预览逐字效果，确认后复制、导出，或登录 GitHub 一键贡献。搜索歌词不用登录。
+
+详细用法见[使用须知](https://zjbenjamin.github.io/ttml-xiu-gai/notice.html)。
 
 ## 能做什么
 
@@ -19,30 +30,58 @@
 <p align="center"><img alt="预览" src="assets/card-preview.svg" width="920"></p>
 <p align="center"><img alt="导出" src="assets/card-export.svg" width="920"></p>
 
-- **打轴编辑器**（参考 LunaBeat 与 editor.amll.dev）：逐字 / 逐行打轴、多行跟随、每字上下时间、背景歌词进列编辑、声部与段落、波形进度、起始 / 连续 / 结束
-- **逐行编辑十项**：本行翻译、试听、时间微调、复制 / 删除 / 插入 / 合并 / 拆分、声部与背景、批量操作、撤销重做、单行简繁
-- **简繁词级互转**：按词义选字（着 / 著、变 / 變、乐 / 樂）
-- **导出**：复制歌词 / 贡献歌词 / 导出歌词，格式自制菜单选 TTML 逐字 / 逐行、LRC，或嵌入 MP3 / FLAC / M4A
+| 板块 | 做什么 |
+| --- | --- |
+| **载入** | 歌曲 / 歌词 / 粘贴集中一个入口；元数据、音质、Hi-Res、Dolby Atmos 真解析；内嵌 TTML 自动载入 |
+| **处理** | 注音与翻译生成，进度绑定对应歌词行；简繁词级互转按词义选字（着 / 著、变 / 變、乐 / 樂） |
+| **预览** | 歌词板多行并行逐字显示，注音在上、译文在下，背景歌词与声部动画一致 |
+| **打轴** | 独立打轴页：逐字 / 逐行、多行跟随、每字上下时间、背景歌词进列、声部与段落、波形进度、起始 / 连续 / 结束、一键分词 |
+| **逐行编辑** | 本行翻译、试听、时间微调、复制 / 删除 / 插入 / 合并 / 拆分、声部与背景、批量操作、撤销重做、单行简繁 |
+| **导出** | 复制歌词 / 贡献歌词 / 导出歌词；格式菜单选 TTML 逐字 / 逐行、LRC，或嵌入 MP3 / FLAC / M4A |
+
+### 注音
 
 <p align="center"><img alt="注音" src="assets/card-roman.svg" width="920"></p>
 
-- 50 种语言，自动识别与手动选择一一对应，导出标签统一 `xx-Latn`，不串语言
-- 自动分词、逐段与原文时间对齐，光锥音乐里完整显示
+- 50 种语言，自动识别与手动选择一一对应，导出标签统一 `xx-Latn`，不串语言；吴语只保留一个「吴语」
+- 本地词库与大模型互补：本地优先、大模型只补缺字；自动分词、逐段与原文时间对齐，光锥音乐里完整显示
 - 日语只出日语罗马音；粤语出粤拼、默认不带声调数字；拉丁词混排不注音
-- 方言单字读音来自汉字音典（MCPDict）字表
-- 歌名、艺人、作词作曲等开头信息不注音
+- 方言单字读音来自汉字音典（MCPDict）字表，词库来源标在注音菜单与使用须知
+- 歌名、艺人、作词作曲等开头信息不注音；外语信息可翻译，人名机构保留
+
+### 翻译与大模型
 
 <p align="center"><img alt="翻译" src="assets/card-translate.svg" width="920"></p>
 
-- 整行理解后再译，不逐段拼贴；背景歌词也翻
-- 默认免费翻译；也可填大模型 Key（21 家 + 自定义）
+- 整行理解后再译，不逐段拼贴；背景歌词也翻，人名不丢
+- 默认免费翻译；也可填大模型 Key（21 家 + 自定义），额度与用量在设置里看
 - Key 加密存本机、刷新自动恢复、导出不带 Key
+
+### 歌词仓库
 
 <p align="center"><img alt="歌词仓库" src="assets/card-repo.svg" width="920"></p>
 
-登录 GitHub 后一键贡献，自动查重、自动生成发行版。搜索歌词不用登录，在工具里搜歌名 / 歌手即可预览、下载。
+登录 GitHub 后一键贡献到 [zjbenjamin/ttml-lyrics](https://github.com/zjbenjamin/ttml-lyrics)，自动查重、自动生成发行版，覆盖时发行说明自动补最近修改时间与内容变动表。搜索歌词不用登录，在工具里搜歌名 / 歌手即可预览、下载。
+
+## 工作流
+
+1. **载入**：歌曲字节先缓存，元数据与内嵌 TTML 从缓存读，换歌原子覆盖可撤销。
+2. **注音**：逐段与正文 span 一一对齐生成，单行失败不拖垮整首，成功行保留、失败行可单独重试。
+3. **翻译**：整行语义理解，残留外文复检，拼贴不交付。
+4. **预览**：歌词板按声部左右排布，当前行高亮、上下行按距离模糊淡出。
+5. **导出 / 贡献**：导出概览是实际变化摘要；贡献自动查重，同名覆盖保留原歌名歌手与文件名。
 
 > 隐私：歌词和歌曲只在本机浏览器处理、不上传。填大模型 Key 时歌词会发到你选的服务商；一键贡献会把歌词公开到歌词仓库。
+
+## 部署与版本
+
+| 入口 | 状态 |
+| --- | --- |
+| [GitHub Pages](https://zjbenjamin.github.io/ttml-xiu-gai/) | 最新版，小步更新直接上页面 |
+| EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
+| [发行版](https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest) | v3.0.8 单文件下载，旧版保留 |
+| [使用须知](https://zjbenjamin.github.io/ttml-xiu-gai/notice.html) | 用法、打轴说明、版权与词库来源、联系方式 |
+| [歌词仓库](https://github.com/zjbenjamin/ttml-lyrics) | 一键贡献与免登录搜索 |
 
 ## 更新日志
 
@@ -50,8 +89,20 @@
 <p align="center"><img alt="更新日志：v3.0.8 之后未发版的更新" src="assets/changelog.svg?v=3cfbd810" width="920"></p>
 <!-- changelog:end -->
 
+## 鸣谢
+
+- 打轴页面参考 LunaBeat 与 [editor.amll.dev](https://editor.amll.dev/)，使用须知里有鸣谢
+- 方言字表来自汉字音典（MCPDict）等免费词库，来源见使用须知版权节
+
 ## 联系
 
-[邮箱](mailto:rockdev2003@gmail.com) · [微博](https://weibo.com/u/3649199135) · [网易云](https://163cn.tv/bmP5ABNm) · [抖音](https://v.douyin.com/sky3pD3m8B4/) · [X](https://x.com/TheRock_Dev) · [Telegram](https://t.me/ttmlxiugai)
+<p align="center">
+  <a href="mailto:rockdev2003@gmail.com"><img alt="邮箱" src="assets/buttons/email-v3.svg" height="36"></a>
+  <a href="https://weibo.com/u/3649199135"><img alt="微博" src="assets/buttons/weibo-v3.svg" height="36"></a>
+  <a href="https://163cn.tv/bmP5ABNm"><img alt="网易云" src="assets/buttons/netease-v3.svg" height="36"></a>
+  <a href="https://v.douyin.com/sky3pD3m8B4/"><img alt="抖音" src="assets/buttons/douyin-v3.svg" height="36"></a>
+  <a href="https://x.com/TheRock_Dev"><img alt="X" src="assets/buttons/x-v3.svg" height="36"></a>
+  <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
+</p>
 
 <sub>运营者 Rock</sub>
