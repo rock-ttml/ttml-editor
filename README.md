@@ -12,6 +12,10 @@
   <a href="https://github.com/rock-ttml/ttml-editor/releases/latest"><img alt="最新发行版" src="https://img.shields.io/github/v/release/rock-ttml/ttml-editor?style=flat&label=%E7%89%88%E6%9C%AC&color=fa2c55&labelColor=ffffff"></a>
   <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-fa2c55?style=flat&labelColor=ffffff"></a>
   <a href="https://github.com/rock-ttml/ttml-editor/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/network/members"><img alt="Forks" src="https://img.shields.io/github/forks/rock-ttml/ttml-editor?style=flat&label=Forks&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/issues"><img alt="Issues" src="https://img.shields.io/github/issues/rock-ttml/ttml-editor?style=flat&label=Issues&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/commits/main"><img alt="最近提交" src="https://img.shields.io/github/last-commit/rock-ttml/ttml-editor?style=flat&label=%E6%9C%80%E8%BF%91%E6%8F%90%E4%BA%A4&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor"><img alt="仓库大小" src="https://img.shields.io/github/repo-size/rock-ttml/ttml-editor?style=flat&label=%E4%BB%93%E5%BA%93%E5%A4%A7%E5%B0%8F&color=fa2c55&labelColor=ffffff"></a>
 </p>
 
 <p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
@@ -99,6 +103,60 @@
 6. **导出 / 贡献**：导出概览是实际变化摘要；贡献自动查重，同名覆盖保留原歌名歌手与文件名。
 
 > 隐私：歌词和歌曲只在本机浏览器处理、不上传。填大模型 Key 时歌词会发到你选的服务商；一键贡献会把歌词公开到歌词仓库。
+
+## 技术栈
+
+<p align="center">
+  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white">
+  <img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black">
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-5A0FC8?style=flat&logo=pwa&logoColor=white">
+  <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-222222?style=flat&logo=githubpages&logoColor=white">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white">
+  <img alt="Netlify" src="https://img.shields.io/badge/Netlify-00C7B7?style=flat&logo=netlify&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white">
+</p>
+
+| 层 | 用什么 |
+| --- | --- |
+| 前端 | 原生 HTML / CSS / JavaScript，零框架、零构建，单文件 `index.html` 内联样式与脚本 |
+| 音频 | Web Audio API 播放与波形，歌曲字节本地缓存，元数据 / 内嵌 TTML 本机解析 |
+| 存储 | IndexedDB + Web Crypto（AES-GCM 设备密钥）加密保存大模型配置，Key 无明文落盘 |
+| 离线 | PWA：`manifest.webmanifest` + `sw.js` Service Worker，可装机、离线打开 |
+| 登录与贡献 | GitHub 设备码登录（OAuth），经 Netlify Functions 代理转发，一键贡献直写歌词仓库 |
+| 自动化 | GitHub Actions：更新日志卡自动生成、发行版同步 Packages（容器镜像 + npm） |
+| 脚本 | Python（`scripts/update_changelog.py` 生成 README 更新日志卡） |
+
+## 架构
+
+```text
+index.html          单文件工具本体（UI + 注音/翻译/打轴/导出全部逻辑）
+notice.html         使用须知独立页（用法、版权与词库来源、联系方式）
+manifest.webmanifest / sw.js   PWA 装机与离线缓存
+assets/             README 卡片、按钮与 LOGO（白卡红底 SVG）
+scripts/            update_changelog.py：自动生成更新日志卡
+.github/workflows/  更新日志、Packages 发布等自动化
+```
+
+- **纯前端、本地优先**：歌词与歌曲只在本机浏览器处理，不上传服务器；只有填大模型 Key 时歌词发到你选的服务商，一键贡献时歌词公开到歌词仓库。
+- **注音逐段对齐**：注音拆到与每个正文 span 的 begin/end 一一对应，禁止跨段合并（光锥音乐等播放器只渲染逐段对齐的注音）；本地词库优先、大模型只补缺字。
+- **歌词板隔离**：歌词板动画（弹簧滚动、逐字填充）与板外 UI 分开维护，改板外不碰歌词板。
+- **版号单一来源**：`APP_VERSION` 常量渲染页脚，小步更新只推 Pages、不发版；发行版单文件下载、旧版保留。
+
+## 本地开发
+
+无构建步骤，克隆后直接打开即可：
+
+```bash
+git clone https://github.com/rock-ttml/ttml-editor.git
+cd ttml-editor
+python3 -m http.server 8000
+# 浏览器打开 http://localhost:8000/
+```
+
+也可以直接双击 `index.html` 离线用（GitHub 登录与大模型等联网功能需走 http(s) 打开）。
+
+改完自测：页面能进、按钮能点、载入一首歌走完注音 / 翻译 / 打轴 / 导出。提 PR 前看[贡献指南](CONTRIBUTING.md)：注音逐段对齐、歌词板隔离、不要改版号不要新建发行版，维护者统一发布。
 
 ## 部署与版本
 
