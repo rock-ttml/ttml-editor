@@ -4105,6 +4105,7 @@ function tapRenderList(){
   }
   box.innerHTML=ls.map(function(l,i){return tapLineHTML(l,i);}).join("");
   tapCacheEls();tapRenderTimeline();
+  tapSyncMainSoon();
 }
 function tapRenderTimeline(){
   var tl=tapEl&&tapEl.querySelector("[data-tap-timeline]");if(!tl)return;
@@ -4330,7 +4331,7 @@ function tapSetMode(mode){
 }
 function tapGoto(li,wi,act){
   var ls=tapLines();if(!ls[li])return;
-  tap.idx=li;tap.widx=wi||0;tap.started=true;tap.target="main";if(act==="select"||act==="play")tap._userSelected=true;
+  tap.idx=li;tap.widx=wi||0;tap.started=true;tap.target="main";tap._userSelected=true; /* tap-fgh-selected-20261227:方向键选词也算选中,跟随不得抢回播放词,FGH按选中词打点 */
   var l=ls[li],refs=tapUnitRefs(l),ref=refs[tap.widx];
   var b=ref?parseTime(ref.obj.begin):null;if(null===b)b=parseTime(l.begin);
   tap.awaiting=null; /* 跳到别的字=放弃上一字收尾,暂定end保留,不拉长到目标时间 */
@@ -4368,13 +4369,33 @@ function openTap(){
   },120);
   toast(hasAudio()?"打轴页面：播放跟随，点「连续」记点":"打轴页面：先载入歌曲和歌词");
 }
+/* tap-sync-main-20261227:打轴结果同步回主页面歌词板与编辑区。
+   原来只在closeTap renderAll一次,buildExport等任一步抛错就整段不渲染,主页还是旧时间;
+   现打轴编辑后防抖实时同步(歌词板/编辑区/导出缓存),关闭时强制同步且单步失败不拖垮其余 */
+var tapSyncTimer=null;
+function tapSyncMain(){
+  var f=file();if(!f||!f.model)return;
+  try{recountModel(f);}catch(e){}
+  try{renderAll();}catch(e){
+    try{renderLines(options());}catch(e2){}
+    try{renderPreview(options());}catch(e3){}
+    try{state.exportCache=buildExport(f,options()).text;}catch(e4){}
+  }
+  try{syncBar();}catch(e){}
+}
+function tapSyncMainSoon(){
+  if(!tap.dirty)return;
+  if(tapSyncTimer)clearTimeout(tapSyncTimer);
+  tapSyncTimer=setTimeout(function(){tapSyncTimer=null;if(tap.open)tapSyncMain();},700);
+}
 function closeTap(){
   tap.open=false;if(tapEl)tapEl.hidden=true;
   document.body.classList.remove("lt-tap-open");
   if(tap.timer){clearInterval(tap.timer);tap.timer=null;}
-  /* 返回不暂停:音乐继续,主页面歌词板接着跟 */
-  var f=file();if(f){recountModel(f);renderAll();}
-  syncBar();toast(tap.dirty&&(snap()!==tap.snapshot||JSON.stringify(tapVoicesState())!==JSON.stringify(tap.snapshotVoices||{}))?"已保存当前打轴修改":"未修改");
+  if(tapSyncTimer){clearTimeout(tapSyncTimer);tapSyncTimer=null;}
+  /* 返回不暂停:音乐继续,主页面歌词板接着跟;打轴结果强制同步回歌词板与编辑区 */
+  tapSyncMain();
+  toast(tap.dirty&&(snap()!==tap.snapshot||JSON.stringify(tapVoicesState())!==JSON.stringify(tap.snapshotVoices||{}))?"已保存当前打轴修改，已同步到歌词板与编辑区":"未修改");
 }
 function tapNow(){var a=audioEl();return a?a.currentTime:0;}
 function tapCloseAwaiting(t){
@@ -4396,6 +4417,7 @@ function tapCloseAwaiting(t){
   tap.awaiting=null;
 }
 function tapHit(){
+  tap._userSelected=true; /* G按选中词打点,推进后仍锁定选中进度 */
   var ls=tapLines(),cur=ls[tap.idx];
   if(!hasAudio())return toast("先载入歌曲文件，才能打轴");
   if(!cur)return toast("打完了，点完成返回");
@@ -4467,7 +4489,7 @@ function tapHit(){
     tap.awaiting={kind:"line",li:tap.idx};
     tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;
   }
-  tapShow(true);
+  tapShow(true);tapSyncMainSoon();
 }
 /* 段落类型(LunaBeat):未指定/Verse主歌/Chorus副歌/PreChorus预副歌/Bridge桥段/Intro前奏/Outro尾奏/Refrain叠句/Instrumental器乐;
    本行起一段(songPartStart),后续继承到下一段落标记;导出按段重组 div itunes:song-part */
@@ -5095,6 +5117,7 @@ function tapStepWord(d){
   tapSeekLocate(t);tapShow(true);
 }
 function tapStartOnly(){
+  tap._userSelected=true; /* F按选中词记起始 */
   var ls=tapLines(),cur=ls[tap.idx];
   if(!hasAudio())return toast("先载入歌曲文件，才能打轴");
   if(!cur)return toast("打完了，点完成返回");
@@ -5121,7 +5144,7 @@ function tapStartOnly(){
     var lb=parseTime(cur.begin),le=parseTime(cur.end),ldur=(null!==lb&&null!==le&&le>lb)?le-lb:2;
     tapSetLine(cur,t,t+ldur);tap.done[tapKey(tap.idx,"line")]=1;tap.awaiting={kind:"line",li:tap.idx};
   }
-  tapRenderList();tapShow(true);toast("起始已记 "+formatTime(t)+"，点「连续」推进或「结束」收尾");
+  tapRenderList();tapShow(true);tapSyncMainSoon();toast("起始已记 "+formatTime(t)+"，点「连续」推进或「结束」收尾");
 }
 function tapRedo(){
   if(!tap.redoStack||!tap.redoStack.length)return toast("没有可重做的");
@@ -5265,6 +5288,7 @@ function tapPause(){
   setTimeout(function(){tapSyncClock();tapFollow(true);},60);
 }
 function tapEnd(){
+  tap._userSelected=true; /* H按选中词收尾 */
   if(!hasAudio())return toast("先载入歌曲文件");
   var t=tapNow(),_aw=tap.awaiting,_ab=tapAwaitBegin();
   if(_aw&&null!==_ab&&t<=_ab)return toast("还没到收尾时间，播放到字尾再点「结束」");
@@ -5280,16 +5304,16 @@ function tapEnd(){
   else{
     var ls=tapLines(),cur=ls[tap.idx];if(!cur){tap.history.pop();return;}
     if(tap.target==="bg"){
-      var bu3=tapBgUnits(cur),br3=bu3[Math.max(0,tap.bgWidx-1)]||bu3[tap.bgWidx];
+      var bu3=tapBgUnits(cur),br3=bu3[tap.bgWidx]||bu3[Math.max(0,tap.bgWidx-1)]; /* H收选中背景词本身 */
       if(br3){var bb3=parseTime(br3.begin);if(null!==bb3&&t>bb3){br3.end=formatTime(t);tapBgSyncRoman(cur);}}
     }else if(tap.mode==="word"){
-      var refs=tapUnitRefs(cur),ref=refs[Math.max(0,tap.widx-1)]||refs[tap.widx];
+      var refs=tapUnitRefs(cur),ref=refs[tap.widx]||refs[Math.max(0,tap.widx-1)]; /* H收选中词本身,不收上一词 */
       if(ref){var b=parseTime(ref.obj.begin);if(null!==b&&t>b){ref.obj.end=formatTime(t);tapSyncSpan(cur,ref.si);tapSyncLineFromUnits(cur);}}
     }else{
       var lb=parseTime(cur.begin);if(null!==lb&&t>lb)tapSetLine(cur,lb,t);
     }
   }
-  tapShow(true);toast("已结束到 "+formatTime(t));
+  tapShow(true);tapSyncMainSoon();toast("已结束到 "+formatTime(t));
 }
 function tapRate(){
   tap.rate=tap.rate===1?0.75:tap.rate===0.75?0.5:1;
@@ -5814,14 +5838,19 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .lt-word-pop .pills button:hover{background:rgba(255,255,255,.17)}
 }
 /* 大屏歌词板清晰(用户2026-12-27截图:左边歌词板灰蒙蒙看不清占位怪):>=900去邻行强模糊、提亮、板加宽加高;手机歌词板不动 */
+/* 大屏歌词板压编辑区修复(用户2026-12-27截图):>=1181三列300/1fr/400与两列areas不匹配,编辑区被挤到412px且留400px空列;900-1180 areas把controls压到板下。统一两列:板左跨两行,controls右上/editor右下;板负边距在>=761清零不再溢出压搜索框 */
+@media (min-width:761px){
+ html body #previewPanel{margin-inline:0!important;width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;border-radius:24px!important}
+ .grid>*{min-width:0!important}
+}
 @media (min-width:900px) and (max-width:1180px){
- .grid{grid-template-columns:348px minmax(0,1fr)!important;grid-template-areas:"preview editor" "controls editor"!important;gap:14px!important}
+ .grid{grid-template-columns:348px minmax(0,1fr)!important;grid-template-areas:"preview controls" "preview editor"!important;column-gap:16px!important;row-gap:14px!important}
 }
 @media (min-width:1181px){
- .grid{grid-template-columns:300px minmax(0,1fr) 400px!important;gap:14px!important}
+ .grid{grid-template-columns:400px minmax(0,1fr)!important;grid-template-areas:"preview controls" "preview editor"!important;column-gap:20px!important;row-gap:14px!important}
 }
 @media (min-width:900px){
- #previewPanel{position:sticky!important;top:12px!important;background:#0a0a10!important}
+ html body #previewPanel{position:sticky!important;top:80px!important;background:#0a0a10!important}
  #previewPanel .pv-body{height:min(72dvh,720px)!important;max-height:720px!important;padding:16px 24px 32px!important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 12px),transparent 100%)!important;mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 12px),transparent 100%)!important}
  #previewPanel .pv-line{filter:none!important}
  #previewPanel .pv-line[data-dist="1"]{opacity:.94!important;filter:none!important}
@@ -5840,6 +5869,11 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .wrap{max-width:1180px!important;margin-inline:auto!important}
  .lt-tap{padding-left:max(20px,calc((100vw - 1240px)/2))!important;padding-right:max(20px,calc((100vw - 1240px)/2))!important}
 }
+/* 选中框权重最高(用户2026-12-27):打轴当前字/背景字/当前行、歌词板当前行、编辑区聚焦行不被邻格遮 */
+.lt-tap-word.cur,.lt-tap-bgword.cur{position:relative!important;z-index:999!important}
+.lt-tap-line.cur{position:relative!important;z-index:60!important}
+#previewPanel .pv-line.active{position:relative!important;z-index:999!important}
+#lineList .line:focus-within{position:relative!important;z-index:99!important}
 @media (min-width:761px) and (orientation:portrait){
  .wrap{max-width:860px!important}
  .grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"preview" "controls" "editor"!important;gap:14px!important}
@@ -5852,7 +5886,7 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:22px!important}
 }
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 -->
 </body>
 </html>
 
