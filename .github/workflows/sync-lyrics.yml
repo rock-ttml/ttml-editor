@@ -13,7 +13,7 @@ jobs:
       - name: 同步 ttml-lyrics 到 lyrics 文件夹
         run: |
           rm -rf /tmp/lyrics lyrics
-          git clone --depth 1 https://github.com/zjbenjamin/ttml-lyrics.git /tmp/lyrics
+          git clone --depth 1 https://github.com/rock-ttml/ttml-lyrics.git /tmp/lyrics
           mkdir -p lyrics
           cp /tmp/lyrics/*.ttml lyrics/ 2>/dev/null || true
           cp /tmp/lyrics/README.md lyrics/README.md 2>/dev/null || true
