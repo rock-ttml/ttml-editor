@@ -349,6 +349,32 @@ body.lt-tap-open>*:not(.lt-tap):not(.toast){visibility:hidden!important}
 @media (min-width:900px){.lt-tap-panel{max-height:calc(100dvh - 150px)}}
 body.lt-tap-open .toast{z-index:10001!important}
 </style>
+<style id="tap-follow-clean-20261227">/* 打轴页跟随播放+按钮重排(用户2026-12-27:没有自己动/按钮杂乱):播放游标与打轴游标分开,播放行/字高亮填充;主操作只留大按钮+退字+播放,次要一行小字,大模型/分词/导出收工具抽屉默认不摊开;顶部标题不截断 */
+.lt-tap-head{gap:8px}
+.lt-tap-head .lt-btn,.lt-tap-head label{padding:7px 11px}
+.lt-tap-modes{gap:8px;margin-bottom:6px}
+.lt-tap-modes .lt-note{margin-left:auto;white-space:nowrap;font-size:12px}
+.lt-tap-seg button{padding:6px 14px;min-height:34px}
+.lt-tap-check{font-size:12.5px;min-height:34px}
+.lt-tap-cur{min-height:26px;font-size:16px}
+.lt-tap-next{margin-bottom:6px}
+.lt-tap-big{min-height:72px}
+.lt-tap-primary{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin-top:10px}
+.lt-tap-primary .lt-btn{min-height:46px;font-size:15px;font-weight:700;border-radius:14px}
+.lt-tap-primary [data-tap=pause]{background:#fff;color:#111;border-color:transparent}
+.lt-tap-sub{display:flex;justify-content:center;flex-wrap:wrap;margin-top:2px}
+.lt-tap-sub button{appearance:none;background:none;border:none;color:rgba(255,255,255,.68);font-size:13px;padding:8px 11px;min-height:36px;cursor:pointer;border-radius:999px}
+.lt-tap-sub button:active{background:rgba(255,255,255,.1);color:#fff}
+.lt-tap-tools{border-top:1px solid rgba(255,255,255,.1);margin-top:6px;padding-top:2px}
+.lt-tap-tools[hidden]{display:none!important}
+.lt-tap-tools .lt-tap-row{justify-content:flex-start}
+.lt-tap-line.playing{opacity:1;border-color:rgba(255,59,48,.5);background:rgba(255,59,48,.07)}
+.lt-tap-word.play{color:#fff;background-image:linear-gradient(90deg,rgba(255,59,48,.9) var(--fill,0%),rgba(255,255,255,.16) var(--fill,0%));box-shadow:inset 0 0 0 1px rgba(255,59,48,.55)}
+.lt-tap-word.sung{color:#ffb3ab}
+.lt-tap-panel{max-height:66dvh}
+@media (max-width:560px){.lt-tap-head{gap:6px}.lt-tap-head .lt-btn,.lt-tap-head label{padding:7px 9px;font-size:13px}.lt-tap-title{font-size:18px}.lt-tap-cover{width:44px;height:44px;border-radius:10px}.lt-tap-meta{padding:6px 2px 8px}.lt-tap-big{min-height:68px}.lt-tap-panel{max-height:70dvh}}
+@media (max-height:500px){.lt-tap-big{min-height:54px}.lt-tap-primary .lt-btn{min-height:38px}.lt-tap-cur{display:none}.lt-tap-next{display:none}}
+</style>
 </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="glassBend" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="11" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" /></filter></defs></svg>
@@ -3165,7 +3191,7 @@ document.addEventListener("click",function(e){
    重叠声部/间奏被压掉、背景时间被一起 remap、退行不恢复、结束点目标含糊、无逐字打点。
    新逻辑：逐字逐 span 打点、下一字自动收尾（长音也可点结束）；逐行保留字内相对比例，
    原本重叠的声部不强行收尾；背景绝对时间不动；退字/退行用历史快照精确恢复。 */
-var tap={open:false,mode:"word",idx:0,widx:0,snapshot:null,rate:1,autoClose:true,history:[],awaiting:null,done:{},fileKey:"",timer:null,hint:"touch",splitUndo:null,genWas:false};
+var tap={open:false,mode:"word",idx:0,widx:0,snapshot:null,rate:1,autoClose:true,history:[],awaiting:null,done:{},fileKey:"",timer:null,hint:"touch",splitUndo:null,genWas:false,playIdx:-1,playWidx:-1,started:false,_tick:0,_userScrollAt:0,_autoScrollAt:0,_lineEls:null,_wordEls:null};
 var tapEl=null;
 function tapLines(){return lines()||[];}
 function tapMain(l){return mainOf(l)||"";}
@@ -3253,26 +3279,30 @@ function buildTap(){
   tapEl=document.createElement("div");tapEl.className="lt-tap";tapEl.id="ltTap";tapEl.hidden=true;
   tapEl.setAttribute("role","dialog");tapEl.setAttribute("aria-label","打轴页面");
   tapEl.innerHTML=
-    '<div class="lt-tap-head"><button type="button" class="lt-btn" data-tap="backpage">‹ 返回编辑</button><span class="lt-tap-title">打轴</span><span class="lt-note" data-tap-info></span><span class="sp"></span>'
+    '<div class="lt-tap-head"><button type="button" class="lt-btn" data-tap="backpage">‹ 返回</button><span class="lt-tap-title">打轴</span><span class="sp"></span>'
     +'<label class="lt-btn" for="audioInput">换歌曲</label><label class="lt-btn" for="fileInput">换歌词</label>'
     +'<button type="button" class="lt-btn lt-on" data-tap="done">完成</button></div>'
     +'<div class="lt-tap-meta"><div class="lt-tap-cover" data-tap-cover>♪</div><div class="lt-tap-song"><b data-tap-title></b><span data-tap-sub></span></div><div class="lt-tap-chips" data-tap-chips></div></div>'
     +'<div class="lt-tap-main"><div class="lt-tap-list" data-tap-list></div>'
     +'<div class="lt-tap-panel">'
     +'<div class="lt-tap-modes"><span class="lt-tap-seg"><button type="button" data-tap-mode="word">逐字打轴</button><button type="button" data-tap-mode="line">逐行打轴</button></span>'
-    +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose checked>下一行自动收尾</label></div>'
+    +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose checked>自动收尾</label><span class="lt-note" data-tap-info></span></div>'
     +'<div class="lt-tap-cur" data-tap-cur></div><div class="lt-tap-next" data-tap-next></div>'
     +'<div class="lt-tap-progress"><i data-tap-prog></i></div>'
     +'<button type="button" class="lt-tap-big" data-tap="hit">点一下 · 记本字开始</button>'
-    +'<div class="lt-tap-row">'
+    +'<div class="lt-tap-primary">'
     +'<button type="button" class="lt-btn" data-tap="back">退一字</button>'
     +'<button type="button" class="lt-btn" data-tap="pause">播放</button>'
-    +'<button type="button" class="lt-btn" data-tap="restart">从头</button>'
-    +'<button type="button" class="lt-btn" data-tap="end">结束本字</button>'
-    +'<button type="button" class="lt-btn" data-tap="rate">倍速 1x</button>'
-    +'<button type="button" class="lt-btn" data-tap="undoall">撤销整批</button>'
+    +'<button type="button" class="lt-btn" data-tap="tools" aria-expanded="false">工具 ▾</button>'
+    +'</div>'
+    +'<div class="lt-tap-sub">'
+    +'<button type="button" data-tap="restart">从头</button>'
+    +'<button type="button" data-tap="end">结束本字</button>'
+    +'<button type="button" data-tap="rate">倍速 1x</button>'
+    +'<button type="button" data-tap="undoall">撤销整批</button>'
     +'</div>'
     +'<div class="lt-tap-seek"><span data-tap-curtime>0:00</span><input type="range" min="0" max="1000" value="0" data-tap-seek aria-label="播放进度"><span data-tap-dur>0:00</span></div>'
+    +'<div class="lt-tap-tools" data-tap-tools hidden>'
     +'<div class="lt-tap-row"><span class="lt-note">大模型</span>'
     +'<button type="button" class="lt-btn" data-tap-ai="roman-all">整首注音</button>'
     +'<button type="button" class="lt-btn" data-tap-ai="trans-all">整首翻译</button>'
@@ -3290,7 +3320,7 @@ function buildTap(){
     +'<button type="button" class="lt-btn" data-tap="embed">嵌入歌曲导出</button></div>'
     +'<div class="lt-tap-hint">嵌入：MP3（USLT+SYLT+TXXX:TTML）/ FLAC（LYRICS+TTML）/ M4A（©lyr+TTML）逐字可嵌；其他格式不支持直嵌，请导出 LRC/TTML。</div>'
     +'<div class="lt-tap-hint" data-tap-hint></div>'
-    +'</div></div>';
+    +'</div></div></div>';
   document.body.appendChild(tapEl);
   tapHint(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches?"kbd":"touch");
   tapEl.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"||e.pointerType==="pen")tapHint("touch");});
@@ -3315,16 +3345,19 @@ function buildTap(){
     if(act==="hit"){if(longPressed){longPressed=false;return;}tapHit();}
     else if(act==="back")tapBack();
     else if(act==="pause")tapPause();
-    else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tapShow(true);}
+    else if(act==="tools"){var td=tapEl.querySelector("[data-tap-tools]");td.hidden=!td.hidden;b.setAttribute("aria-expanded",String(!td.hidden));b.textContent=td.hidden?"工具 ▾":"工具 ▴";}
+    else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tap.started=false;tapShow(true);tapFollow(true);}
     else if(act==="end")tapEnd();
     else if(act==="rate")tapRate();
-    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tap.snapshot=snap();tap.history=[];tap.awaiting=null;tap.done={};tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
+    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tap.snapshot=snap();tap.history=[];tap.awaiting=null;tap.done={};tap.started=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
     else if(act==="embed")tapEmbedAudio();
     else if(act==="done"||act==="backpage")closeTap();
   });
   tapEl.querySelector("[data-tap-autoclose]").addEventListener("change",function(e){tap.autoClose=e.target.checked;tapShow();});
+  var tapListEl=tapEl.querySelector("[data-tap-list]");
+  ["wheel","touchmove"].forEach(function(ev){tapListEl.addEventListener(ev,function(){tap._userScrollAt=Date.now();},{passive:true});});
   tapEl.querySelector("[data-tap-seek]").addEventListener("input",function(e){
-    var a=audioEl();if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*(+e.target.value)/1000;}catch(err){}tapSyncClock();}
+    var a=audioEl();if(a&&isFinite(a.duration)&&a.duration>0){try{a.currentTime=a.duration*(+e.target.value)/1000;}catch(err){}tapSyncClock();tapFollow(true);}
   });
 }
 function tapHint(mode){
@@ -3342,18 +3375,25 @@ function tapRenderMeta(){
   tapEl.querySelector("[data-tap-cover]").innerHTML=m.cover?'<img alt="" src="'+esc(m.cover)+'">':"♪";
   tapEl.querySelector("[data-tap-chips]").innerHTML=m.chips.map(function(c){return '<span class="lt-tap-chip">'+esc(c)+"</span>";}).join("");
 }
+function tapCacheEls(){
+  tap._lineEls={};tap._wordEls={};tap.playIdx=-1;tap.playWidx=-1;
+  if(!tapEl)return;
+  tapEl.querySelectorAll("[data-tap-linerow]").forEach(function(el){tap._lineEls[+el.getAttribute("data-tap-linerow")]=el;});
+  tapEl.querySelectorAll("[data-tap-word]").forEach(function(el){tap._wordEls[el.getAttribute("data-tap-line")+":"+el.getAttribute("data-tap-word")]=el;});
+}
 function tapRenderList(){
   var box=tapEl.querySelector("[data-tap-list]"),ls=tapLines();
   if(!ls.length||!ls.some(function(l){return tapMain(l).trim();})){
     box.innerHTML='<div class="lt-tap-empty"><h3>还没载入歌词</h3><p>TTML、LRC、QRC、KRC、YRC、SRT、ASS、VTT 或纯文本都能载入；纯文本没有时间轴也能逐行、逐字打。歌曲带内嵌 TTML 时会自动载入。</p><div class="row"><label class="lt-btn lt-on" for="fileInput">载入歌词文件</label><label class="lt-btn" for="audioInput">载入歌曲文件</label></div></div>';
-    return;
+    tapCacheEls();return;
   }
   if(!hasAudio()){
     box.innerHTML='<div class="lt-tap-empty"><h3>歌词已载入，还差歌曲</h3><p>加一首歌曲就能边听边打轴；歌词和已打时间不会丢。歌曲带内嵌 TTML 时会自动识别载入。</p><div class="row"><label class="lt-btn lt-on" for="audioInput">载入歌曲文件</label><label class="lt-btn" for="fileInput">换一份歌词</label></div></div>'
       +ls.map(function(l,i){return tapLineHTML(l,i);}).join("");
-    return;
+    tapCacheEls();return;
   }
   box.innerHTML=ls.map(function(l,i){return tapLineHTML(l,i);}).join("");
+  tapCacheEls();
 }
 function tapLineHTML(l,i){
   var refs=tapMain(l).trim()?tapUnitRefs(l):[];
@@ -3376,6 +3416,55 @@ function tapSyncClock(){
   var seek=tapEl.querySelector("[data-tap-seek]");
   if(document.activeElement!==seek)seek.value=dur>0?Math.round(cur/dur*1000):0;
   tapEl.querySelector("[data-tap=pause]").textContent=a&&!a.paused?"暂停":"播放";
+}
+function tapFollow(force){
+  if(!tapEl||!tap.open)return;
+  var a=null;try{a=audioEl();}catch(e){}
+  if(!a)return;
+  var t=a.currentTime||0,ls=tapLines(),pi=-1,pw=-1;
+  for(var i=0;i<ls.length;i++){
+    var b=parseTime(ls[i].begin),e2=parseTime(ls[i].end);
+    if(null===b)continue;
+    if(t>=b&&(null===e2||t<e2)){pi=i;break;}
+    if(t>=b)pi=i; /* 间奏时停在上一行 */
+    if(b>t)break;
+  }
+  var refs=pi>=0?tapUnitRefs(ls[pi]):[];
+  for(var wi=0;wi<refs.length;wi++){
+    var wb=parseTime(refs[wi].obj.begin),we=parseTime(refs[wi].obj.end);
+    if(null!==wb&&t>=wb&&(null===we||t<we)){pw=wi;break;}
+    if(null!==wb&&t>=wb)pw=wi;
+    if(null!==wb&&wb>t)break;
+  }
+  var lineChanged=pi!==tap.playIdx,wordChanged=pw!==tap.playWidx||lineChanged;
+  if(lineChanged&&tap._lineEls){
+    var prevEl=tap._lineEls[tap.playIdx];if(prevEl)prevEl.classList.remove("playing");
+    var curEl=tap._lineEls[pi];if(curEl)curEl.classList.add("playing");
+  }
+  if(wordChanged&&tapEl){
+    tapEl.querySelectorAll(".lt-tap-word.play,.lt-tap-word.sung").forEach(function(el){el.classList.remove("play");el.classList.remove("sung");el.style.removeProperty("--fill");});
+    if(pi>=0&&pw>=0){
+      for(var k=0;k<pw;k++){var se=tap._wordEls&&tap._wordEls[pi+":"+k];if(se)se.classList.add("sung");}
+      var pe=tap._wordEls&&tap._wordEls[pi+":"+pw];if(pe)pe.classList.add("play");
+    }
+  }
+  tap.playIdx=pi;tap.playWidx=pw;
+  if(pi>=0&&pw>=0&&refs[pw]){
+    var fb=parseTime(refs[pw].obj.begin),fe=parseTime(refs[pw].obj.end);
+    var pel=tap._wordEls&&tap._wordEls[pi+":"+pw];
+    if(pel&&null!==fb&&null!==fe&&fe>fb)pel.style.setProperty("--fill",Math.max(0,Math.min(100,(t-fb)/(fe-fb)*100))+"%");
+  }
+  /* 还没开始打时打轴游标跟播放走,大按钮文案自己推进;一打点就分开,不打架 */
+  if(!tap.started&&pi>=0&&(pi!==tap.idx||(tap.mode==="word"&&pw>=0&&pw!==tap.widx))){
+    tap.idx=pi;if(tap.mode==="word"&&pw>=0)tap.widx=pw;
+    tapShow(false);
+  }
+  if((lineChanged||force)&&pi>=0&&tap._lineEls&&tap._lineEls[pi]){
+    if(Date.now()-tap._userScrollAt>4000){
+      tap._autoScrollAt=Date.now();
+      try{tap._lineEls[pi].scrollIntoView({block:"center",behavior:force?"auto":"smooth"});}catch(e){}
+    }
+  }
 }
 function tapShow(scroll){
   if(!tapEl)return;
@@ -3431,7 +3520,7 @@ function tapSetMode(mode){
 }
 function tapGoto(li,wi){
   var ls=tapLines();if(!ls[li])return;
-  tap.idx=li;tap.widx=wi||0;tap.awaiting=null;
+  tap.idx=li;tap.widx=wi||0;tap.awaiting=null;tap.started=true;
   var l=ls[li],refs=tapUnitRefs(l),ref=refs[tap.widx];
   var b=parseTime(ref&&ref.obj.begin)||parseTime(l.begin);
   if(null!==b&&hasAudio()){try{seekAudioTo(Math.max(0,b-1.2),false,true);}catch(e){}}
@@ -3440,7 +3529,7 @@ function tapGoto(li,wi){
 function openTap(){
   buildTap();
   var ls=tapLines();
-  tap.open=true;tap.history=[];tap.awaiting=null;tap.done={};
+  tap.open=true;tap.history=[];tap.awaiting=null;tap.done={};tap.started=false;tap.playIdx=-1;tap.playWidx=-1;tap._tick=0;
   tap.snapshot=snap();pushUndo();
   tap.idx=tapFirstIdx();tap.widx=0;
   tap.mode=ls.some(function(l){return l.timedSpans&&l.timedSpans.length>1;})?"word":"line";
@@ -3449,15 +3538,20 @@ function openTap(){
   var a=audioEl();try{a.playbackRate=tap.rate;}catch(e){}
   tapRenderList();tapShow(true);
   if(tap.timer)clearInterval(tap.timer);
+  tapFollow(true);
   tap.timer=setInterval(function(){
     if(!tap.open)return;
-    tapSyncClock();tapMirrorGen();
-    var f2=file(),key=f2?f2.name+"|"+tapLines().length:"";
-    if(key!==tap.fileKey){ /* 页内换歌词/内嵌载入后自动刷新 */
-      tap.fileKey=key;tap.snapshot=snap();tap.history=[];tap.awaiting=null;tap.done={};
-      tap.idx=tapFirstIdx();tap.widx=0;tapRenderList();tapShow(true);
-    }else tapRenderMeta();
-  },600);
+    tap._tick++;
+    tapSyncClock();tapFollow(false);
+    if(tap._tick%5===0){
+      tapMirrorGen();
+      var f2=file(),key=f2?f2.name+"|"+tapLines().length:"";
+      if(key!==tap.fileKey){ /* 页内换歌词/内嵌载入后自动刷新 */
+        tap.fileKey=key;tap.snapshot=snap();tap.history=[];tap.awaiting=null;tap.done={};tap.started=false;
+        tap.idx=tapFirstIdx();tap.widx=0;tapRenderList();tapShow(true);tapFollow(true);
+      }else tapRenderMeta();
+    }
+  },120);
   toast(hasAudio()?"打轴页面：播放后点大按钮记点":"打轴页面：先载入歌曲和歌词");
 }
 function closeTap(){
@@ -3487,6 +3581,7 @@ function tapHit(){
   if(!cur)return toast("打完了，点完成返回");
   if(!tapMain(cur).trim()){tap.idx++;tap.widx=0;tapShow(true);return;}
   var t=tapNow();
+  tap.started=true;
   tapPushHistory("hit");
   if(tap.mode==="word"){
     var refs=tapUnitRefs(cur),ref=refs[tap.widx];
@@ -3540,7 +3635,7 @@ function tapPause(){
   if(!hasAudio())return toast("先载入歌曲文件");
   var a=audioEl();if(!a)return;
   if(a.paused){var p=a.play();p&&p.catch&&p.catch(function(){});}else a.pause();
-  setTimeout(tapSyncClock,60);
+  setTimeout(function(){tapSyncClock();tapFollow(true);},60);
 }
 function tapEnd(){
   if(!hasAudio())return toast("先载入歌曲文件");
