@@ -3533,7 +3533,7 @@ function buildTap(){
     +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose checked>自动收尾</label><label class="lt-tap-check"><input type="checkbox" data-tap-wtime checked>字上时间</label><span class="lt-note" data-tap-info></span></div>'
     +'<div class="lt-tap-cursorinfo" data-tap-cursorinfo></div><div class="lt-tap-cur" data-tap-cur></div><div class="lt-tap-next" data-tap-next></div>'
     +'<div class="lt-tap-progress"><i data-tap-prog></i></div>'
-    +'<div class="lt-tap-playrow"><button type="button" data-tap="pause">▶ 播放</button><div class="lt-tap-wave" data-tap-wave title="波形进度：点任意位置跳转"><canvas width="600" height="76"></canvas><div class="head" data-tap-wavehead></div></div><input type="range" min="0" max="1000" value="0" data-tap-seek aria-label="播放进度" hidden><span class="lt-tap-mstime"><span data-tap-curtime>0:00.000</span> / <span data-tap-dur>0:00</span></span><button type="button" data-tap="tools" aria-expanded="false">工具 ▾</button></div>'
+    +'<div class="lt-tap-playrow"><button type="button" data-tap="pause"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M7 4.5v15l13-7.5z"/></svg>播放</button><div class="lt-tap-wave" data-tap-wave title="波形进度：点任意位置跳转"><canvas width="600" height="76"></canvas><div class="head" data-tap-wavehead></div></div><input type="range" min="0" max="1000" value="0" data-tap-seek aria-label="播放进度" hidden><span class="lt-tap-mstime"><span data-tap-curtime>0:00.000</span> / <span data-tap-dur>0:00</span></span><button type="button" data-tap="tools" aria-expanded="false">工具 ▾</button></div>'
     +'<div class="lt-tap-ops"><button type="button" data-tap="prevword" aria-label="上一字" title="上一字">⏮</button><button type="button" data-tap="startonly">起始</button><button type="button" data-tap="hit">连续</button><button type="button" data-tap="end">结束</button><button type="button" data-tap="nextword" aria-label="下一字" title="下一字">⏭</button></div>'
     +'<div class="lt-tap-sub">'
     +'<button type="button" data-tap="syncplay">同步播放</button>'
@@ -3806,7 +3806,7 @@ function tapSyncClock(){
   tapEl.querySelector("[data-tap-dur]").textContent=tapFmtClock(dur);
   var seek=tapEl.querySelector("[data-tap-seek]");
   if(document.activeElement!==seek)seek.value=dur>0?Math.round(cur/dur*1000):0;
-  tapEl.querySelector("[data-tap=pause]").textContent=a&&!a.paused?"⏸ 暂停":"▶ 播放";
+  tapEl.querySelector("[data-tap=pause]").innerHTML=a&&!a.paused?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M8 5v14M16 5v14"/></svg>暂停':'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M7 4.5v15l13-7.5z"/></svg>播放';
   var ph=tapEl.querySelector("[data-tap-playhead]");
   if(ph&&dur>0)ph.style.left=(cur/dur*100)+"%";
   var wh=tapEl.querySelector("[data-tap-wavehead]");
