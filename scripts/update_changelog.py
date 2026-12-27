@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SVG_PATH = ROOT / "assets" / "changelog.svg"
 README_PATH = ROOT / "README.md"
-REPO = "zjbenjamin/ttml-xiu-gai"
+REPO = "rock-ttml/ttml-editor"
 CST = timezone(timedelta(hours=8))
 MAX_ROWS = 12
 SKIP = re.compile(r"^(同步歌词仓库|更新日志自动更新|Merge\b|merge\b)")

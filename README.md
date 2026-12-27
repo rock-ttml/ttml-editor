@@ -1,27 +1,27 @@
 <p align="center"><img alt="TTML 修改" src="assets/hero-white.svg" width="920"></p>
 
 <p align="center">
-  <a href="https://zjbenjamin.github.io/ttml-xiu-gai/"><img alt="在线使用" src="assets/buttons/online-white-v1.svg" height="36"></a>
-  <a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest"><img alt="下载最新版" src="assets/buttons/download-white-v1.svg" height="36"></a>
-  <a href="https://zjbenjamin.github.io/ttml-xiu-gai/notice.html"><img alt="使用须知" src="assets/buttons/notice-white-v1.svg" height="36"></a>
-  <a href="https://github.com/zjbenjamin/ttml-lyrics"><img alt="歌词仓库" src="assets/buttons/lyrics-white-v1.svg" height="36"></a>
+  <a href="https://rock-ttml.github.io/ttml-editor/"><img alt="在线使用" src="assets/buttons/online-white-v1.svg" height="36"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/releases/latest"><img alt="下载最新版" src="assets/buttons/download-white-v1.svg" height="36"></a>
+  <a href="https://rock-ttml.github.io/ttml-editor/notice.html"><img alt="使用须知" src="assets/buttons/notice-white-v1.svg" height="36"></a>
+  <a href="https://github.com/rock-ttml/ttml-lyrics"><img alt="歌词仓库" src="assets/buttons/lyrics-white-v1.svg" height="36"></a>
   <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
 </p>
 
 <p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
 
-<p align="center"><a href="https://github.com/zjbenjamin/ttml-xiu-gai/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308.svg" width="920"></a></p>
+<p align="center"><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308.svg" width="920"></a></p>
 
 浏览器里就能用的歌词助手：载入歌曲或歌词，注音、翻译、打轴、逐行编辑都在本机完成，再导出或一键贡献到歌词仓库。单文件工具，不用安装。
 
 ## 快速开始
 
-1. 打开[在线使用](https://zjbenjamin.github.io/ttml-xiu-gai/)（GitHub Pages 为最新版），或从[发行版](https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest)下载单文件离线用。EdgeOne 入口暂时是旧版。
+1. 打开[在线使用](https://rock-ttml.github.io/ttml-editor/)（GitHub Pages 为最新版），或从[发行版](https://github.com/rock-ttml/ttml-editor/releases/latest)下载单文件离线用。EdgeOne 入口暂时是旧版。
 2. 载入歌曲文件或歌词文件，也可以直接粘贴歌词。歌曲的元数据与内嵌 TTML 会自动识别载入；LRC / QRC / KRC / YRC / SRT / ASS / VTT 按内容识别转 TTML。
 3. 在处理区生成注音或翻译，或点「开始打轴」逐字 / 逐行对时间轴；逐行编辑里改单行。
 4. 在歌词板预览逐字效果，确认后复制、导出，或登录 GitHub 一键贡献。搜索歌词不用登录。
 
-详细用法见[使用须知](https://zjbenjamin.github.io/ttml-xiu-gai/notice.html)。
+详细用法见[使用须知](https://rock-ttml.github.io/ttml-editor/notice.html)。
 
 ## 能做什么
 
@@ -61,7 +61,7 @@
 
 <p align="center"><img alt="歌词仓库" src="assets/card-repo.svg" width="920"></p>
 
-登录 GitHub 后一键贡献到 [zjbenjamin/ttml-lyrics](https://github.com/zjbenjamin/ttml-lyrics)，自动查重、自动生成发行版，覆盖时发行说明自动补最近修改时间与内容变动表。搜索歌词不用登录，在工具里搜歌名 / 歌手即可预览、下载。
+登录 GitHub 后一键贡献到 [rock-ttml/ttml-lyrics](https://github.com/rock-ttml/ttml-lyrics)，自动查重、自动生成发行版，覆盖时发行说明自动补最近修改时间与内容变动表。搜索歌词不用登录，在工具里搜歌名 / 歌手即可预览、下载。
 
 ## 工作流
 
@@ -77,11 +77,11 @@
 
 | 入口 | 状态 |
 | --- | --- |
-| [GitHub Pages](https://zjbenjamin.github.io/ttml-xiu-gai/) | 最新版，小步更新直接上页面 |
+| [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
 | EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
-| [发行版](https://github.com/zjbenjamin/ttml-xiu-gai/releases/latest) | v3.0.8 单文件下载，旧版保留 |
-| [使用须知](https://zjbenjamin.github.io/ttml-xiu-gai/notice.html) | 用法、打轴说明、版权与词库来源、联系方式 |
-| [歌词仓库](https://github.com/zjbenjamin/ttml-lyrics) | 一键贡献与免登录搜索 |
+| [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v3.0.8 单文件下载，旧版保留 |
+| [使用须知](https://rock-ttml.github.io/ttml-editor/notice.html) | 用法、打轴说明、版权与词库来源、联系方式 |
+| [歌词仓库](https://github.com/rock-ttml/ttml-lyrics) | 一键贡献与免登录搜索 |
 
 ## 更新日志
 
