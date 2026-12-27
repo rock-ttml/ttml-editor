@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="148" height="44" viewBox="0 0 148 44" role="img" aria-label="下载最新版">
-<style>@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}.dot{fill:#fa2c55;animation:pulse 1.8s ease-in-out infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect width="146" height="42" x="1" y="1" rx="21" fill="#ffffff" stroke="#f3c2c9"/>
-<rect x="6" y="6" width="32" height="32" rx="16" fill="#fa2c55"/>
-<g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 13v13M16 21l6 6 6-6M15 32h14"/></g>
-<text x="48" y="28" font-family="'MiSans',system-ui,'PingFang SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="650" fill="#1d1d1f">下载最新版</text>
-<circle class="dot" cx="136" cy="11" r="2.4"/></svg>
