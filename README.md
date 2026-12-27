@@ -145,10 +145,14 @@ TTML Editor 是浏览器里就能用的歌词编辑工具：载入歌曲或歌�
 ```text
 index.html          单文件工具本体（UI + 注音/翻译/打轴/导出全部逻辑）
 notice.html         使用须知独立页（用法、版权与词库来源、联系方式）
+preview.html        旧预览页跳转（保留兼容旧链接）
 manifest.webmanifest / sw.js   PWA 装机与离线缓存
-assets/             README 按钮与 LOGO
+assets/             LOGO 与联系按钮（旧版 SVG 卡片已停用，待清理）
+lyrics/             歌词仓库同步副本（工作流自动同步，勿手改）
 scripts/            update_changelog.py：自动生成更新日志列表
-.github/workflows/  更新日志、Packages 发布等自动化
+.github/            工作流、Issue/PR 模板与 Dependabot
+Dockerfile / package.json   容器镜像与 npm 包发布
+README.md / LICENSE / CONTRIBUTING.md 等   项目说明与社区文件
 ```
 
 - **纯前端、本地优先**：歌词与歌曲只在本机浏览器处理，不上传服务器；只有填大模型 Key 时歌词发到你选的服务商，一键贡献时歌词公开到歌词仓库。
