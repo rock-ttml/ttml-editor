@@ -5669,5 +5669,22 @@ html body .gh-top-menu.gh-top-menu{background:rgba(30,30,36,.62)!important;backg
 html body .lt-export-menu.lt-export-menu,html body .lt-seg-menu.lt-seg-menu,html body .gh-top-menu.gh-top-menu{background:rgba(24,24,28,.94)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important;backdrop-filter:blur(28px) saturate(1.6)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 24px 56px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.13)!important}
 html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{background:rgba(24,24,28,.94)!important;backdrop-filter:blur(28px) saturate(1.6)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important}
 </style>
+<style id="amll-board-motion-20261227">
+/* AMLL Hub preview feel (user video 2026-12-27): current line larger/brighter, word fill feather, neighbours blur-fade (JS fade kept), bg/translation small under main. Spring/logic untouched. */
+#previewPanel .pv-line{--pv-scale:.965;transition:opacity .5s cubic-bezier(.25,.8,.25,1),transform .6s cubic-bezier(.22,1,.36,1) !important}
+#previewPanel .pv-line.active{--pv-scale:1.035}
+#previewPanel .pv-line.voice-left{transform-origin:0 50% !important}
+#previewPanel .pv-line.voice-right{transform-origin:100% 50% !important}
+#previewPanel .pv-line.voice-center{transform-origin:50% 50% !important}
+#previewPanel .pv-line.active .pv-main{font-weight:800 !important;letter-spacing:-.02em !important}
+#previewPanel .pv-line .kw,#previewPanel .pv-line .pv-roman .kw,#previewPanel .pv-line .pv-bg .kw,#previewPanel .pv-line .pv-bg-roman .kw{background-image:linear-gradient(90deg,rgba(255,255,255,1) var(--g1,-24px),rgba(255,255,255,.38) var(--g2,0px)) !important}
+#previewPanel .pv-line .kw.long.on,#previewPanel .pv-line .pv-bg .kw.long.on{filter:drop-shadow(0 0 9px rgba(255,255,255,.45)) brightness(1.1) !important}
+#previewPanel .pv-line .pv-tr{margin-top:3px !important;opacity:.82}
+#previewPanel .pv-line.active .pv-tr{opacity:.95}
+#previewPanel .pv-line .pv-bg{font-size:14.5px !important;margin-top:4px !important;opacity:.9}
+#previewPanel .pv-line .pv-bg-tr{margin-top:2px !important;opacity:.8}
+@media (prefers-reduced-motion:reduce){#previewPanel .pv-line{--pv-scale:1;transition:none !important}#previewPanel .pv-line.active{--pv-scale:1}}
+</style>
+
 </body>
 </html>
