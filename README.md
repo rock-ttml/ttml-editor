@@ -105,4 +105,8 @@
   <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
 </p>
 
+## 许可证
+
+本项目以 [AGPL-3.0](LICENSE) 许可证开源：改了对外提供服务，须公开源码。
+
 <sub>运营者 Rock</sub>
