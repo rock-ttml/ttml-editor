@@ -105,8 +105,12 @@
   <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
 </p>
 
-## 许可证
+## 开源与贡献
 
 本项目以 [AGPL-3.0](LICENSE) 许可证开源：改了对外提供服务，须公开源码。
+
+- 贡献代码：[贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md)
+- 报告问题：[Issue](https://github.com/rock-ttml/ttml-editor/issues/new/choose) · 安全问题见 [SECURITY.md](SECURITY.md)
+- 更新记录：[CHANGELOG.md](CHANGELOG.md) · [发行版](https://github.com/rock-ttml/ttml-editor/releases)
 
 <sub>运营者 Rock</sub>
