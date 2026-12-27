@@ -5633,5 +5633,12 @@ setInterval(syncBar,1500);
 })();
 </script>
 
+<style id="llm-popup-topfix-20261227">
+/* 大模型弹窗顶部残留修复(用户2026-12-27截图):本体底rgba(22,22,24,.84)太透,页头胶囊圆角边框与橙色MiMo图标透出成双层边框+橙色小块;把手/标题按旧padding内缩3px又形成内层边。本体底加深到.97毛玻璃统一,遮罩加模糊压暗下层,把手/标题与本体padding对齐齐边,标题同底不透字。饼图不动,.llm-pie background不加!important */
+html body #llmSheetBackdrop.llm-sheet-backdrop{background:rgba(0,0,0,.66)!important;backdrop-filter:blur(10px) saturate(1.1)!important;-webkit-backdrop-filter:blur(10px) saturate(1.1)!important}
+html body #llmBox.llm-box.llm-box.llm-box.llm-box.llm-box.llm-box:not(.collapsed){background:rgba(22,22,24,.97)!important;background-image:none!important;backdrop-filter:blur(24px) saturate(1.5)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5)!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:24px!important;box-shadow:0 24px 64px rgba(0,0,0,.6)!important;outline:none!important}
+html body #llmBox .llm-sheet-handle.llm-sheet-handle.llm-sheet-handle{width:calc(100% + 30px)!important;margin:-8px -15px 0!important;height:30px!important;min-height:30px!important;top:-8px!important;background:transparent!important;background-image:none!important;border:none!important;border-radius:24px 24px 0 0!important;box-shadow:none!important;outline:none!important}
+html body #llmBox .llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head{margin:0 -15px!important;padding:12px 16px!important;background:rgba(22,22,24,.97)!important;background-image:none!important;backdrop-filter:blur(20px) saturate(1.5)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;box-shadow:none!important;outline:none!important}
+</style>
 </body>
 </html>
