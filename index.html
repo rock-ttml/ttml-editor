@@ -1549,6 +1549,16 @@ body.lt-tap-open .toast{z-index:10001!important}
       } catch (e) {}
       location.reload();
     });
+    /* close-current-empty-20261227 没载入歌曲/歌词时不显示「关闭当前」 */
+    var closeBtn = $("ttmlCloseCurrent");
+    function syncCloseCurrent() {
+      var has = false;
+      try { has = !!(typeof state !== "undefined" && state.files && state.files.length); } catch (e) {}
+      try { has = has || !!(typeof audioState !== "undefined" && (audioState.file || audioState.loaded)); } catch (e) {}
+      if (closeBtn) closeBtn.style.display = has ? "" : "none";
+    }
+    syncCloseCurrent();
+    setInterval(syncCloseCurrent, 600);
     $("ttmlPasteOpt").addEventListener("click", function () {
       var t = $("pasteToggle");
       if (t) t.click();
