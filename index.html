@@ -575,6 +575,73 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 .lt-seg-menu button.on .ck{visibility:visible}
 .lt-seg-menu button:active{background:rgba(255,255,255,.12)}
 </style>
+<style id="tap-singer-compact-20261227">
+/* 演唱者重命名/删除菜单 + 手机紧凑布局(2026-12-27截图) */
+.lt-tap-singers button.sg{border-style:solid;background:rgba(255,255,255,.06);color:#fff}
+.lt-singer-menu{width:min(304px,calc(100vw - 16px));min-width:0}
+.lt-singer-menu .note{font-size:12px;line-height:1.5;color:rgba(255,255,255,.62);margin:2px 12px 8px}
+.lt-singer-menu .warn{color:#ffb3ab}
+.lt-singer-menu input[type=text]{box-sizing:border-box;width:calc(100% - 16px);margin:4px 8px 8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#fff;font-size:15px;padding:10px 12px;outline:none}
+.lt-singer-menu input[type=text]:focus{border-color:rgba(255,59,48,.75)}
+.lt-singer-menu .row{display:flex;gap:8px;padding:0 8px 8px}
+.lt-singer-menu .row button{flex:1;justify-content:center;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);min-height:40px}
+.lt-singer-menu .row button.primary{background:#ff3b30;border-color:transparent;font-weight:800}
+.lt-singer-menu .row button.danger{color:#ff8a80;border-color:rgba(255,59,48,.45)}
+.lt-singer-menu .row button.danger.arm{background:#ff3b30;color:#fff;border-color:transparent;font-weight:800}
+.lt-singer-menu .opts{display:flex;gap:8px;padding:0 8px 8px}
+.lt-singer-menu .opts button{flex:1;justify-content:center;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);min-height:38px;font-size:13px}
+.lt-singer-menu .opts button.on{background:rgba(255,59,48,.2);border-color:rgba(255,59,48,.7)}
+.lt-singer-menu .div{height:1px;background:rgba(255,255,255,.1);margin:2px 8px 8px}
+@media (max-width:640px){
+ .lt-tap{padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 8px)!important}
+ .lt-tap-head{min-height:34px!important;gap:6px!important}
+ .lt-tap-head .lt-btn,.lt-tap-head label{padding:6px 10px!important;font-size:13px!important;min-height:34px!important}
+ .lt-tap-title{font-size:17px!important}
+ .lt-tap-meta{padding:3px 2px 4px!important;gap:8px!important}
+ .lt-tap-cover{width:28px!important;height:28px!important;border-radius:8px!important;font-size:14px!important}
+ .lt-tap-song{display:flex!important;align-items:baseline;gap:8px;min-width:0}
+ .lt-tap-song b{font-size:14px!important;flex:0 1 auto}
+ .lt-tap-song span{font-size:11.5px!important;margin-top:0!important;flex:1 1 auto}
+ .lt-tap-chips{display:none!important}
+ .lt-tap-singers{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;row-gap:0!important;padding:4px 2px 2px!important;gap:5px!important;font-size:12px!important}
+ .lt-tap-singers .sg{padding:2px 9px!important}
+ .lt-tap-singers button{min-height:28px!important;padding:2px 9px!important;font-size:12px!important}
+ .lt-tap-singers .undo{margin-left:2px!important}
+ .lt-tap-singers .undo button{padding:2px 8px!important;font-size:14px!important}
+ .lt-tap-main{padding-top:4px!important;gap:4px!important}
+ .lt-tap-list{padding:4px 0 10px!important}
+ .lt-tap-line{padding:5px 8px 5px 34px!important;border-radius:13px!important}
+ .lt-tap-lmeta{margin-bottom:2px!important}
+ .lt-tap-lmeta .lno{left:6px!important;top:10px!important;font-size:14px!important}
+ .lt-tap-voicebtns{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;min-width:0}
+ .lt-tap-voicebtns::-webkit-scrollbar{display:none}
+ .lt-tap-voicebtns button{min-height:25px!important;padding:2px 8px!important;font-size:11px!important;flex:0 0 auto;white-space:nowrap}
+ .lt-tap-singers .undo{position:sticky;right:0;background:#0b0b0e;padding-left:4px;flex:0 0 auto}
+ .lt-tap-word,.lt-tap-bgword{min-width:43px!important;padding:3px 3px 4px!important;border-radius:9px!important}
+ .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:17px!important;line-height:1.28!important}
+ .lt-tap-wtime{font-size:9.5px!important}
+ .lt-tap-roman{font-size:11.5px!important;margin-top:2px!important}
+ .lt-tap-bg{margin-top:3px!important}
+ .lt-tap-panel{padding-top:5px!important;max-height:44dvh!important}
+ .lt-tap-modes{display:none!important}
+ .lt-tap-cursorinfo{min-height:14px!important;font-size:11px!important}
+ .lt-tap-cur{display:none!important}
+ .lt-tap-next{display:none!important}
+ .lt-tap-progress{margin:3px 0 1px!important}
+ .lt-tap-playrow{margin-top:4px!important;gap:7px!important}
+ .lt-tap-playrow [data-tap=pause],.lt-tap-playrow [data-tap=tools]{min-height:36px!important;padding:0 12px!important;font-size:13.5px!important}
+ .lt-tap-wave{height:30px!important}
+ .lt-tap-mstime{font-size:11.5px!important;white-space:nowrap}
+ .lt-tap-ops{margin-top:6px!important;gap:6px!important}
+ .lt-tap-ops button{min-height:44px!important;font-size:15px!important;border-radius:13px!important}
+ .lt-tap-sub{display:none!important}
+ .lt-tap-tools .lt-tap-sub2{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+ .lt-tap-tools .lt-tap-sub2 button{appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;min-height:34px;font-size:12px;padding:4px 2px;white-space:nowrap;cursor:pointer}
+ .lt-tap-tools .lt-tap-modes2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+}
+.lt-tap-tools .lt-tap-sub2,.lt-tap-tools .lt-tap-modes2{display:none}
+@media (max-width:640px){.lt-tap-tools .lt-tap-sub2{display:grid}.lt-tap-tools .lt-tap-modes2{display:flex}}
+</style>
 <style id="tap-entry-area-20261227">
 /* 主页面打轴区(用户2026-12-27截图):标题改打轴,入口横排正常胶囊不竖排挤压 */
 #audioPanel .audio-head{flex-wrap:wrap;row-gap:8px}
@@ -3172,8 +3239,14 @@ window.__ttmlLineExportHook=function(doc,p,line,opts){
         p.setAttribute("ttm:agent",line.agent);
         var meta=allByLocalName(doc,"metadata")[0];
         if(meta){
-          var exists=allByLocalName(doc,"agent").some(function(a){return (a.getAttribute("xml:id")||a.getAttribute("id"))===line.agent;});
-          if(!exists){
+          var _agEl=null;allByLocalName(doc,"agent").forEach(function(a){if((a.getAttribute("xml:id")||a.getAttribute("id"))===line.agent)_agEl=a;});
+          if(_agEl){ /* 改名同步导出 agent 名(旧逻辑只建不改,导出还是旧名) */
+            _agEl.setAttribute("type",line.agentType==="group"?"group":"person");
+            var _nm=null;Array.prototype.slice.call(_agEl.getElementsByTagName("*")).forEach(function(c){if(!_nm&&c.localName==="name")_nm=c;});
+            if(!_nm){_nm=doc.createElementNS("http://www.w3.org/ns/ttml#metadata","ttm:name");_agEl.appendChild(_nm);}
+            _nm.textContent=line.agentName||voiceLabel(line);
+          }
+          if(!_agEl){
             var ag=doc.createElementNS("http://www.w3.org/ns/ttml#metadata","ttm:agent");
             ag.setAttribute("xml:id",line.agent);
             ag.setAttribute("type",line.agentType==="group"?"group":"person");
@@ -3557,11 +3630,13 @@ function tapKey(li,wi){return li+":"+wi;}
 function tapPushHistory(label){
   tap.redoStack=[]; /* 新编辑后旧重做作废,否则重做会盖掉新记点 */
   var f=file();
-  tap.history.push({snap:snap(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting?JSON.parse(JSON.stringify(tap.awaiting)):null,done:JSON.parse(JSON.stringify(tap.done)),label:label,meta:f&&f.model?{title:f.model.title||"",artist:f.model.artist||""}:null});
+  tap.history.push({snap:snap(),voices:tapVoicesState(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting?JSON.parse(JSON.stringify(tap.awaiting)):null,done:JSON.parse(JSON.stringify(tap.done)),label:label,meta:f&&f.model?{title:f.model.title||"",artist:f.model.artist||""}:null});
   if(tap.history.length>300)tap.history.shift();
 }
+function tapVoicesState(){return {extra:(tap.extraVoices||[]).slice(),names:Object.assign({},tap.extraVoiceNames||{}),deleted:(tap.deletedVoices||[]).slice()};}
+function tapRestoreVoices(v){if(!v)return;tap.extraVoices=(v.extra||[]).slice();tap.extraVoiceNames=Object.assign({},v.names||{});tap.deletedVoices=(v.deleted||[]).slice();tap._metaSig=null;}
 function tapRestoreHistory(h){
-  restore(h.snap);tap.idx=h.idx;tap.widx=h.widx;tap.mode=h.mode;tap.target=h.target||"main";tap.bgWidx=h.bgWidx||0;tap.awaiting=h.awaiting;tap.done=h.done||{};
+  restore(h.snap);tapRestoreVoices(h.voices);tap.idx=h.idx;tap.widx=h.widx;tap.mode=h.mode;tap.target=h.target||"main";tap.bgWidx=h.bgWidx||0;tap.awaiting=h.awaiting;tap.done=h.done||{};
   if(h.meta){var f=file();if(f&&f.model){f.model.title=h.meta.title;f.model.artist=h.meta.artist;}
     if(typeof audioState!=="undefined"&&audioState.meta){audioState.meta.title=h.meta.title;audioState.meta.artist=h.meta.artist;}}
 }
@@ -3610,6 +3685,9 @@ function buildTap(){
     +'<button type="button" data-tap="undoall">撤销整批</button>'
     +'</div>'
     +'<div class="lt-tap-tools" data-tap-tools hidden>'
+    +'<div class="lt-tap-modes2"><span class="lt-tap-seg"><button type="button" data-tap-mode="word">逐字打轴</button><button type="button" data-tap-mode="line">逐行打轴</button></span>'
+    +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose2 checked>自动收尾</label><label class="lt-tap-check"><input type="checkbox" data-tap-wtime2 checked>字上时间</label></div>'
+    +'<div class="lt-tap-sub2"><button type="button" data-tap="syncplay">同步播放</button><button type="button" data-tap="restart">从头</button><button type="button" data-tap="back">退一字</button><button type="button" data-tap="rate">倍速 1x</button><button type="button" data-tap="undoall">撤销整批</button></div>'
     +'<div class="lt-tap-row"><span class="lt-note">内容</span>'
     +'<button type="button" class="lt-btn" data-tap-split="all">批量断字</button>'
     +'<button type="button" class="lt-btn" data-tap="metadata">元数据</button>'
@@ -3649,6 +3727,8 @@ function buildTap(){
   big.addEventListener("pointerdown",function(){longPressed=false;pressTimer=setTimeout(function(){longPressed=true;tapBack();},600);});
   ["pointerup","pointerleave","pointercancel"].forEach(function(ev){big.addEventListener(ev,function(){if(pressTimer)clearTimeout(pressTimer);});});
   tapEl.addEventListener("click",function(e){
+    var sgBtn=e.target.closest("[data-tap-singer]");
+    if(sgBtn){tapOpenSingerMenu(sgBtn,sgBtn.getAttribute("data-tap-singer"));return;}
     var segBtn=e.target.closest("[data-tap-seg]");
     if(segBtn){tapOpenSegMenu(segBtn,+segBtn.getAttribute("data-tap-seg"));return;}
     var vBtn=e.target.closest("[data-tap-voice]");
@@ -3691,12 +3771,14 @@ function buildTap(){
     else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tap.started=false;tapShow(true);tapFollow(true);}
     else if(act==="end")tapEnd();
     else if(act==="rate")tapRate();
-    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tap.snapshot=snap();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap.dirty=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
+    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tapRestoreVoices(tap.snapshotVoices);tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap.dirty=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
     else if(act==="embed")tapEmbedAudio();
     else if(act==="done"||act==="backpage")closeTap();
   });
-  tapEl.querySelector("[data-tap-autoclose]").addEventListener("change",function(e){tap.autoClose=e.target.checked;tapShow();});
-  tapEl.querySelector("[data-tap-wtime]").addEventListener("change",function(e){tapEl.classList.toggle("hide-wtime",!e.target.checked);});
+  tapEl.querySelector("[data-tap-autoclose]").addEventListener("change",function(e){tap.autoClose=e.target.checked;var c2=tapEl.querySelector("[data-tap-autoclose2]");if(c2)c2.checked=e.target.checked;tapShow();});
+  tapEl.querySelector("[data-tap-wtime]").addEventListener("change",function(e){tapEl.classList.toggle("hide-wtime",!e.target.checked);var w2=tapEl.querySelector("[data-tap-wtime2]");if(w2)w2.checked=e.target.checked;});
+  var _ac2=tapEl.querySelector("[data-tap-autoclose2]");if(_ac2)_ac2.addEventListener("change",function(e){tap.autoClose=e.target.checked;tapEl.querySelector("[data-tap-autoclose]").checked=e.target.checked;tapShow();});
+  var _wt2=tapEl.querySelector("[data-tap-wtime2]");if(_wt2)_wt2.addEventListener("change",function(e){tapEl.classList.toggle("hide-wtime",!e.target.checked);tapEl.querySelector("[data-tap-wtime]").checked=e.target.checked;});
   tapEl.querySelectorAll("[data-tap-prop]").forEach(function(cb){cb.addEventListener("change",function(){tapProp(cb.getAttribute("data-tap-prop"),cb.checked);});});
   tapEl.querySelector("[data-tap-wave]").addEventListener("click",function(e){
     var r=e.currentTarget.getBoundingClientRect(),a=audioEl();
@@ -3786,7 +3868,7 @@ function tapHint(mode){
 function tapFirstIdx(){var ls=tapLines();for(var i=0;i<ls.length;i++)if(tapMain(ls[i]).trim())return i;return 0;}
 function tapRenderMeta(){
   var m=tapMeta();
-  var _sig=[m.title,m.artist,m.album,m.cover,m.chips.join("|"),tapLines().map(function(l){return l.agent||"";}).join(","),(tap.extraVoices||[]).join(",")].join("§");
+  var _sig=[m.title,m.artist,m.album,m.cover,m.chips.join("|"),tapLines().map(function(l){return (l.agent||"")+"="+(l.agentName||"");}).join(","),(tap.extraVoices||[]).join(","),JSON.stringify(tap.extraVoiceNames||{}),(tap.deletedVoices||[]).join(",")].join("§");
   if(tap._metaSig===_sig)return;tap._metaSig=_sig;
   tapEl.querySelector("[data-tap-title]").textContent=m.title;
   tapEl.querySelector("[data-tap-sub]").textContent=[m.artist,m.album?"《"+m.album+"》":""].filter(Boolean).join(" · ")||(hasAudio()?"已载入歌曲":"还没载入歌曲，点右上「换歌曲」添加");
@@ -3794,13 +3876,14 @@ function tapRenderMeta(){
   tapEl.querySelector("[data-tap-chips]").innerHTML=m.chips.map(function(c){return '<span class="lt-tap-chip">'+esc(c)+"</span>";}).join("");
   var sg=tapEl.querySelector("[data-tap-singers]");
   if(sg){
-    var seen={},names=[];
-    tapLines().forEach(function(l){if(l.agent&&!seen[l.agent]){seen[l.agent]=1;names.push(l.agent==="v1000"?"合唱":voiceLabel(l)+(l.agentName&&l.agentName!==voiceLabel(l)?" "+l.agentName:""));}});
-    (tap.extraVoices||[]).forEach(function(v){if(!seen[v]){seen[v]=1;names.push(v.toUpperCase());}});
-    if(!names.length)names=["V1"];
-    sg.innerHTML="<span>演唱者</span>"+names.map(function(n){return '<span class="sg">'+esc(n)+"</span>";}).join("")
+    var _ids=tapSingerIds(),_hasChorus=tapLines().some(function(l){return l.agent==="v1000";});
+    sg.innerHTML="<span>演唱者</span>"+_ids.map(function(id){
+        var nm=tapSingerName(id);
+        return '<button type="button" class="sg" data-tap-singer="'+esc(id)+'" aria-haspopup="menu" title="点按重命名 / 删除演唱者">'+esc(id.toUpperCase()+(nm?" "+nm:""))+"</button>";
+      }).join("")
+      +(_hasChorus?'<span class="sg">合唱</span>':"")
       +'<button type="button" data-tap="addsinger">+ 新增演唱者</button>'
-      +'<span class="undo"><button type="button" data-tap="undo1" aria-label="撤销一步">↩ 撤销</button><button type="button" data-tap="redo" aria-label="重做">↪ 重做</button></span>';
+      +'<span class="undo"><button type="button" data-tap="undo1" aria-label="撤销一步" title="撤销一步">↩</button><button type="button" data-tap="redo" aria-label="重做" title="重做">↪</button></span>';
   }
 }
 function tapCacheEls(){
@@ -3862,13 +3945,12 @@ function tapLineHTML(l,i){
       +'<button type="button" class="lt-btn" data-tap-bgtap>打背景轴</button>'
       +'<button type="button" class="lt-btn lt-on" data-tap-bgsave>保存背景</button></div></div>';
   }
-  var _voices=[["v1","V1"],["v2","V2"]],_seenV={v1:1,v2:1,v1000:1};
-  tapLines().forEach(function(x){if(x.agent&&!_seenV[x.agent]){_seenV[x.agent]=1;_voices.push([x.agent,/^v\d+$/i.test(x.agent)?x.agent.toUpperCase():(x.agentName||x.agent)]);}});
-  (tap.extraVoices||[]).forEach(function(v){if(!_seenV[v]){_seenV[v]=1;_voices.push([v,v.toUpperCase()]);}});
+  var _voices=tapSingerIds().map(function(id){var nm=tapSingerName(id);return [id,id.toUpperCase()+(nm?" "+nm:"")];});
+  if(l.agent&&l.agent!=="v1000"&&!_voices.some(function(o){return o[0]===l.agent;}))_voices.push([l.agent,(l.agentName||l.agent)]);
   _voices.push(["v1000","合唱"],["bg","和声"]);
   var vb=_voices.map(function(o){
     var on=o[0]==="bg"?!!hasBg:(l.agent===o[0]);
-    return '<button type="button" class="'+(on?"on":"")+'" data-tap-voice="'+o[0]+'" data-tap-voiceline="'+i+'">'+o[1]+"</button>";
+    return '<button type="button" class="'+(on?"on":"")+'" data-tap-voice="'+esc(o[0])+'" data-tap-voiceline="'+i+'">'+esc(o[1])+"</button>";
   }).join("");
   var _segEff=tapEffectiveSeg(tapLines(),i),_segStart=!!l.songPartStart;
   vb+='<button type="button" class="segbtn'+(_segStart?" on":(_segEff?" inherit":""))+'" data-tap-seg="'+i+'" aria-haspopup="menu" title="段落类型：本行起一段，后续行继承到下一段落">段落'+(_segEff?" · "+tapSegLabel(_segEff):"")+'</button>';
@@ -4067,6 +4149,8 @@ function openTap(){
   tap.idx=tapFirstIdx();tap.widx=0;
   tap.mode=ls.some(function(l){return l.timedSpans&&l.timedSpans.length>1;})?"word":"line";
   var f=file();tap.fileKey=f?f.name+"|"+ls.length:"";
+  if(tap._voiceFileKey!==tap.fileKey){tap.extraVoices=[];tap.extraVoiceNames={};tap.deletedVoices=[];tap._voiceFileKey=tap.fileKey;}
+  tap.snapshotVoices=tapVoicesState();
   tapEl.hidden=false;document.body.classList.add("lt-tap-open");
   var a=audioEl();try{a.playbackRate=tap.rate;}catch(e){}
   tapParseSongParts();tapRenderList();tapShow(true);tapDrawWave();
@@ -4080,7 +4164,7 @@ function openTap(){
       tapMirrorGen();
       var f2=file(),key=f2?f2.name+"|"+tapLines().length:"";
       if(key!==tap.fileKey){ /* 页内换歌词/内嵌载入后自动刷新 */
-        tap.fileKey=key;tap.snapshot=snap();tap.history=[];tap.awaiting=null;tap.done={};tap.started=false;
+        tap.fileKey=key;tap.extraVoices=[];tap.extraVoiceNames={};tap.deletedVoices=[];tap._voiceFileKey=key;tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap.dirty=false;
         tap.idx=tapFirstIdx();tap.widx=0;tapRenderList();tapShow(true);tapFollow(true);
       }else tapRenderMeta();
     }
@@ -4093,7 +4177,7 @@ function closeTap(){
   if(tap.timer){clearInterval(tap.timer);tap.timer=null;}
   /* 返回不暂停:音乐继续,主页面歌词板接着跟 */
   var f=file();if(f){recountModel(f);renderAll();}
-  syncBar();toast(tap.dirty&&snap()!==tap.snapshot?"已保存当前打轴修改":"未修改");
+  syncBar();toast(tap.dirty&&(snap()!==tap.snapshot||JSON.stringify(tapVoicesState())!==JSON.stringify(tap.snapshotVoices||{}))?"已保存当前打轴修改":"未修改");
 }
 function tapNow(){var a=audioEl();return a?a.currentTime:0;}
 function tapCloseAwaiting(t){
@@ -4248,19 +4332,124 @@ function tapVoice(i,kind){
   tap.dirty=true;tapPushHistory("voice");
   mutate("L"+(i+1)+" 声部已切",function(){
     if(kind==="none"){line.agent="";line.agentType="";}
-    else{var _oldName=line.agentName;line.agent=kind;line.agentType=kind==="v1000"?"group":"person";
-      if(!_oldName||/^(V\d+|合唱)$/.test(_oldName))line.agentName=voiceLabel(line);}
+    else{var _nm=kind==="v1000"?"合唱":(tapSingerName(kind)||kind.toUpperCase());
+      line.agent=kind;line.agentType=kind==="v1000"?"group":"person";line.agentName=_nm;}
     line._agentDirty=true;
   });
   tapRenderList();tapShow(false);
+}
+/* 演唱者管理:点胶囊重命名/删除(2026-12-27截图 V3/V4无名删不掉改不了) */
+function tapSingerName(id){
+  if(tap.extraVoiceNames&&tap.extraVoiceNames[id])return tap.extraVoiceNames[id];
+  var ls=tapLines();
+  for(var i=0;i<ls.length;i++){var l=ls[i];
+    if(l.agent===id&&l.agentName&&!/^(V\d+|合唱)$/.test(l.agentName)&&l.agentName!==id)return l.agentName;}
+  return "";
+}
+function tapSingerIds(){
+  var deleted=tap.deletedVoices||[],ids=[],seen={};
+  function add(id){if(id&&id!=="v1000"&&deleted.indexOf(id)<0&&!seen[id]){seen[id]=1;ids.push(id);}}
+  add("v1");add("v2");
+  tapLines().forEach(function(l){add(l.agent);});
+  (tap.extraVoices||[]).forEach(add);
+  return ids;
+}
+function tapSingerCount(id){return tapLines().filter(function(l){return l.agent===id;}).length;}
+function tapCloseSingerMenu(){
+  var m=document.querySelector(".lt-singer-menu");if(!m)return;
+  m.classList.remove("show");setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m);},200);
+  document.removeEventListener("pointerdown",tapSingerOutside,true);
+}
+function tapSingerOutside(e){if(!e.target.closest(".lt-singer-menu,[data-tap-singer]"))tapCloseSingerMenu();}
+function tapOpenSingerMenu(btn,id){
+  tapCloseSingerMenu();tapCloseSegMenu();
+  var name=tapSingerName(id),cnt=tapSingerCount(id),isBase=(id==="v1"||id==="v2");
+  var menu=document.createElement("div");menu.className="lt-seg-menu lt-singer-menu";menu.setAttribute("role","menu");
+  menu.innerHTML="<h4>"+esc(id.toUpperCase()+(name?" · "+name:" · 未命名"))+" · 已分配 "+cnt+" 行</h4>"
+    +'<input type="text" data-singer-name placeholder="演唱者名字（可不填）" value="'+esc(name)+'" autocomplete="off" maxlength="24">'
+    +'<div class="row"><button type="button" data-singer-save class="primary">保存名字</button><button type="button" data-singer-cancel>取消</button></div>'
+    +'<div class="div"></div>'
+    +(cnt?'<div class="note">删除后，已分配的 '+cnt+' 行怎么处理：</div>'
+      +'<div class="opts"><button type="button" data-singer-opt="clear" class="on">回无声部</button><button type="button" data-singer-opt="keep">保留人名</button></div>'
+      +'<div class="note" data-singer-note>回无声部：这些行声部与署名一并去掉。</div>'
+      :'<div class="note">还没分配到任何行，删除不影响歌词。</div>')
+    +(isBase?'<div class="note warn">'+id.toUpperCase()+' 是原有声部，删除后行头不再出现，可点「新增演唱者」加回；撤销也能恢复。</div>':"")
+    +'<div class="row"><button type="button" data-singer-del class="danger">删除演唱者</button></div>';
+  (tapEl||document.body).appendChild(menu);
+  var r=btn.getBoundingClientRect(),mw=menu.offsetWidth||304;
+  menu.style.left=Math.max(8,Math.min(r.left,innerWidth-mw-8))+"px";
+  menu.style.top=Math.min(r.bottom+6,Math.max(8,innerHeight-menu.offsetHeight-8))+"px";
+  requestAnimationFrame(function(){menu.classList.add("show");});
+  document.addEventListener("pointerdown",tapSingerOutside,true);
+  var opt="clear",armed=false;
+  var inp=menu.querySelector("[data-singer-name]");
+  menu.addEventListener("click",function(e){
+    var ob=e.target.closest("[data-singer-opt]");
+    if(ob){opt=ob.getAttribute("data-singer-opt");
+      menu.querySelectorAll("[data-singer-opt]").forEach(function(x){x.classList.toggle("on",x===ob);});
+      var note=menu.querySelector("[data-singer-note]");
+      if(note)note.textContent=opt==="keep"?"保留人名：行回无声部，署名保留在歌词里。":"回无声部：这些行声部与署名一并去掉。";
+      return;}
+    if(e.target.closest("[data-singer-cancel]")){tapCloseSingerMenu();return;}
+    if(e.target.closest("[data-singer-save]")){tapRenameSinger(id,inp.value);return;}
+    var del=e.target.closest("[data-singer-del]");
+    if(del){
+      if(!armed){armed=true;del.classList.add("arm");del.textContent="确认删除 "+id.toUpperCase()+"？再点一次";return;}
+      tapDeleteSinger(id,opt);return;
+    }
+  });
+  inp.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();tapRenameSinger(id,inp.value);}
+    if(e.key==="Escape"){e.preventDefault();tapCloseSingerMenu();}
+    e.stopPropagation();
+  });
+}
+function tapRenameSinger(id,raw){
+  var name=String(raw||"").trim().slice(0,24),old=tapSingerName(id);
+  if(name===old){tapCloseSingerMenu();return;}
+  var dup=tapSingerIds().some(function(x){return x!==id&&name&&tapSingerName(x)===name;});
+  if(dup)return toast("已有演唱者叫「"+name+"」，换个名字");
+  tapCloseSingerMenu();tap.dirty=true;tapPushHistory("singer-rename");
+  mutate(id.toUpperCase()+(name?" 已改名「"+name+"」":" 名字已清空"),function(ls){
+    tap.extraVoiceNames=tap.extraVoiceNames||{};
+    if(name)tap.extraVoiceNames[id]=name;else delete tap.extraVoiceNames[id];
+    ls.forEach(function(l){
+      if(l.agent===id){l.agentName=name||id.toUpperCase();l._agentDirty=true;}
+      if(old&&l._singerName===old)l._singerName=name;
+      if(old&&l._bgSingerName===old)l._bgSingerName=name;
+    });
+  });
+  tap._metaSig=null;tapRenderMeta();tapRenderList();tapShow(false);
+}
+function tapDeleteSinger(id,opt){
+  var name=tapSingerName(id),cnt=tapSingerCount(id);
+  tapCloseSingerMenu();tap.dirty=true;tapPushHistory("singer-del");
+  mutate(id.toUpperCase()+(name?" "+name:"")+" 已删除（可撤销）",function(ls){
+    tap.extraVoices=(tap.extraVoices||[]).filter(function(v){return v!==id;});
+    if(tap.extraVoiceNames)delete tap.extraVoiceNames[id];
+    tap.deletedVoices=tap.deletedVoices||[];
+    if(tap.deletedVoices.indexOf(id)<0)tap.deletedVoices.push(id);
+    ls.forEach(function(l){
+      if(l.agent===id){
+        l.agent="";l.agentType="";l._agentDirty=true;
+        if(opt==="keep"){if(name)l._singerName=name;l.agentName=name;}
+        else{l.agentName="";if(name&&l._singerName===name)l._singerName="";}
+      }
+      if(opt!=="keep"&&name&&l._bgSingerName===name)l._bgSingerName="";
+    });
+  });
+  tap._metaSig=null;tapRenderMeta();tapRenderList();tapShow(false);
 }
 function tapAddSinger(){
   tap.extraVoices=tap.extraVoices||[];
   var used={};tapLines().forEach(function(l){if(l.agent)used[l.agent]=1;});
   tap.extraVoices.forEach(function(v){used[v]=1;});
   var n=1;while(used["v"+n])n++;
-  tap.extraVoices.push("v"+n);tapRenderMeta();tapRenderList();tapShow(false); /* 行头声部钮要跟着出现V3+ */
-  toast("已新增演唱者 V"+n+"，在行头点声部钮分配到行");
+  tap.dirty=true;tapPushHistory("singer-add");
+  tap.extraVoices.push("v"+n);
+  tap.deletedVoices=(tap.deletedVoices||[]).filter(function(v){return v!=="v"+n;});
+  tap._metaSig=null;tapRenderMeta();tapRenderList();tapShow(false); /* 行头声部钮要跟着出现V3+ */
+  toast("已新增演唱者 V"+n+"，点胶囊可改名，在行头点声部钮分配到行");
 }
 function tapStepWord(d){
   var ls=tapLines();if(!ls.length)return;
@@ -4311,7 +4500,7 @@ function tapStartOnly(){
 function tapRedo(){
   if(!tap.redoStack||!tap.redoStack.length)return toast("没有可重做的");
   var h=tap.redoStack.pop();
-  tap.history.push({snap:snap(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting,done:JSON.parse(JSON.stringify(tap.done)),label:"redo"});
+  tap.history.push({snap:snap(),voices:tapVoicesState(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting,done:JSON.parse(JSON.stringify(tap.done)),label:"redo"});
   tapRestoreHistory(h);tapRenderList();tapShow(true);toast("已重做");
 }
 function tapSyncProps(){
@@ -4431,7 +4620,7 @@ function tapBack(){
   if(tap.history.length){
     var h=tap.history.pop();
     tap.redoStack=tap.redoStack||[];
-    tap.redoStack.push({snap:snap(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting,done:JSON.parse(JSON.stringify(tap.done)),label:"undo"});
+    tap.redoStack.push({snap:snap(),voices:tapVoicesState(),idx:tap.idx,widx:tap.widx,mode:tap.mode,target:tap.target,bgWidx:tap.bgWidx,awaiting:tap.awaiting,done:JSON.parse(JSON.stringify(tap.done)),label:"undo"});
     tapRestoreHistory(h);
     var ls=tapLines(),l=ls[tap.idx],refs=l?tapUnitRefs(l):[],ref=refs[tap.widx];
     var b=parseTime(ref&&ref.obj.begin)||parseTime(l&&l.begin);
@@ -4479,7 +4668,7 @@ function tapEnd(){
 function tapRate(){
   tap.rate=tap.rate===1?0.75:tap.rate===0.75?0.5:1;
   try{audioEl().playbackRate=tap.rate;}catch(e){}
-  tapEl.querySelector("[data-tap=rate]").textContent="倍速 "+tap.rate+"x";
+  tapEl.querySelectorAll("[data-tap=rate]").forEach(function(el){el.textContent="倍速 "+tap.rate+"x";});
   toast("倍速 "+tap.rate+"x（记点仍是歌曲时间）");
 }
 /* 导出：LRC 逐行 / TTML 逐行 / TTML 逐字 */
@@ -4855,6 +5044,7 @@ document.addEventListener("keydown",function(e){
     if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.shiftKey&&e.key.toLowerCase()==="z"))){e.preventDefault();doRedo();return;}
     return;
   }
+  if(e.key==="Escape"&&document.querySelector(".lt-singer-menu")){e.preventDefault();tapCloseSingerMenu();return;}
   if(e.key==="Escape"&&document.querySelector(".lt-seg-menu")){e.preventDefault();tapCloseSegMenu();return;}
   if((e.ctrlKey||e.metaKey)&&["1","2","3"].indexOf(e.key)<0)return; /* Ctrl+F/G/H/P 等系统键不误记点 */
   if(e.altKey)return;
