@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用须知与常见问题
+    url: https://rock-ttml.github.io/ttml-editor/notice.html
+    about: 用法、打轴说明、版权与词库来源，先看这里
+  - name: Wiki
+    url: https://github.com/rock-ttml/ttml-editor/wiki
+    about: 快速开始、注音与翻译、打轴编辑器、一键贡献、常见问题
+  - name: 歌词内容问题
+    url: https://github.com/rock-ttml/ttml-lyrics/issues
+    about: 歌词本身有误到歌词仓库反馈，或在工具里修正后一键贡献覆盖
+  - name: 安全问题
+    url: https://github.com/rock-ttml/ttml-editor/blob/main/SECURITY.md
+    about: 不要公开开 Issue，按安全政策私下报告

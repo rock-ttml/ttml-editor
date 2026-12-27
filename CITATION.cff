@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "引用 TTML 修改时请使用以下信息。"
+title: "TTML 修改 (TTML Editor)"
+abstract: "浏览器单文件逐字歌词工具：注音、翻译、打轴、逐行编辑与一键贡献，本地处理不上传。"
+type: software
+authors:
+  - name: "Rock"
+    alias: "zjbenjamin"
+repository-code: "https://github.com/rock-ttml/ttml-editor"
+url: "https://rock-ttml.github.io/ttml-editor/"
+license: AGPL-3.0
+version: "3.0.8"
+keywords:
+  - ttml
+  - lyrics
+  - romanization
+  - translation
+  - karaoke

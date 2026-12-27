@@ -16,6 +16,9 @@
   <a href="https://github.com/rock-ttml/ttml-editor/issues"><img alt="Issues" src="https://img.shields.io/github/issues/rock-ttml/ttml-editor?style=flat&label=Issues&color=fa2c55&labelColor=ffffff"></a>
   <a href="https://github.com/rock-ttml/ttml-editor/commits/main"><img alt="最近提交" src="https://img.shields.io/github/last-commit/rock-ttml/ttml-editor?style=flat&label=%E6%9C%80%E8%BF%91%E6%8F%90%E4%BA%A4&color=fa2c55&labelColor=ffffff"></a>
   <a href="https://github.com/rock-ttml/ttml-editor"><img alt="仓库大小" src="https://img.shields.io/github/repo-size/rock-ttml/ttml-editor?style=flat&label=%E4%BB%93%E5%BA%93%E5%A4%A7%E5%B0%8F&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/releases"><img alt="下载量" src="https://img.shields.io/github/downloads/rock-ttml/ttml-editor/total?style=flat&label=%E4%B8%8B%E8%BD%BD%E9%87%8F&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/graphs/contributors"><img alt="贡献者" src="https://img.shields.io/github/contributors/rock-ttml/ttml-editor?style=flat&label=%E8%B4%A1%E7%8C%AE%E8%80%85&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/actions/workflows/update-changelog.yml"><img alt="更新日志工作流" src="https://img.shields.io/github/actions/workflow/status/rock-ttml/ttml-editor/update-changelog.yml?style=flat&label=%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97&color=fa2c55&labelColor=ffffff"></a>
 </p>
 
 <p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
@@ -23,6 +26,11 @@
 <p align="center"><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308-v2.svg" width="920"></a></p>
 
 浏览器里就能用的歌词助手：载入歌曲或歌词，注音、翻译、打轴、逐行编辑都在本机完成，再导出或一键贡献到歌词仓库。单文件工具，不用安装。
+
+## 目录
+
+- [快速开始](#快速开始) · [能做什么](#能做什么) · [工作流](#工作流) · [技术栈](#技术栈) · [架构](#架构) · [本地开发](#本地开发)
+- [部署与版本](#部署与版本) · [更新日志](#更新日志) · [鸣谢](#鸣谢) · [联系](#联系) · [支持与反馈](#支持与反馈) · [开源与贡献](#开源与贡献)
 
 ## 快速开始
 
@@ -198,6 +206,13 @@ python3 -m http.server 8000
   <a href="https://x.com/TheRock_Dev"><img alt="X" src="assets/buttons/x-v3.svg" height="36"></a>
   <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
 </p>
+
+## 支持与反馈
+
+- 先看[使用须知](https://rock-ttml.github.io/ttml-editor/notice.html)与 [Wiki 常见问题](https://github.com/rock-ttml/ttml-editor/wiki)；刷新后仍是旧版，先清浏览器缓存再试。
+- Bug 与功能建议走 [Issue 模板](https://github.com/rock-ttml/ttml-editor/issues/new/choose)，带版本、设备 / 浏览器、复现步骤与样本。
+- 安全问题不要公开开 Issue，见 [SECURITY.md](SECURITY.md)；其余支持渠道见 [SUPPORT.md](SUPPORT.md)。
+- 引用本项目可用仓库页的「Cite this repository」（[CITATION.cff](CITATION.cff)）。
 
 ## 开源与贡献
 
