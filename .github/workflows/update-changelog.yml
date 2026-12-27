@@ -1,12 +1,10 @@
 name: 更新日志自动更新
 
 # 没发版的更新自动检测：每次推 main（或新发行版发布）后，
-# 把最新 tag 之后的提交罗列进 README 的 SVG/CSS 动画更新日志卡。
+# 把最新 tag 之后的提交罗列进 README 的更新日志。
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "assets/changelog.svg"
   release:
     types: [published]
   workflow_dispatch:
@@ -29,13 +27,13 @@ jobs:
           ref: main
           fetch-depth: 0
           fetch-tags: true
-      - name: 生成更新日志卡
+      - name: 生成更新日志
         run: python3 scripts/update_changelog.py
       - name: 提交（如有变化）
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/changelog.svg
+          git add README.md
           if git diff --cached --quiet; then
             echo "更新日志无变化"
           else
