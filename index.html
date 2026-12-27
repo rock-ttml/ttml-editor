@@ -644,7 +644,7 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 </style>
 <style id="tap-word-longpress-20261227">
 /* 长按字格底部抽屉(参考LunaBeat分组,深色毛玻璃) tap-word-longpress-20261227 */
-.lt-tap-word,.lt-tap-bgword{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.lt-tap-word,.lt-tap-bgword,.lt-tap-emptyword,.lt-word-drawer,.lt-word-mask{-webkit-touch-callout:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important}.lt-tap-word,.lt-tap-bgword,.lt-tap-emptyword{touch-action:pan-y}/* tap-longpress-nocallout-20261227 小米浏览器长按手动标记广告抑制 */
 .lt-tap-emptyword{border:1.5px dashed rgba(255,255,255,.28)!important;color:rgba(255,255,255,.55)!important;background:transparent!important;min-width:120px!important}
 .lt-word-mask{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.48);opacity:0;transition:opacity .2s ease}
 .lt-word-mask.show{opacity:1}
@@ -3825,12 +3825,23 @@ function buildTap(){
   tapEl.addEventListener("pointerdown",function(e){
     var cell=e.target.closest&&e.target.closest("[data-tap-word],[data-tap-bgword],[data-tap-emptyline]");
     if(!cell||e.button>0)return;
+    /* 抑制小米浏览器长按手动标记广告/系统菜单:取消兼容鼠标与选区呼出,滚动仍由touch-action:pan-y接管 */
+    if(e.pointerType==="touch"||e.pointerType==="pen")e.preventDefault();
     _lpCancel();_lpCell=cell;_lpX=e.clientX;_lpY=e.clientY;
     _lpTimer=setTimeout(function(){
       _lpTimer=null;
       tap._suppressClickUntil=Date.now()+700; /* 长按不触发点字跳转 */
+      if(window.getSelection)try{window.getSelection().removeAllRanges();}catch(err){}
       if(navigator.vibrate)try{navigator.vibrate(10);}catch(err){}
       tapOpenWordMenu(_lpCtx(cell));
+      /* 手指未松开时抽屉不接触摸,避免浏览器把长按落点转到新出现的固定抽屉上弹手动标记 */
+      var dr=document.querySelector(".lt-word-drawer"),mk=document.querySelector(".lt-word-mask");
+      if(dr){dr.style.pointerEvents="none";mk&&(mk.style.pointerEvents="none");
+        var restore=function(){dr.style.pointerEvents="";mk&&(mk.style.pointerEvents="");
+          document.removeEventListener("pointerup",restore,true);
+          document.removeEventListener("pointercancel",restore,true);};
+        document.addEventListener("pointerup",restore,true);
+        document.addEventListener("pointercancel",restore,true);}
     },500);
   });
   tapEl.addEventListener("pointermove",function(e){
@@ -3839,7 +3850,7 @@ function buildTap(){
   ["pointerup","pointercancel"].forEach(function(ev){tapEl.addEventListener(ev,_lpCancel,{passive:true});});
   tapEl.addEventListener("contextmenu",function(e){
     var cell=e.target.closest&&e.target.closest("[data-tap-word],[data-tap-bgword],[data-tap-emptyline]");
-    if(cell){e.preventDefault();_lpCancel();tap._suppressClickUntil=Date.now()+700;tapOpenWordMenu(_lpCtx(cell));}
+    if(cell){e.preventDefault();e.stopPropagation();_lpCancel();tap._suppressClickUntil=Date.now()+700;if(window.getSelection)try{window.getSelection().removeAllRanges();}catch(err){}tapOpenWordMenu(_lpCtx(cell));}
   });
   tapEl.addEventListener("click",function(e){
     var sgBtn=e.target.closest("[data-tap-singer]");
