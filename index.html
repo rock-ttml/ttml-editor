@@ -3741,7 +3741,7 @@ function tapCursorInfo(){
 }
 function tapSyncToPlay(){
   if(tap.playIdx<0)return toast("还没播到歌词行");
-  tap.idx=tap.playIdx;tap.widx=tap.playWidx>=0?tap.playWidx:0;tap.target="main";tap.awaiting=null;tap.started=false;tap._userSelected=false;
+  tap.idx=tap.playIdx;tap.widx=tap.playWidx>=0?tap.playWidx:0;tap.target="main";tap.awaiting=null;tap.started=false;tap._userSelected=false;tap._manualSelect=false;
   tapShow(true);tapFollow(true);toast("打轴游标已同步到播放位置 L"+(tap.idx+1));
 }
 function tapScrollListTo(el,force){
@@ -3791,7 +3791,15 @@ function tapPushHistory(label){
 function tapVoicesState(){return {extra:(tap.extraVoices||[]).slice(),names:Object.assign({},tap.extraVoiceNames||{}),deleted:(tap.deletedVoices||[]).slice()};}
 function tapRestoreVoices(v){if(!v)return;tap.extraVoices=(v.extra||[]).slice();tap.extraVoiceNames=Object.assign({},v.names||{});tap.deletedVoices=(v.deleted||[]).slice();tap._metaSig=null;}
 function tapRestoreHistory(h){
-  restore(h.snap);tapRestoreVoices(h.voices);tap.idx=h.idx;tap.widx=h.widx;tap.mode=h.mode;tap.target=h.target||"main";tap.bgWidx=h.bgWidx||0;tap.awaiting=h.awaiting;tap.done=h.done||{};
+  restore(h.snap);tapRestoreVoices(h.voices);
+  var _ls=tapLines();
+  tap.idx=Math.max(0,Math.min(h.idx||0,Math.max(0,_ls.length-1)));
+  var _refs=_ls[tap.idx]?tapUnitRefs(_ls[tap.idx]):[];
+  tap.widx=Math.max(0,Math.min(h.widx||0,Math.max(0,_refs.length-1)));
+  var _bu=_ls[tap.idx]?tapBgUnits(_ls[tap.idx]):[];
+  tap.bgWidx=Math.max(0,Math.min(h.bgWidx||0,Math.max(0,_bu.length-1)));
+  tap.mode=h.mode;tap.target=h.target||"main";tap.awaiting=h.awaiting;tap.done=h.done||{};
+  tap._manualSelect=false;tap._userSelected=true;tap._totalUnits=null;
   if(h.meta){var f=file();if(f&&f.model){f.model.title=h.meta.title;f.model.artist=h.meta.artist;}
     if(typeof audioState!=="undefined"&&audioState.meta){audioState.meta.title=h.meta.title;audioState.meta.artist=h.meta.artist;}}
 }
@@ -3838,11 +3846,12 @@ function buildTap(){
     +'<button type="button" data-tap="back">退一字</button>'
     +'<button type="button" data-tap="rate">倍速 1x</button>'
     +'<button type="button" data-tap="undoall">撤销整批</button>'
+    +'<button type="button" data-tap="latency">延迟补偿</button>'
     +'</div>'
     +'<div class="lt-tap-tools" data-tap-tools hidden>'
     +'<div class="lt-tap-modes2"><span class="lt-tap-seg"><button type="button" data-tap-mode="word">逐字打轴</button><button type="button" data-tap-mode="line">逐行打轴</button></span>'
     +'<label class="lt-tap-check"><input type="checkbox" data-tap-autoclose2 checked>自动收尾</label><label class="lt-tap-check"><input type="checkbox" data-tap-wtime2 checked>字上时间</label></div>'
-    +'<div class="lt-tap-sub2"><button type="button" data-tap="syncplay">同步播放</button><button type="button" data-tap="restart">从头</button><button type="button" data-tap="back">退一字</button><button type="button" data-tap="rate">倍速 1x</button><button type="button" data-tap="undoall">撤销整批</button></div>'
+    +'<div class="lt-tap-sub2"><button type="button" data-tap="syncplay">同步播放</button><button type="button" data-tap="restart">从头</button><button type="button" data-tap="back">退一字</button><button type="button" data-tap="rate">倍速 1x</button><button type="button" data-tap="undoall">撤销整批</button><button type="button" data-tap="latency">延迟补偿</button></div>'
     +'<div class="lt-tap-row"><span class="lt-note">内容</span>'
     +'<button type="button" class="lt-btn" data-tap-split="all">批量断字</button>'
     +'<button type="button" class="lt-btn" data-tap="metadata">元数据</button>'
@@ -3948,7 +3957,7 @@ function buildTap(){
     var bw=e.target.closest("[data-tap-bgword]");
     if(bw){tap.idx=+bw.getAttribute("data-tap-line");tap.bgWidx=+bw.getAttribute("data-tap-bgword");tap.target="bg";tap.started=true;tap._userSelected=true;tap._manualSelect=true;
       var _bl=tapLines()[tap.idx],_bu=_bl?tapBgUnits(_bl):[],_bb=_bu[tap.bgWidx]?parseTime(_bu[tap.bgWidx].begin):null;
-      tap.awaiting=null;if(tapIsDoubleTap("bg:"+tap.idx+":"+tap.bgWidx))tapPlayFrom(_bb);tapShow(true);return;}
+      tap.awaiting=null;if(tapIsDoubleTap("bg:"+tap.idx+":"+tap.bgWidx)){tap._manualSelect=false;tapPlayFrom(_bb);}tapShow(true);return;}
     var bgRow=e.target.closest("[data-tap-bgrow]");
     if(bgRow&&!e.target.closest("button,input")){var bi=+bgRow.getAttribute("data-tap-bgrow");tap.bgEdit=tap.bgEdit===bi?-1:bi;tapRenderList();tapShow(false);return;}
     var ew=e.target.closest("[data-tap-emptyline]");
@@ -3974,10 +3983,11 @@ function buildTap(){
     else if(act==="pause")tapPause();
     else if(act==="syncplay")tapSyncToPlay();
     else if(act==="tools"){var td=tapEl.querySelector("[data-tap-tools]");td.hidden=!td.hidden;b.setAttribute("aria-expanded",String(!td.hidden));b.textContent=td.hidden?"工具 ▾":"工具 ▴";}
-    else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tap.started=false;tap._userSelected=false;tapShow(true);tapFollow(true);}
+    else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tap.started=false;tap._userSelected=false;tap._manualSelect=false;tapShow(true);tapFollow(true);}
     else if(act==="end")tapEnd();
     else if(act==="rate")tapRate();
-    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tapRestoreVoices(tap.snapshotVoices);tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap.dirty=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
+    else if(act==="latency"){var _steps=[0,50,100,150,200,250,300],_ci=_steps.indexOf(tapLatencyMs());tap._latencyMs=_steps[(_ci+1)%_steps.length];try{localStorage.setItem("ttml-tap-latency",String(tap._latencyMs));}catch(err){}tapEl.querySelectorAll("[data-tap=latency]").forEach(function(el){el.textContent="延迟补偿 "+tap._latencyMs+"ms";});toast("打点延迟补偿 "+tap._latencyMs+"ms（播放中记点自动往前扣）");}
+    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tapRestoreVoices(tap.snapshotVoices);tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap._manualSelect=false;tap.dirty=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
     else if(act==="embed")tapEmbedAudio();
     else if(act==="done"||act==="backpage")closeTap();
   });
@@ -4068,8 +4078,8 @@ function tapHint(mode){
   tap.hint=mode;if(!tapEl)return;
   var el=tapEl.querySelector("[data-tap-hint]");if(!el)return;
   el.textContent=mode==="kbd"
-    ?"键盘：F 起始，G/空格 连续记点，H/Enter 结束，退格退一字，P 播放/暂停，↑↓ 切行，Ctrl+1 逐行 / Ctrl+2 逐字 / Ctrl+3 工具，Esc 返回。"
-    :"手机：播放后点「连续」记"+(tap.mode==="word"?"本字":"本行")+"开始并推进，「起始」只记开始，「结束」收尾；单点选中当前词，双击从该词播放。";
+    ?"键盘（amll 口径）：F 记开始，G/空格 记结束+下一词开始，H 记结束，W/S 上下行，A/D 上一/下一词，R/T/Y 上一词/当前词/下一词播放，退格退一字，P 播放/暂停，Ctrl+1 逐行 / Ctrl+2 逐字 / Ctrl+3 工具，Esc 返回。"
+    :"手机：点「连续」记结束+下一词开始（还没开始的词记开始），「起始」只记开始，「结束」收尾推进；单点选中当前词，双击从该词播放。";
 }
 function tapFirstIdx(){var ls=tapLines();for(var i=0;i<ls.length;i++)if(tapMain(ls[i]).trim())return i;return 0;}
 function tapRenderMeta(){
@@ -4301,6 +4311,7 @@ function tapShow(scroll){
   tapEl.querySelectorAll("[data-tap-mode]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tap-mode")===tap.mode);});
   tapEl.querySelector("[data-tap-autoclose]").checked=tap.autoClose;
   tapEl.querySelector("[data-tap=back]").textContent=tap.mode==="word"?"退一字":"退一行";
+  tapEl.querySelectorAll("[data-tap=latency]").forEach(function(el){var _lt="延迟补偿 "+tapLatencyMs()+"ms";if(el.textContent!==_lt)el.textContent=_lt;});
   var big=tapEl.querySelector("[data-tap=hit]");
   var atEnd=!cur||(tap.mode==="word"&&tap.idx>=ls.length);
   big.disabled=!hasAudio()||!cur;
@@ -4355,7 +4366,7 @@ function tapShow(scroll){
 }
 function tapSetMode(mode){
   if(tap.mode===mode)return;
-  tap.mode=mode; /* 保留 awaiting 与字游标:切模式不丢收尾、不回行首 */
+  tap.mode=mode;tap.awaiting=null; /* 切模式清收尾等待:逐字/逐行 awaiting 种类不同,留着会串收尾;字游标保留不回行首 */
   if(mode==="word"){var l=tapCurLine();if(l)tapEnsureUnits(l);}
   tapRenderList();tapShow(true);
   toast(mode==="word"?"逐字打轴：逐个 span 点开始":"逐行打轴：点行开始，字内相对比例保留");
@@ -4366,14 +4377,14 @@ function tapGoto(li,wi,act){
   var l=ls[li],refs=tapUnitRefs(l),ref=refs[tap.widx];
   var b=ref?parseTime(ref.obj.begin):null;if(null===b)b=parseTime(l.begin);
   tap.awaiting=null; /* 跳到别的字=放弃上一字收尾,暂定end保留,不拉长到目标时间 */
-  if(act==="play")tapPlayFrom(b); /* 双击:从该词播放 */
+  if(act==="play"){tap._manualSelect=false;tapPlayFrom(b);} /* 双击:从该词播放 */
   else if(act!=="select")tapSeekLocate(b); /* 键盘方向键等:定位播放头;单点 select 只选中不动播放头 */
   tapShow(true);
 }
 function openTap(){
   buildTap();
   var ls=tapLines();
-  tap.open=true;tap.history=[];tap.redoStack=[];tap._metaSig=null;tap._pauseState=null;tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap.playIdx=-1;tap.playWidx=-1;tap._tick=0;tap.target="main";tap.bgWidx=0;tap.bgEdit=-1;tap.dirty=false;
+  tap.open=true;tap.history=[];tap.redoStack=[];tap._metaSig=null;tap._pauseState=null;tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap._manualSelect=false;tap.playIdx=-1;tap.playWidx=-1;tap._tick=0;tap.target="main";tap.bgWidx=0;tap.bgEdit=-1;tap.dirty=false;
   tap.snapshot=snap();pushUndo();
   tap.idx=tapFirstIdx();tap.widx=0;
   tap.mode=ls.some(function(l){return l.timedSpans&&l.timedSpans.length>1;})?"word":"line";
@@ -4393,7 +4404,7 @@ function openTap(){
       tapMirrorGen();
       var f2=file(),key=f2?f2.name+"|"+tapLines().length:"";
       if(key!==tap.fileKey){ /* 页内换歌词/内嵌载入后自动刷新 */
-        tap.fileKey=key;tap.extraVoices=[];tap.extraVoiceNames={};tap.deletedVoices=[];tap._voiceFileKey=key;tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap.dirty=false;
+        tap.fileKey=key;tap.extraVoices=[];tap.extraVoiceNames={};tap.deletedVoices=[];tap._voiceFileKey=key;tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap._manualSelect=false;tap.dirty=false;
         tap.idx=tapFirstIdx();tap.widx=0;tapRenderList();tapShow(true);tapFollow(true);
       }else tapRenderMeta();
     }
@@ -4431,7 +4442,8 @@ function closeTap(){
   tapSyncMain();
   toast(tap.dirty&&(snap()!==tap.snapshot||JSON.stringify(tapVoicesState())!==JSON.stringify(tap.snapshotVoices||{}))?"已保存当前打轴修改，已同步到歌词板与编辑区":"未修改");
 }
-function tapNow(){var a=audioEl();return a?a.currentTime:0;}
+function tapLatencyMs(){if(tap._latencyMs==null){var v=100;try{var sv=localStorage.getItem("ttml-tap-latency");if(sv!==null)v=Math.max(0,Math.min(500,+sv||0));}catch(e){}tap._latencyMs=v;}return tap._latencyMs;}
+function tapNow(){var a=audioEl();if(!a)return 0;var t=a.currentTime||0;if(!a.paused&&!a.ended)t-=tapLatencyMs()/1000*(a.playbackRate||1);return Math.max(0,t);} /* tap-amll-audit-20261227:amll amendedProgress,打点=进度-延迟补偿x倍速 */
 function tapCloseAwaiting(t){
   if(!tap.awaiting)return;
   var ls=tapLines(),aw=tap.awaiting,l=ls[aw.li];if(!l){tap.awaiting=null;return;}
@@ -4450,78 +4462,165 @@ function tapCloseAwaiting(t){
   }
   tap.awaiting=null;
 }
+
+/* tap-amll-audit-20261227:按 amll-editor 打点逻辑(F=markBegin,G=markEndBegin,H=markEnd,
+   选中词为中心);未开始的字按「连续」记开始,兼容手机连续打点流 */
+function tapSelDesc(){
+  var ls=tapLines(),cur=ls[tap.idx];if(!cur||!tapMain(cur).trim())return null;
+  if(tap.target==="bg"){
+    if(!cur.bg||!String(cur.bg).trim())return null;
+    if(tap.mode==="word"){var bu=tapBgUnits(cur);return bu[tap.bgWidx]?{kind:"bgword",li:tap.idx,wi:tap.bgWidx}:null;}
+    return {kind:"bgline",li:tap.idx,wi:0};
+  }
+  if(tap.mode==="word"){var refs=tapUnitRefs(cur);return refs[tap.widx]?{kind:"word",li:tap.idx,wi:tap.widx}:null;}
+  return {kind:"line",li:tap.idx,wi:0};
+}
+function tapSameDesc(a,b){return !!a&&!!b&&a.kind===b.kind&&a.li===b.li&&(a.wi||0)===(b.wi||0);}
+function tapDescObj(d){
+  var l=tapLines()[d.li];if(!l)return null;
+  if(d.kind==="bgword")return tapBgUnits(l)[d.wi]||null;
+  if(d.kind==="word"){var r=tapUnitRefs(l)[d.wi];return r?r.obj:null;}
+  return null;
+}
+function tapDescBegin(d){
+  var l=tapLines()[d.li];if(!l)return null;
+  if(d.kind==="line")return parseTime(l.begin);
+  if(d.kind==="bgline"){var bu=tapBgUnits(l);return bu.length?parseTime(bu[0].begin):null;}
+  var o=tapDescObj(d);return o?parseTime(o.begin):null;
+}
+function tapDescEnd(d){
+  var l=tapLines()[d.li];if(!l)return null;
+  if(d.kind==="line")return parseTime(l.end);
+  if(d.kind==="bgline"){var bu=tapBgUnits(l);return bu.length?parseTime(bu[bu.length-1].end):null;}
+  var o=tapDescObj(d);return o?parseTime(o.end):null;
+}
+function tapSetDescBegin(d,t){
+  var l=tapLines()[d.li];if(!l)return;
+  var ob=tapDescBegin(d),oe=tapDescEnd(d);
+  var dur=(null!==ob&&null!==oe&&oe>ob)?oe-ob:(d.kind==="line"||d.kind==="bgline"?2:0.35);
+  var ne=(null!==oe&&oe>t)?oe:t+dur; /* amll F 只改开始,已有结束保留 */
+  if(d.kind==="line"){tapSetLine(l,t,ne);return;}
+  if(d.kind==="bgline"){var bu=tapBgUnits(l);if(bu.length){remapObj(bu,null!==ob?ob:t,(null!==oe&&oe>(null!==ob?ob:t))?oe:(null!==ob?ob:t)+1,t,ne);tapBgSyncRoman(l);}return;}
+  var o=tapDescObj(d);if(!o)return;
+  o.begin=formatTime(t);o.end=formatTime(ne);
+  if(d.kind==="bgword")tapBgSyncRoman(l);
+  else{var r=tapUnitRefs(l)[d.wi];if(r)tapSyncSpan(l,r.si);tapSyncLineFromUnits(l);}
+}
+function tapSetDescEnd(d,t){
+  var l=tapLines()[d.li];if(!l)return;
+  var ob=tapDescBegin(d);
+  if(null===ob){tapSetDescBegin(d,Math.max(0,t-(d.kind==="line"||d.kind==="bgline"?2:0.3)));ob=tapDescBegin(d);}
+  var ne=(null!==ob&&t>ob)?t:(ob||0)+0.05;
+  if(d.kind==="line"){tapSetLine(l,ob,ne);return;}
+  if(d.kind==="bgline"){var bu=tapBgUnits(l);if(bu.length){var oe=tapDescEnd(d);remapObj(bu,ob,(null!==oe&&oe>ob)?oe:ob+1,ob,ne);tapBgSyncRoman(l);}return;}
+  var o=tapDescObj(d);if(!o)return;
+  o.end=formatTime(ne);
+  if(d.kind==="bgword")tapBgSyncRoman(l);
+  else{var r=tapUnitRefs(l)[d.wi];if(r)tapSyncSpan(l,r.si);tapSyncLineFromUnits(l);}
+}
+function tapNextDesc(d){
+  var ls=tapLines();
+  if(d.kind==="word"){
+    var refs=tapUnitRefs(ls[d.li]||{});
+    if(d.wi+1<refs.length)return {kind:"word",li:d.li,wi:d.wi+1};
+    var ni=tapNextIdx(d.li+1);return ni<ls.length?{kind:"word",li:ni,wi:0}:null;
+  }
+  if(d.kind==="bgword"){
+    var bu=tapBgUnits(ls[d.li]||{});
+    if(d.wi+1<bu.length)return {kind:"bgword",li:d.li,wi:d.wi+1};
+    for(var i=d.li+1;i<ls.length;i++)if(ls[i].bg&&String(ls[i].bg).trim())return {kind:"bgword",li:i,wi:0};
+    return null;
+  }
+  if(d.kind==="bgline"){
+    for(var j=d.li+1;j<ls.length;j++)if(ls[j].bg&&String(ls[j].bg).trim())return {kind:"bgline",li:j,wi:0};
+    return null;
+  }
+  var nj=tapNextIdx(d.li+1);return nj<ls.length?{kind:"line",li:nj,wi:0}:null;
+}
+function tapPrevDesc(d){
+  var ls=tapLines();
+  if(d.kind==="word"){
+    if(d.wi>0)return {kind:"word",li:d.li,wi:d.wi-1};
+    for(var i=d.li-1;i>=0;i--)if(tapMain(ls[i]).trim()){var r=tapUnitRefs(ls[i]);return {kind:"word",li:i,wi:Math.max(0,r.length-1)};}
+    return null;
+  }
+  if(d.kind==="bgword"){
+    if(d.wi>0)return {kind:"bgword",li:d.li,wi:d.wi-1};
+    for(var j=d.li-1;j>=0;j--)if(ls[j].bg&&String(ls[j].bg).trim()){var bu=tapBgUnits(ls[j]);return {kind:"bgword",li:j,wi:Math.max(0,bu.length-1)};}
+    return null;
+  }
+  if(d.kind==="bgline"){
+    for(var k=d.li-1;k>=0;k--)if(ls[k].bg&&String(ls[k].bg).trim())return {kind:"bgline",li:k,wi:0};
+    return null;
+  }
+  for(var m=d.li-1;m>=0;m--)if(tapMain(ls[m]).trim())return {kind:"line",li:m,wi:0};
+  return null;
+}
+function tapSelectDesc(d){
+  if(!d)return;
+  tap.idx=d.li;
+  if(d.kind==="bgword"||d.kind==="bgline"){tap.target="bg";tap.bgWidx=d.wi||0;}
+  else{tap.target="main";tap.widx=d.wi||0;}
+}
+function tapMarkDone(d){
+  if(!d)return;
+  if(d.kind==="word")tap.done[tapKey(d.li,d.wi)]=1;
+  else if(d.kind==="bgword")tap.done[tapKey(d.li,"bg"+d.wi)]=1;
+  else if(d.kind==="bgline"){tap.done[d.li+":bgline"]=1;tapBgUnits(tapLines()[d.li]||{}).forEach(function(u,wi){tap.done[tapKey(d.li,"bg"+wi)]=1;});}
+  else{tap.done[d.li+":line"]=1;tapUnitRefs(tapLines()[d.li]||{}).forEach(function(r,wi){tap.done[tapKey(d.li,wi)]=1;});}
+}
+function tapShiftWord(dir,play){
+  var d=tapSelDesc();if(!d)return;
+  var n=dir>0?tapNextDesc(d):tapPrevDesc(d);if(!n)return;
+  tapSelectDesc(n);tap.started=true;tap._userSelected=true;tap._manualSelect=true;tap.awaiting=null;
+  var b=tapDescBegin(n);
+  if(play)tapPlayFrom(b);
+  tapShow(true);
+}
+function tapShiftLine(dir){
+  var ls=tapLines(),i=tap.idx;
+  do{i+=dir;}while(i>=0&&i<ls.length&&!tapMain(ls[i]).trim());
+  if(i<0||i>=ls.length)return;
+  tap.idx=i;tap.target="main";
+  var refs=tapUnitRefs(ls[i]);tap.widx=Math.max(0,Math.min(tap.widx||0,refs.length-1));
+  tap.started=true;tap._userSelected=true;tap._manualSelect=true;tap.awaiting=null;
+  tapShow(true);
+}
 function tapHit(){
-  tap._userSelected=true;tap._manualSelect=false; /* 记点后推进自动,播放越过整句时游标追赶 */ /* G按选中词打点,推进后仍锁定选中进度 */
+  /* G/连续(amll markEndBegin):选中词已开始→记选中词结束+下一词开始并推进;
+     选中词还没开始(无时间/时间在将来)→记选中词开始并推进,手机连续打点不断流 */
+  tap._userSelected=true;tap._manualSelect=false;
   var ls=tapLines(),cur=ls[tap.idx];
   if(!hasAudio())return toast("先载入歌曲文件，才能打轴");
   if(!cur)return toast("打完了，点完成返回");
   if(!tapMain(cur).trim()){tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;tapShow(true);return;}
   if(tap.target==="bg"&&(!cur.bg||!String(cur.bg).trim())){toast("这行没有背景歌词，先点编辑背景添加");tap.target="main";tapShow(true);return;}
-  var t=tapNow();
-  tap.started=true;tap.dirty=true;
-  tapPushHistory("hit");
-  if(tap.target==="bg"){
-    var bunits2=tapBgUnits(cur);
-    if(tap.mode==="word"){
-      var bref=bunits2[tap.bgWidx];
-      if(!bref){tapCloseAwaiting(t);tap.target="main";tapShow(true);toast("背景打完了，回到主行");return;}
-      if(tap.awaiting&&(tap.awaiting.kind==="bgword"))tapCloseAwaiting(t);else if(tap.awaiting)tap.awaiting=null;
-      var bob=parseTime(bref.begin),boe=parseTime(bref.end);
-      var bdur=(null!==bob&&null!==boe&&boe>bob)?boe-bob:0.35;
-      bref.begin=formatTime(t);bref.end=formatTime(t+bdur);tapBgSyncRoman(cur);
-      tap.done[tapKey(tap.idx,"bg"+tap.bgWidx)]=1;
-      tap.awaiting={kind:"bgword",li:tap.idx,wi:tap.bgWidx};
-      tap.bgWidx++;
-      if(tap.bgWidx>=bunits2.length){
-        var nxt=-1;for(var ni=tap.idx+1;ni<ls.length;ni++){if(ls[ni].bg&&String(ls[ni].bg).trim()){nxt=ni;break;}}
-        if(nxt>=0){tap.idx=nxt;tap.bgWidx=0;}else{tap.target="main";toast("背景打完了，回到主行");}
-      }
-    }else{
-      if(tap.awaiting&&tap.awaiting.kind==="bgline"&&tap.autoClose)tapCloseAwaiting(t);else if(tap.awaiting)tap.awaiting=null;
-      var bob2=bunits2.length?parseTime(bunits2[0].begin):null,boe2=bunits2.length?parseTime(bunits2[bunits2.length-1].end):null;
-      var bldur=(null!==bob2&&null!==boe2&&boe2>bob2)?boe2-bob2:2;
-      if(bunits2.length){remapObj(bunits2,null!==bob2?bob2:t,(null!==boe2&&boe2>(null!==bob2?bob2:t))?boe2:(null!==bob2?bob2:t)+1,t,t+bldur);tapBgSyncRoman(cur);}
-      tap.done[tap.idx+":bgline"]=1;
-      bunits2.forEach(function(u,wi){tap.done[tapKey(tap.idx,"bg"+wi)]=1;});
-      tap.awaiting={kind:"bgline",li:tap.idx};
-      var nxt2=-1;for(var nj=tap.idx+1;nj<ls.length;nj++){if(ls[nj].bg&&String(ls[nj].bg).trim()){nxt2=nj;break;}}
-      if(nxt2>=0)tap.idx=nxt2;else{tap.target="main";toast("背景打完了，回到主行");}
-      tap.bgWidx=0;
-    }
+  var d=tapSelDesc();
+  if(!d){ /* 本行字打完,收尾进下一行 */
+    var t0=tapNow();tapCloseAwaiting(t0);
+    if(tap.target==="bg"){tap.target="main";toast("背景打完了，回到主行");}
+    else{tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;}
     tapShow(true);tapSyncMainSoon();return;
   }
-  if(tap.mode==="word"){
-    var refs=tapUnitRefs(cur),ref=refs[tap.widx];
-    if(!ref){ /* 本行字打完，收尾并进下一行 */
-      tapCloseAwaiting(t);tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;tapShow(true);return;
-    }
-    /* 上一字自动收尾；跨行且原声部重叠时不强行收 */
-    if(tap.awaiting&&tap.awaiting.kind==="word"){
-      var prevLine=ls[tap.awaiting.li];
-      var overlap=prevLine&&prevLine!==cur&&(parseTime(prevLine.end)||0)>(parseTime(cur.begin)||0)+0.05&&prevLine.agent&&cur.agent&&prevLine.agent!==cur.agent;
-      if(!overlap)tapCloseAwaiting(t);else tap.awaiting=null;
-    }
-    var oldB=parseTime(ref.obj.begin),oldE=parseTime(ref.obj.end);
-    var dur=(null!==oldB&&null!==oldE&&oldE>oldB)?oldE-oldB:0.35;
-    ref.obj.begin=formatTime(t);ref.obj.end=formatTime(t+dur);
-    tapSyncSpan(cur,ref.si);tapSyncLineFromUnits(cur);
-    tap.done[tapKey(tap.idx,tap.widx)]=1;
-    tap.awaiting={kind:"word",li:tap.idx,wi:tap.widx};
-    tap.widx++;
-    if(tap.widx>=refs.length){tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;}
+  var t=tapNow();tap.started=true;tap.dirty=true;tapPushHistory("hit");
+  if(tap.awaiting&&!tapSameDesc(tap.awaiting,d)){
+    /* 上一词自动收尾;跨行不同声部重叠时不强行收 */
+    var pl=ls[tap.awaiting.li];
+    var overlap=pl&&pl!==cur&&(parseTime(pl.end)||0)>(parseTime(cur.begin)||0)+0.05&&pl.agent&&cur.agent&&pl.agent!==cur.agent;
+    if(!overlap&&tap.autoClose)tapCloseAwaiting(t);else tap.awaiting=null;
+    tapSetDescBegin(d,t);tapMarkDone(d);tap.awaiting=d;
+    var nx=tapNextDesc(d);if(nx)tapSelectDesc(nx);
   }else{
-    if(tap.awaiting&&tap.awaiting.kind==="line"&&tap.autoClose){
-      var pl=ls[tap.awaiting.li];
-      var overlap2=pl&&pl!==cur&&(parseTime(pl.end)||0)>(parseTime(cur.begin)||0)+0.05&&pl.agent&&cur.agent&&pl.agent!==cur.agent;
-      if(!overlap2)tapCloseAwaiting(t);else tap.awaiting=null;
+    var b=tapDescBegin(d);
+    if(null===b||b>t+0.05){
+      tapSetDescBegin(d,t);tapMarkDone(d);tap.awaiting=d;
+      var nx2=tapNextDesc(d);if(nx2)tapSelectDesc(nx2);
+    }else{
+      tapSetDescEnd(d,t);tapMarkDone(d);
+      var nx3=tapNextDesc(d);
+      if(nx3){tapSetDescBegin(nx3,t);tapMarkDone(nx3);tap.awaiting=nx3;tapSelectDesc(nx3);}
+      else{tap.awaiting=null;if(d.kind==="bgword"||d.kind==="bgline"){tap.target="main";toast("背景打完了，回到主行");}}
     }
-    var ob=parseTime(cur.begin),oe=parseTime(cur.end);
-    var ldur=(null!==ob&&null!==oe&&oe>ob)?oe-ob:2;
-    tapSetLine(cur,t,t+ldur);
-    tap.done[tap.idx+":line"]=1;
-    tapUnitRefs(cur).forEach(function(r,wi){tap.done[tapKey(tap.idx,wi)]=1;});
-    tap.awaiting={kind:"line",li:tap.idx};
-    tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;
   }
   tapShow(true);tapSyncMainSoon();
 }
@@ -4852,7 +4951,7 @@ function tapAfterWordOp(li,wi,target){
   tap.idx=Math.max(0,Math.min(li,tapLines().length-1));
   if(target==="bg"){tap.target="bg";tap.bgWidx=Math.max(0,wi||0);}
   else{tap.target="main";tap.widx=Math.max(0,wi||0);}
-  tap.awaiting=null;tap.started=true;
+  tap.awaiting=null;tap.started=true;tap._manualSelect=true;tap._userSelected=true;
   tapCloseWordMenu();tapRenderList();tapShow(true);
 }
 function tapWordFormSave(mode,ctx,v){
@@ -5147,38 +5246,20 @@ function tapStepWord(d){
   /* 前后3秒(用户2026-12-27拍板):播放位置-/+3秒,播放中继续播/暂停只定位,游标跟随新位置 */
   if(!hasAudio())return toast("先载入歌曲文件");
   var t=Math.max(0,tapNow()+d*3);
-  tap.started=false;tap._userSelected=false;tap.awaiting=null; /* 游标恢复跟随播放,落到新位置的字 */
+  tap.started=false;tap._userSelected=false;tap._manualSelect=false;tap.awaiting=null; /* 游标恢复跟随播放,落到新位置的字 */
   tapSeekLocate(t);tapShow(true);
 }
 function tapStartOnly(){
-  tap._userSelected=true;tap._manualSelect=false; /* 记点后推进自动,播放越过整句时游标追赶 */ /* F按选中词记起始 */
+  /* F/起始(amll markBegin):只记选中词开始,已有结束保留,不推进 */
+  tap._userSelected=true;tap._manualSelect=true;
   var ls=tapLines(),cur=ls[tap.idx];
   if(!hasAudio())return toast("先载入歌曲文件，才能打轴");
   if(!cur)return toast("打完了，点完成返回");
   if(tap.target==="bg"&&(!cur.bg||!String(cur.bg).trim()))return toast("这行没有背景歌词，先点编辑背景添加");
+  var d=tapSelDesc();if(!d)return toast("本行字打完了，点「连续」进下一行");
   var t=tapNow();tap.started=true;tap.dirty=true;tapPushHistory("start");
-  if(tap.target==="bg"&&tap.mode!=="word"){
-    var bu0=tapBgUnits(cur);
-    if(!bu0.length){tap.history.pop();return;}
-    var ob0=parseTime(bu0[0].begin),oe0=parseTime(bu0[bu0.length-1].end);
-    var ld0=(null!==ob0&&null!==oe0&&oe0>ob0)?oe0-ob0:2;
-    remapObj(bu0,null!==ob0?ob0:t,(null!==oe0&&oe0>(null!==ob0?ob0:t))?oe0:(null!==ob0?ob0:t)+1,t,t+ld0);tapBgSyncRoman(cur);
-    tap.done[tap.idx+":bgline"]=1;tap.awaiting={kind:"bgline",li:tap.idx};
-  }else if(tap.target==="bg"){
-    var bu=tapBgUnits(cur),br=bu[tap.bgWidx];if(!br){tap.history.pop();return;}
-    var bd=parseTime(br.end),bb=parseTime(br.begin),dur=(null!==bb&&null!==bd&&bd>bb)?bd-bb:0.35;
-    br.begin=formatTime(t);br.end=formatTime(t+dur);tapBgSyncRoman(cur);
-    tap.done[tapKey(tap.idx,"bg"+tap.bgWidx)]=1;tap.awaiting={kind:"bgword",li:tap.idx,wi:tap.bgWidx};
-  }else if(tap.mode==="word"){
-    var refs=tapUnitRefs(cur),ref=refs[tap.widx];if(!ref){tap.history.pop();return toast("本行字打完了，点「连续」进下一行");}
-    var od=parseTime(ref.obj.end),ob=parseTime(ref.obj.begin),odur=(null!==ob&&null!==od&&od>ob)?od-ob:0.35;
-    ref.obj.begin=formatTime(t);ref.obj.end=formatTime(t+odur);tapSyncSpan(cur,ref.si);tapSyncLineFromUnits(cur);
-    tap.done[tapKey(tap.idx,tap.widx)]=1;tap.awaiting={kind:"word",li:tap.idx,wi:tap.widx};
-  }else{
-    var lb=parseTime(cur.begin),le=parseTime(cur.end),ldur=(null!==lb&&null!==le&&le>lb)?le-lb:2;
-    tapSetLine(cur,t,t+ldur);tap.done[tapKey(tap.idx,"line")]=1;tap.awaiting={kind:"line",li:tap.idx};
-  }
-  tapShow(true);tapSyncMainSoon();toast("起始已记 "+formatTime(t)+"，点「连续」推进或「结束」收尾");
+  tapSetDescBegin(d,t);tapMarkDone(d);tap.awaiting=d;
+  tapShow(true);tapSyncMainSoon();toast("起始已记 "+formatTime(t)+"，点「连续」记结束+下一词开始，或「结束」收尾");
 }
 function tapRedo(){
   if(!tap.redoStack||!tap.redoStack.length)return toast("没有可重做的");
@@ -5311,8 +5392,10 @@ function tapBack(){
     tapRenderList();tapShow(true);
     toast("已退回重打");return;
   }
-  if(tap.mode==="word"&&tap.widx>0){tap.widx--;tap.awaiting=null;tapShow(true);return;}
-  if(tap.idx>tapFirstIdx()){tap.idx--;tap.widx=0;tap.awaiting=null;tapShow(true);return;}
+  if(tap.mode==="word"&&tap.widx>0){tap.widx--;tap.awaiting=null;tap._manualSelect=true;tap._userSelected=true;tapShow(true);return;}
+  var _pi=tap.idx-1,_ls2=tapLines();
+  while(_pi>0&&!tapMain(_ls2[_pi]).trim())_pi--;
+  if(_pi>=0&&_pi!==tap.idx&&tapMain(_ls2[_pi]).trim()){tap.idx=_pi;tap.widx=0;tap.awaiting=null;tap._manualSelect=true;tap._userSelected=true;tapShow(true);return;}
   toast("已经是第一"+(tap.mode==="word"?"字":"行"));
 }
 function tapPause(){
@@ -5322,30 +5405,19 @@ function tapPause(){
   setTimeout(function(){tapSyncClock();tapFollow(true);},60);
 }
 function tapEnd(){
-  tap._userSelected=true;tap._manualSelect=false; /* 记点后推进自动,播放越过整句时游标追赶 */ /* H按选中词收尾 */
+  /* H/结束(amll markEnd):记选中词结束并推进到下一词,不记下一词开始 */
+  tap._userSelected=true;tap._manualSelect=false;
   if(!hasAudio())return toast("先载入歌曲文件");
-  var t=tapNow(),_aw=tap.awaiting,_ab=tapAwaitBegin();
-  if(_aw&&null!==_ab&&t<=_ab)return toast("还没到收尾时间，播放到字尾再点「结束」");
-  tap.dirty=true;
-  tapPushHistory("end");
-  if(tap.awaiting){tapCloseAwaiting(t);
-    if(_aw.li===tap.idx&&((_aw.kind==="word"&&_aw.wi===tap.widx)||(_aw.kind==="bgword"&&_aw.wi===tap.bgWidx)||_aw.kind==="line"||_aw.kind==="bgline")){
-      /* 起始+结束收的是当前字/行:收完推进,不然下一次连续会重打同一字 */
-      if(_aw.kind==="bgword"){var _bu=tapBgUnits(tapLines()[tap.idx]||{});if(tap.bgWidx<_bu.length-1)tap.bgWidx++;}
-      else if(_aw.kind==="word"){var _refs=tapCurRefs();if(tap.widx<_refs.length-1)tap.widx++;else{tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;}}
-      else if(_aw.kind==="line"){tap.idx=tapNextIdx(tap.idx+1);tap.widx=0;}
-    }}
-  else{
-    var ls=tapLines(),cur=ls[tap.idx];if(!cur){tap.history.pop();return;}
-    if(tap.target==="bg"){
-      var bu3=tapBgUnits(cur),br3=bu3[tap.bgWidx]||bu3[Math.max(0,tap.bgWidx-1)]; /* H收选中背景词本身 */
-      if(br3){var bb3=parseTime(br3.begin);if(null!==bb3&&t>bb3){br3.end=formatTime(t);tapBgSyncRoman(cur);}}
-    }else if(tap.mode==="word"){
-      var refs=tapUnitRefs(cur),ref=refs[tap.widx]||refs[Math.max(0,tap.widx-1)]; /* H收选中词本身,不收上一词 */
-      if(ref){var b=parseTime(ref.obj.begin);if(null!==b&&t>b){ref.obj.end=formatTime(t);tapSyncSpan(cur,ref.si);tapSyncLineFromUnits(cur);}}
-    }else{
-      var lb=parseTime(cur.begin);if(null!==lb&&t>lb)tapSetLine(cur,lb,t);
-    }
+  var d=tapSelDesc();
+  var t=tapNow();
+  if(d){var b=tapDescBegin(d);if(null!==b&&t<=b&&tapSameDesc(tap.awaiting,d))return toast("还没到收尾时间，播放到字尾再点「结束」");}
+  tap.dirty=true;tapPushHistory("end");
+  if(tap.awaiting&&!tapSameDesc(tap.awaiting,d))tapCloseAwaiting(t);else tap.awaiting=null;
+  if(d){
+    tapSetDescEnd(d,t);tapMarkDone(d);
+    var nx=tapNextDesc(d);
+    if(nx)tapSelectDesc(nx);
+    else if(d.kind==="bgword"||d.kind==="bgline"){tap.target="main";toast("背景打完了，回到主行");}
   }
   tapShow(true);tapSyncMainSoon();toast("已结束到 "+formatTime(t));
 }
@@ -5734,21 +5806,26 @@ document.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&["1","2","3"].indexOf(e.key)<0)return; /* Ctrl+F/G/H/P 等系统键不误记点 */
   if(e.altKey)return;
   if(e.repeat&&["Space","Enter"].indexOf(e.code)>=0)return;
-  if(e.repeat&&/^[fghp]$/i.test(e.key))return; /* 长按空格/G 不连跳字 */
+  if(e.repeat&&/^[fghpwasdrty]$/i.test(e.key))return; /* 长按空格/G 不连跳字 */
   tapHint("kbd");
   if((e.ctrlKey||e.metaKey)&&e.key==="1"){e.preventDefault();tapSetMode("line");return;}
   if((e.ctrlKey||e.metaKey)&&e.key==="2"){e.preventDefault();tapSetMode("word");return;}
   if((e.ctrlKey||e.metaKey)&&e.key==="3"){e.preventDefault();var _td=tapEl.querySelector("[data-tap-tools]");if(_td)_td.hidden=!_td.hidden;return;}
-  if(e.code==="Space"||e.key===" "){e.preventDefault();tapHit();}
-  else if(e.key.toLowerCase()==="f"){e.preventDefault();tapStartOnly();}
-  else if(e.key.toLowerCase()==="g"){e.preventDefault();tapHit();}
-  else if(e.key.toLowerCase()==="h"){e.preventDefault();tapEnd();}
+  if(e.code==="Space"||e.key===" "){e.preventDefault();tap._suppressClickUntil=Date.now()+700;tapHit();}
+  else if(e.key.toLowerCase()==="f"){e.preventDefault();tap._suppressClickUntil=Date.now()+700;tapStartOnly();}
+  else if(e.key.toLowerCase()==="g"){e.preventDefault();tap._suppressClickUntil=Date.now()+700;tapHit();}
+  else if(e.key.toLowerCase()==="h"){e.preventDefault();tap._suppressClickUntil=Date.now()+700;tapEnd();}
   else if(e.key==="Backspace"){e.preventDefault();tapBack();}
-  else if(e.key==="ArrowLeft"){e.preventDefault();if(tap.mode==="word"&&tap.widx>0)tapGoto(tap.idx,tap.widx-1);else tapBack();}
-  else if(e.key==="ArrowRight"){e.preventDefault();var _refs=tapCurRefs();if(tap.mode==="word"&&tap.widx<_refs.length-1)tapGoto(tap.idx,tap.widx+1);else if(tap.idx<tapLines().length-1)tapGoto(tap.idx+1,0);}
+  else if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){e.preventDefault();tapShiftWord(-1,false);}
+  else if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){e.preventDefault();tapShiftWord(1,false);}
+  else if(e.key.toLowerCase()==="w"){e.preventDefault();tapShiftLine(-1);}
+  else if(e.key.toLowerCase()==="s"){e.preventDefault();tapShiftLine(1);}
+  else if(e.key.toLowerCase()==="r"){e.preventDefault();tapShiftWord(-1,true);}
+  else if(e.key.toLowerCase()==="t"){e.preventDefault();var _d=tapSelDesc();if(_d)tapPlayFrom(tapDescBegin(_d));}
+  else if(e.key.toLowerCase()==="y"){e.preventDefault();tapShiftWord(1,true);}
   else if(e.key.toLowerCase()==="p"){e.preventDefault();tapPause();}
-  else if(e.key==="ArrowDown"){e.preventDefault();if(tap.idx<tapLines().length-1)tapGoto(tap.idx+1,0);}
-  else if(e.key==="ArrowUp"){e.preventDefault();if(tap.idx>0)tapGoto(tap.idx-1,0);}
+  else if(e.key==="ArrowDown"){e.preventDefault();tapShiftLine(1);}
+  else if(e.key==="ArrowUp"){e.preventDefault();tapShiftLine(-1);}
   else if(e.key==="Enter"){e.preventDefault();tapEnd();}
   else if(e.key==="Escape"){closeTap();}
 });
