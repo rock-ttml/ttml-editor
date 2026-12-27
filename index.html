@@ -5756,8 +5756,30 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .lt-word-pop .pills button{padding:7px 11px;font-size:13.5px;min-height:34px}
  .lt-word-pop .pills button:hover{background:rgba(255,255,255,.17)}
 }
+/* 大屏歌词板清晰(用户2026-12-27截图:左边歌词板灰蒙蒙看不清占位怪):>=900去邻行强模糊、提亮、板加宽加高;手机歌词板不动 */
+@media (min-width:900px) and (max-width:1180px){
+ .grid{grid-template-columns:348px minmax(0,1fr)!important;grid-template-areas:"preview editor" "controls editor"!important;gap:14px!important}
+}
+@media (min-width:1181px){
+ .grid{grid-template-columns:300px minmax(0,1fr) 400px!important;gap:14px!important}
+}
+@media (min-width:900px){
+ #previewPanel{position:sticky!important;top:12px!important;background:#0a0a10!important}
+ #previewPanel .pv-body{height:min(72dvh,720px)!important;max-height:720px!important;padding:16px 24px 32px!important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 12px),transparent 100%)!important;mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 12px),transparent 100%)!important}
+ #previewPanel .pv-line{filter:none!important}
+ #previewPanel .pv-line[data-dist="1"]{opacity:.94!important;filter:none!important}
+ #previewPanel .pv-line[data-dist="2"]{opacity:.84!important;filter:none!important}
+ #previewPanel .pv-line[data-dist="3"]{opacity:.72!important;filter:none!important}
+ #previewPanel .pv-line[data-dist="far"]{opacity:.60!important;filter:none!important}
+ #previewPanel .pv-line.done[data-dist="1"]{opacity:.78!important;filter:none!important}
+ #previewPanel .pv-line.done[data-dist="2"]{opacity:.68!important;filter:none!important}
+ #previewPanel .pv-line .pv-main{font-size:23px!important;color:rgba(255,255,255,.97)!important}
+ #previewPanel .pv-line .kw,#previewPanel .pv-line .pv-roman .kw,#previewPanel .pv-line .pv-bg .kw,#previewPanel .pv-line .pv-bg-roman .kw{background-image:linear-gradient(90deg,rgba(255,255,255,1) var(--g1,-24px),rgba(255,255,255,.58) var(--g2,0px))!important}
+ #previewPanel .pv-line .pv-roman,#previewPanel .pv-line .pv-tr,#previewPanel .pv-line .pv-bg{color:rgba(255,255,255,.88)!important;opacity:.95!important}
+ #previewPanel .pv-empty{margin:8px 0 14px!important;padding:14px 16px!important;font-size:14px!important;color:rgba(255,255,255,.88)!important}
+}
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 -->
 </body>
 </html>
 
