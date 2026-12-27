@@ -375,6 +375,23 @@ body.lt-tap-open .toast{z-index:10001!important}
 @media (max-width:560px){.lt-tap-head{gap:6px}.lt-tap-head .lt-btn,.lt-tap-head label{padding:7px 9px;font-size:13px}.lt-tap-title{font-size:18px}.lt-tap-cover{width:44px;height:44px;border-radius:10px}.lt-tap-meta{padding:6px 2px 8px}.lt-tap-big{min-height:68px}.lt-tap-panel{max-height:70dvh}}
 @media (max-height:500px){.lt-tap-big{min-height:54px}.lt-tap-primary .lt-btn{min-height:38px}.lt-tap-cur{display:none}.lt-tap-next{display:none}}
 </style>
+<style id="llm-popup-clean-20261227">/* 大模型弹窗残留灰块清理(用户2026-12-27截图):各组.field半透明灰底宽度参差(API Key组只到显示按钮左)、把手渐变与标题区异色分界、额度卡实色块被裁;本体毛玻璃统一底,组间只细分割线,输入框保留圆角底,档位选中清晰;额度圆环中心与本体同色,.llm-pie background不动不加!important */
+html body #llmBox.llm-box.llm-box:not(.collapsed){max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;scrollbar-width:none}
+html body #llmBox.llm-box::-webkit-scrollbar{display:none}
+html body #llmBox .llm-sheet-handle.llm-sheet-handle{background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important}
+html body #llmBox .llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
+html body #llmBox .field.field,html body #llmBox .keyrow.keyrow,html body #llmBox .testrow.testrow{background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+html body #llmBox>.field,html body #llmBox>.keyrow,html body #llmBox>.testrow,html body #llmBox>.llm-usage,html body #llmBox>.llm-advanced{border-top:1px solid rgba(255,255,255,.07)!important;padding-top:12px!important;margin-top:4px!important}
+html body #llmBox>.field:first-of-type{border-top:none!important}
+html body #llmBox .llm-usage.llm-usage{background:transparent!important;background-image:none!important;border-left:none!important;border-right:none!important;border-bottom:none!important;box-shadow:none!important;border-radius:0!important}
+html body #llmBox .llm-pie-center.llm-pie-center{background:rgba(23,23,26,.96)!important;border-radius:50%!important}
+html body #llmBox .llm-pie-legend>div{background:transparent!important;border-bottom:1px solid rgba(255,255,255,.07)!important;border-radius:0!important}
+html body #llmBox .llm-usage-more>summary,html body #llmBox .llm-advanced>summary{background:transparent!important;border:none!important;box-shadow:none!important}
+html body #llmBox .preset.preset{border:1px solid rgba(255,255,255,.14)!important}
+html body #llmBox .preset.preset.on{background:rgba(255,255,255,.92)!important;color:#111!important;border-color:transparent!important}
+html body #llmBox .preset.preset.on *{color:#111!important}
+@media (min-width:761px){html body #llmBox.llm-box.llm-box:not(.collapsed){top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important}}
+</style>
 </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="glassBend" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="11" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" /></filter></defs></svg>
