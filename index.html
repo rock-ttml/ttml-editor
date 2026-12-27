@@ -5778,8 +5778,24 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  #previewPanel .pv-line .pv-roman,#previewPanel .pv-line .pv-tr,#previewPanel .pv-line .pv-bg{color:rgba(255,255,255,.88)!important;opacity:.95!important}
  #previewPanel .pv-empty{margin:8px 0 14px!important;padding:14px 16px!important;font-size:14px!important;color:rgba(255,255,255,.88)!important}
 }
+/* 大屏限宽居中+竖屏防挤压(用户2026-12-27:大屏显示不全太宽限宽居中;竖屏太长歌词板与编辑区挤压重叠) */
+@media (min-width:900px){
+ .wrap{max-width:1180px!important;margin-inline:auto!important}
+ .lt-tap{padding-left:max(20px,calc((100vw - 1240px)/2))!important;padding-right:max(20px,calc((100vw - 1240px)/2))!important}
+}
+@media (min-width:761px) and (orientation:portrait){
+ .wrap{max-width:860px!important}
+ .grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"preview" "controls" "editor"!important;gap:14px!important}
+ #previewPanel{position:relative!important;top:auto!important;margin-bottom:0!important}
+ #previewPanel .pv-body{height:min(46dvh,520px)!important;max-height:520px!important}
+ .lt-tap-main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:10px!important}
+ .lt-tap-panel{height:auto!important;max-height:42dvh!important}
+ .lt-tap-ops{margin-top:10px!important}
+ .lt-tap-word,.lt-tap-bgword{min-width:56px!important}
+ .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:22px!important}
+}
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 -->
 </body>
 </html>
 
