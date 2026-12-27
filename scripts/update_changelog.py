@@ -3,6 +3,8 @@
 
 - GitHub Actions 里走 git：最新 tag 之后的提交（需 fetch-depth: 0 + fetch-tags）。
 - 本地可用 --api 走 GitHub API：最新 Release 发布时间之后的提交。
+- 只记工具功能更新：仅保留改动工具本体文件的提交，README/.md 等文档、
+  assets 图片、CI/工作流、仓库规范类提交一律不记。
 - 过滤自动同步/合并/本脚本自己的提交；时间统一换算 Asia/Shanghai，含年月日时分。
 - 把 README 里 <!-- changelog:start/end --> 之间更新为纯文字列表。内容没变则不改文件。
 """
@@ -20,6 +22,22 @@ REPO = "rock-ttml/ttml-editor"
 CST = timezone(timedelta(hours=8))
 MAX_ROWS = 12
 SKIP = re.compile(r"^(同步歌词仓库|更新日志自动更新|Merge\b|merge\b)")
+# 工具本体文件：改动这些才算工具功能更新
+TOOL_FILES = {"index.html", "notice.html", "preview.html",
+              "manifest.webmanifest", "sw.js"}
+# 无文件清单时的兜底：文档/仓库类提交标题不记
+DOC_MSG = re.compile(
+    r"^(docs?|ci|chore|assets?)\b|^README\b|README|更新日志|仓库|卡片|徽章|"
+    r"目录说明|可填项|开源规范|技术栈表述|官方发布风|去重复|LOGO|logo|"
+    r"社交预览|topics|标签|工作流", re.I)
+
+
+def is_tool_update(msg, files):
+    if not msg or SKIP.match(msg):
+        return False
+    if files is not None:
+        return any(f in TOOL_FILES for f in files)
+    return not DOC_MSG.search(msg)
 
 
 def parse_dt(s):
@@ -34,15 +52,19 @@ def from_git():
         ["git", "log", "-1", "--format=%aI", tag], cwd=ROOT, text=True
     ).strip()
     out = subprocess.check_output(
-        ["git", "log", f"{tag}..HEAD", "--format=%aI%x1f%s"],
+        ["git", "log", f"{tag}..HEAD", "--format=%aI%x1f%s%x1f%H"],
         cwd=ROOT, text=True,
     )
     rows = []
     for line in out.splitlines():
-        if "\x1f" not in line:
+        if line.count("\x1f") < 2:
             continue
-        date, msg = line.split("\x1f", 1)
-        rows.append((parse_dt(date), msg.strip()))
+        date, msg, sha = line.split("\x1f", 2)
+        files = subprocess.check_output(
+            ["git", "diff-tree", "--no-commit-id", "--name-only", "-r", sha],
+            cwd=ROOT, text=True,
+        ).splitlines()
+        rows.append((parse_dt(date), msg.strip(), files))
     return tag, parse_dt(tag_date), rows
 
 
@@ -58,22 +80,28 @@ def from_api():
     commits = api(
         f"https://api.github.com/repos/{REPO}/commits?per_page=100&since={published}"
     )
-    rows = [
-        (parse_dt(c["commit"]["author"]["date"]),
-         c["commit"]["message"].split("\n")[0].strip())
-        for c in commits
-    ]
+    rows = []
+    for c in commits:
+        msg = c["commit"]["message"].split("\n")[0].strip()
+        files = None
+        if msg and not SKIP.match(msg):
+            try:
+                detail = api(f"https://api.github.com/repos/{REPO}/commits/{c['sha']}")
+                files = [f["filename"] for f in detail.get("files", [])]
+            except Exception:
+                files = None
+        rows.append((parse_dt(c["commit"]["author"]["date"]), msg, files))
     return tag, parse_dt(published), rows
 
 
 def build_block(tag, rows):
-    rows = [r for r in rows if r[1] and not SKIP.match(r[1])]
+    rows = [r for r in rows if is_tool_update(r[1], r[2] if len(r) > 2 else None)]
     rows.sort(key=lambda r: r[0], reverse=True)
     total = len(rows)
-    lines = [f"{tag} 之后未发版的更新（{total} 项）：", ""]
+    lines = [f"{tag} 之后未发版的工具更新（{total} 项）：", ""]
     if not rows:
-        lines.append("暂无未发版更新。")
-    for dt, msg in rows[:MAX_ROWS]:
+        lines.append("暂无未发版工具更新。")
+    for dt, msg, *_ in rows[:MAX_ROWS]:
         lines.append(f"- `{dt:%Y-%m-%d %H:%M}` {msg}")
     if total > MAX_ROWS:
         lines.append(f"- 还有 {total - MAX_ROWS} 项，见提交记录。")
