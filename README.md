@@ -96,13 +96,20 @@
 ## 更新日志
 
 <!-- changelog:start -->
-<p align="center"><img alt="更新日志：v3.0.8 之后未发版的更新" src="assets/changelog.svg?v=576f46cc" width="920"></p>
+<p align="center"><img alt="更新日志：v3.0.8 之后未发版的更新" src="assets/changelog.svg?v=6909cad8" width="920"></p>
 <!-- changelog:end -->
 
 ## 鸣谢
 
-- 打轴页面参考 LunaBeat 与 [editor.amll.dev](https://editor.amll.dev/)，使用须知里有鸣谢
-- 方言字表来自汉字音典（MCPDict）等免费词库，来源见使用须知版权节
+| 参考 / 使用 | 用在哪 |
+| --- | --- |
+| [LunaBeat](https://github.com/2755337087/LunaBeat) | 打轴页面参考：每字上下时间、长按抽屉、演唱者与段落 |
+| [amll-ttml-tool](https://github.com/amll-dev/amll-ttml-tool) / [editor.amll.dev](https://editor.amll.dev/) | 打轴大屏逻辑参考：字格时间胶囊、行号左栏、波形进度 |
+| [applemusic-like-lyrics](https://github.com/amll-dev/applemusic-like-lyrics) / [amll-hub](https://github.com/amll-dev/amll-hub) | 歌词板动画与仓库说明结构参考 |
+| [汉字音典 MCPDict](https://github.com/osfans/MCPDict)（MIT） | 方言单字读音字表内嵌 |
+| 小学堂吴语资料库（PDM） | 吴语词库补字，免费公开资料 |
+
+词库来源与授权细节见使用须知版权节。
 
 ## 联系
 
