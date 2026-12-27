@@ -649,6 +649,20 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 #ltTapEntry{white-space:nowrap;flex:0 0 auto;writing-mode:horizontal-tb;min-width:96px;padding:9px 20px;border-radius:999px;font-weight:800;background:#ff3b30;color:#fff;border-color:transparent}
 #audioPick2{white-space:nowrap;flex:0 0 auto}
 </style>
+<style id="tap-head-center-20261227">
+/* 打轴页头部标题居中(用户2026-12-27截图:标题没居中/完成被截):标题绝对居中,左右按钮不挤压 */
+.lt-tap-head{position:relative!important;overflow:visible!important}
+.lt-tap-head .lt-tap-title{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;pointer-events:none}
+.lt-tap-head .sp{flex:1 1 auto!important;min-width:44px}
+@media (max-width:640px){
+ .lt-tap-head{gap:5px!important}
+ .lt-tap-head .lt-btn,.lt-tap-head label{padding:6px 8px!important;font-size:12.5px!important}
+}
+/* 当前词高亮(用户2026-12-27截图:regular白字不醒目):红色填充整格+进度填充,已唱粉红/未唱灰白区分 */
+.lt-tap-word.play,.lt-tap-bgword.play{background:linear-gradient(90deg,#ff3b30 var(--fill,100%),rgba(255,59,48,.42) var(--fill,100%))!important;color:#fff!important;border-color:#ff3b30!important;box-shadow:0 6px 18px -8px rgba(255,59,48,.95)!important}
+.lt-tap-word.play>span:nth-child(2),.lt-tap-bgword.play>span:nth-child(2){color:#fff!important;font-weight:800!important}
+.lt-tap-word.play .lt-tap-wtime,.lt-tap-bgword.play .lt-tap-wtime{color:#fff!important}
+</style>
 </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="glassBend" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="11" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" /></filter></defs></svg>
