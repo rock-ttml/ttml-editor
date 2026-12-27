@@ -5691,6 +5691,47 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
 </style>
 
 <!-- dedupe-core-song-20261227 -->
+<style id="tap-large-screen-20261227">
+/* 打轴大屏布局(用户2026-12-27平板横屏截图:右侧控制区占位、左侧字格小):控制区420→340,字格放大,面板内容撑满不留空底;手机不变 */
+@media (min-width:900px){
+ .lt-tap{padding:14px 20px 16px!important}
+ .lt-tap-main{grid-template-columns:minmax(0,1fr) 340px!important;grid-template-rows:minmax(0,1fr)!important;gap:16px!important;padding-top:8px!important}
+ .lt-tap-list{padding:6dvh 4px 24px!important}
+ .lt-tap-line{padding:12px 14px 12px 48px!important;margin-bottom:6px!important;border-radius:18px!important}
+ .lt-tap-lmeta{margin-bottom:6px!important}
+ .lt-tap-lmeta .lno{left:12px!important;top:16px!important;font-size:18px!important}
+ .lt-tap-voicebtns button{min-height:30px!important;padding:4px 12px!important;font-size:13px!important}
+ .lt-tap-words{gap:4px!important}
+ .lt-tap-word,.lt-tap-bgword{min-width:64px!important;padding:6px 6px 7px!important;border-radius:12px!important;margin:0!important}
+ .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:24px!important;line-height:1.35!important}
+ .lt-tap-wtime,.lt-tap-wend{font-size:10.5px!important;padding:2px 6px!important}
+ .lt-tap-bg{margin-top:8px!important;padding:8px 12px!important}
+ .lt-tap-panel{align-self:stretch!important;max-height:none!important;height:100%!important;overflow-y:auto!important;padding:14px!important;border-radius:20px!important;display:flex!important;flex-direction:column!important}
+ .lt-tap-panel>*{flex:none!important}
+ .lt-tap-timeline{height:44px!important;margin-bottom:12px!important}
+ .lt-tap-modes{gap:8px!important;margin-bottom:10px!important}
+ .lt-tap-modes .lt-note{margin-left:auto!important}
+ .lt-tap-cursorinfo{font-size:13px!important;min-height:20px!important}
+ .lt-tap-cur{font-size:19px!important;min-height:30px!important}
+ .lt-tap-next{font-size:14px!important;min-height:22px!important}
+ .lt-tap-wave{height:48px!important}
+ .lt-tap-ops button{min-height:56px!important;font-size:17px!important}
+ .lt-tap-sub{margin-top:auto!important;padding-top:12px!important}
+ .lt-tap-sub button{min-height:40px!important}
+ .lt-tap-cover{width:56px!important;height:56px!important}
+}
+@media (min-width:900px) and (max-width:1100px){
+ .lt-tap-main{grid-template-columns:minmax(0,1fr) 312px!important;gap:12px!important}
+ .lt-tap-word,.lt-tap-bgword{min-width:58px!important}
+ .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:22px!important}
+}
+@media (min-width:1280px){
+ .lt-tap-main{grid-template-columns:minmax(0,1fr) 360px!important;gap:20px!important}
+ .lt-tap-word,.lt-tap-bgword{min-width:72px!important}
+ .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:26px!important}
+}
+</style>
+<!-- tap-large-screen-20261227 -->
 </body>
 </html>
 
