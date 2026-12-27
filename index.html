@@ -5708,16 +5708,26 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .lt-tap-bg{margin-top:8px!important;padding:8px 12px!important}
  .lt-tap-panel{align-self:stretch!important;max-height:none!important;height:100%!important;overflow-y:auto!important;padding:14px!important;border-radius:20px!important;display:flex!important;flex-direction:column!important}
  .lt-tap-panel>*{flex:none!important}
- .lt-tap-timeline{height:44px!important;margin-bottom:12px!important}
+ .lt-tap-timeline{height:36px!important;margin-bottom:10px!important}
  .lt-tap-modes{gap:8px!important;margin-bottom:10px!important}
  .lt-tap-modes .lt-note{margin-left:auto!important}
  .lt-tap-cursorinfo{font-size:13px!important;min-height:20px!important}
  .lt-tap-cur{font-size:19px!important;min-height:30px!important}
  .lt-tap-next{font-size:14px!important;min-height:22px!important}
- .lt-tap-wave{height:48px!important}
- .lt-tap-ops button{min-height:56px!important;font-size:17px!important}
- .lt-tap-sub{margin-top:auto!important;padding-top:12px!important}
- .lt-tap-sub button{min-height:40px!important}
+ .lt-tap-wave{height:40px!important}
+ /* 紧凑工具栏(用户2026-12-27:大屏为什么还有触碰按钮/按键盘鼠标优化):起始/连续/结束沉底但收紧凑,次要行上移,工具抽屉在次要行之上;hover反馈 */
+ .lt-tap-tools{order:8!important}
+ .lt-tap-sub{order:9!important;margin-top:10px!important;padding-top:0!important}
+ .lt-tap-sub button{min-height:32px!important;font-size:12.5px!important}
+ .lt-tap-ops{order:10!important;margin-top:auto!important;padding-top:12px!important;grid-template-columns:.65fr 1fr 1.35fr 1fr .65fr!important;gap:6px!important}
+ .lt-tap-ops button{min-height:44px!important;font-size:15px!important;border-radius:12px!important}
+ .lt-tap-ops [data-tap=hit]{font-size:16px!important}
+ .lt-tap-seg button{min-height:32px!important;padding:5px 12px!important;font-size:13px!important}
+ .lt-tap-check{min-height:32px!important;font-size:13px!important}
+ .lt-tap-playrow [data-tap=pause],.lt-tap-playrow [data-tap=tools]{min-height:36px!important;padding:0 14px!important;font-size:13.5px!important}
+ .lt-tap-ops button:hover,.lt-tap-sub button:hover,.lt-tap-playrow button:hover{border-color:rgba(255,255,255,.38)!important;background:rgba(255,255,255,.13)!important}
+ .lt-tap-ops [data-tap=hit]:hover{background:#e0342b!important}
+ .lt-tap-word:hover,.lt-tap-bgword:hover{background:rgba(255,255,255,.09)!important}
  .lt-tap-cover{width:56px!important;height:56px!important}
 }
 @media (min-width:900px) and (max-width:1100px){
@@ -5731,7 +5741,7 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  .lt-tap-word>span:nth-child(2),.lt-tap-bgword>span:nth-child(2){font-size:26px!important}
 }
 </style>
-<!-- tap-large-screen-20261227 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 -->
 </body>
 </html>
 
