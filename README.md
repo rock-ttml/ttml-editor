@@ -129,12 +129,12 @@ TTML Editor 是浏览器里就能用的歌词编辑工具：载入歌曲或歌�
 | 层 | 用什么 |
 | --- | --- |
 | 前端 | 原生 HTML / CSS / JavaScript，零框架、零构建，单文件 `index.html` 内联样式与脚本 |
-| 音频 | Web Audio API 播放与波形，歌曲字节本地缓存，元数据 / 内嵌 TTML 本机解析 |
-| 存储 | IndexedDB + Web Crypto（AES-GCM 设备密钥）加密保存大模型配置，Key 无明文落盘 |
+| 音频 | `<audio>` 播放，Web Audio（OfflineAudioContext）解码绘制波形，歌曲字节本地缓存，元数据 / 内嵌 TTML 本机解析 |
+| 存储 | IndexedDB 存不可导出设备密钥，Web Crypto AES-GCM 加密大模型配置、密文存 localStorage，Key 无明文落盘 |
 | 离线 | PWA：`manifest.webmanifest` + `sw.js` Service Worker，可装机、离线打开 |
 | 登录与贡献 | GitHub 设备码登录（OAuth），经 Netlify Functions 代理转发，一键贡献直写歌词仓库 |
-| 自动化 | GitHub Actions：更新日志自动生成、发行版同步 Packages（容器镜像 + npm） |
-| 脚本 | Python（`scripts/update_changelog.py` 生成 README 更新日志卡） |
+| 自动化 | GitHub Actions：更新日志自动生成、歌词仓库同步、发行版同步 Packages（容器镜像 + npm） |
+| 脚本 | Python（`scripts/update_changelog.py` 生成 README 纯文字更新日志列表） |
 
 ## 架构
 
