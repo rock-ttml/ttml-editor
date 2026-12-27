@@ -1,4 +1,4 @@
-<p align="center"><img alt="TTML 修改" src="assets/hero-white-v2.svg" width="920"></p>
+<p align="center"><img alt="TTML 修改" src="assets/hero-white-v3.svg" width="920"></p>
 
 <p align="center">
   <a href="https://rock-ttml.github.io/ttml-editor/"><img alt="在线使用" src="assets/buttons/online-white-v1.svg" height="36"></a>
@@ -23,7 +23,7 @@
 
 <p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
 
-<p align="center"><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308-v2.svg" width="920"></a></p>
+<p align="center"><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308-v3.svg" width="920"></a></p>
 
 浏览器里就能用的歌词助手：载入歌曲或歌词，注音、翻译、打轴、逐行编辑都在本机完成，再导出或一键贡献到歌词仓库。单文件工具，不用安装。
 
@@ -43,10 +43,10 @@
 
 ## 能做什么
 
-<p align="center"><img alt="载入" src="assets/card-load.svg" width="920"></p>
-<p align="center"><img alt="处理" src="assets/card-process.svg" width="920"></p>
-<p align="center"><img alt="预览" src="assets/card-preview.svg" width="920"></p>
-<p align="center"><img alt="导出" src="assets/card-export.svg" width="920"></p>
+<p align="center"><img alt="载入" src="assets/card-load-v2.svg" width="920"></p>
+<p align="center"><img alt="处理" src="assets/card-process-v2.svg" width="920"></p>
+<p align="center"><img alt="预览" src="assets/card-preview-v2.svg" width="920"></p>
+<p align="center"><img alt="导出" src="assets/card-export-v2.svg" width="920"></p>
 
 | 板块 | 做什么 |
 | --- | --- |
@@ -59,7 +59,7 @@
 
 ### 注音
 
-<p align="center"><img alt="注音" src="assets/card-roman.svg" width="920"></p>
+<p align="center"><img alt="注音" src="assets/card-roman-v2.svg" width="920"></p>
 
 - 50 种语言，自动识别与手动选择一一对应，导出标签统一 `xx-Latn`，不串语言；吴语只保留一个「吴语」
 - 本地词库与大模型互补：本地优先、大模型只补缺字；自动分词、逐段与原文时间对齐，光锥音乐里完整显示
@@ -71,7 +71,7 @@
 
 ### 翻译与大模型
 
-<p align="center"><img alt="翻译" src="assets/card-translate.svg" width="920"></p>
+<p align="center"><img alt="翻译" src="assets/card-translate-v2.svg" width="920"></p>
 
 - **整行语义翻译**：整行理解后再译，不逐段拼贴；拉长重复先还原、混排外文融入整句、残留外文复检，拼贴不交付；背景歌词也翻（去整行外层括号、紧贴背景歌词下方），人名不丢，用词唯美保留歌词感
 - **默认免费，也可接大模型**：不填 Key 用免费翻译；填 Key 可选 21 家现行模型 + 自定义接口，列表随各家最新模型更新、旧模型名自动迁移，官方 LOGO 随当前模型切换
@@ -97,7 +97,7 @@
 
 ### 歌词仓库
 
-<p align="center"><img alt="歌词仓库" src="assets/card-repo.svg" width="920"></p>
+<p align="center"><img alt="歌词仓库" src="assets/card-repo-v2.svg" width="920"></p>
 
 登录 GitHub 后一键贡献到 [rock-ttml/ttml-lyrics](https://github.com/rock-ttml/ttml-lyrics)：设备码登录、自动查重、自动生成发行版，同名覆盖保留原歌名歌手与文件名，发行说明自动补最近修改时间与内容变动表；别人贡献走 fork 提 PR 自动审核合并。搜索歌词不用登录，在工具里搜歌名 / 歌手即可预览、下载，关键词简繁全半角不影响命中。
 
@@ -181,7 +181,7 @@ python3 -m http.server 8000
 ## 更新日志
 
 <!-- changelog:start -->
-<p align="center"><img alt="更新日志：v3.0.8 之后未发版的更新" src="assets/changelog.svg?v=84ed0085" width="920"></p>
+<p align="center"><img alt="更新日志：v3.0.8 之后未发版的更新" src="assets/changelog.svg?v=f8575b89" width="920"></p>
 <!-- changelog:end -->
 
 ## 鸣谢

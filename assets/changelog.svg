@@ -1,88 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="858" viewBox="0 0 920 858" role="img" aria-label="更新日志">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-<radialGradient id="glow" cx=".85" cy=".08" r=".6"><stop offset="0" stop-color="#fa2c55" stop-opacity=".45"/><stop offset="1" stop-color="#fa2c55" stop-opacity="0"/></radialGradient>
-<style>text{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}@keyframes rise{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}@keyframes dot{0%,100%{opacity:.45}50%{opacity:1}}@keyframes flow{to{stroke-dashoffset:-28}}@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}.row{opacity:0;animation:rise .55s ease forwards}.dot{animation:dot 2.2s ease-in-out infinite}.line{stroke-dasharray:5 9;animation:flow 1.6s linear infinite}.live{animation:pulse 1.8s ease-in-out infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.row{opacity:1}}</style></defs>
-<rect width="920" height="858" rx="28" fill="url(#bg)"/>
-<rect width="920" height="858" rx="28" fill="url(#glow)"/>
-<rect x="1" y="1" width="918" height="856" rx="27" fill="none" stroke="#ffb3c2" stroke-opacity=".45" stroke-width="1.6"/>
-<circle class="live" cx="52" cy="52" r="7" fill="#fa2c55"/>
-<text x="72" y="61" font-size="30" font-weight="800" fill="#1d1d1f">更新日志</text>
-<text x="876" y="61" font-size="19" fill="#ff8fab" text-anchor="end" font-weight="700">未发版 · 26 项</text>
-<text x="44" y="98" font-size="18" fill="#9b9ba4">自 v3.0.8（2026-12-27 11:20 发布）以来，尚未打包进发行版的更新 · 自动检测 · 时间为北京时间</text>
-<line x1="44" y1="116" x2="876" y2="116" stroke="#ffffff" stroke-opacity=".14"/>
-<line class="line" x1="58" y1="154" x2="58" y2="770" stroke="#fa2c55" stroke-opacity=".55" stroke-width="2"/>
-<g class="row" style="animation-delay:0.00s">
-<circle class="dot" cx="58" cy="154" r="6" fill="#fa2c55" style="animation-delay:0.00s"/>
-<rect x="82" y="134" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="160" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:57</text>
-<text x="302" y="161" font-size="21" fill="#1d1d1f">ci: update image source repository …</text>
-</g>
-<g class="row" style="animation-delay:0.12s">
-<circle class="dot" cx="58" cy="210" r="6" fill="#fa2c55" style="animation-delay:0.12s"/>
-<rect x="82" y="190" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="216" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:54</text>
-<text x="302" y="217" font-size="21" fill="#1d1d1f">清理残余 ttml-xiu-gai 字样改 TTML Editor（偏…</text>
-</g>
-<g class="row" style="animation-delay:0.24s">
-<circle class="dot" cx="58" cy="266" r="6" fill="#fa2c55" style="animation-delay:0.24s"/>
-<rect x="82" y="246" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="272" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:53</text>
-<text x="302" y="273" font-size="21" fill="#1d1d1f">完善仓库可填项：支持/引用/模板配置/Dependabot 与 REA…</text>
-</g>
-<g class="row" style="animation-delay:0.36s">
-<circle class="dot" cx="58" cy="322" r="6" fill="#fa2c55" style="animation-delay:0.36s"/>
-<rect x="82" y="302" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="328" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:38</text>
-<text x="302" y="329" font-size="21" fill="#1d1d1f">README 更像码农开源项目：技术栈、架构、本地开发与徽章行</text>
-</g>
-<g class="row" style="animation-delay:0.48s">
-<circle class="dot" cx="58" cy="378" r="6" fill="#fa2c55" style="animation-delay:0.48s"/>
-<rect x="82" y="358" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="384" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:09</text>
-<text x="302" y="385" font-size="21" fill="#1d1d1f">README 其余各节补完整</text>
-</g>
-<g class="row" style="animation-delay:0.60s">
-<circle class="dot" cx="58" cy="434" r="6" fill="#fa2c55" style="animation-delay:0.60s"/>
-<rect x="82" y="414" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="440" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:09</text>
-<text x="302" y="441" font-size="21" fill="#1d1d1f">补全 README 鸣谢参考仓库</text>
-</g>
-<g class="row" style="animation-delay:0.72s">
-<circle class="dot" cx="58" cy="490" r="6" fill="#fa2c55" style="animation-delay:0.72s"/>
-<rect x="82" y="470" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="496" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 16:08</text>
-<text x="302" y="497" font-size="21" fill="#1d1d1f">补完整 README 翻译与大模型一节</text>
-</g>
-<g class="row" style="animation-delay:0.84s">
-<circle class="dot" cx="58" cy="546" r="6" fill="#fa2c55" style="animation-delay:0.84s"/>
-<rect x="82" y="526" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="552" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 15:41</text>
-<text x="302" y="553" font-size="21" fill="#1d1d1f">README 加版本/许可证/Stars 徽章</text>
-</g>
-<g class="row" style="animation-delay:0.96s">
-<circle class="dot" cx="58" cy="602" r="6" fill="#fa2c55" style="animation-delay:0.96s"/>
-<rect x="82" y="582" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="608" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 15:32</text>
-<text x="302" y="609" font-size="21" fill="#1d1d1f">README 卡片加 TTML LOGO</text>
-</g>
-<g class="row" style="animation-delay:1.08s">
-<circle class="dot" cx="58" cy="658" r="6" fill="#fa2c55" style="animation-delay:1.08s"/>
-<rect x="82" y="638" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="664" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 15:27</text>
-<text x="302" y="665" font-size="21" fill="#1d1d1f">补齐开源社区规范：贡献指南、行为准则、安全政策、模板与更新日志</text>
-</g>
-<g class="row" style="animation-delay:1.20s">
-<circle class="dot" cx="58" cy="714" r="6" fill="#fa2c55" style="animation-delay:1.20s"/>
-<rect x="82" y="694" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="720" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 15:20</text>
-<text x="302" y="721" font-size="21" fill="#1d1d1f">加 AGPL-3.0 许可证</text>
-</g>
-<g class="row" style="animation-delay:1.32s">
-<circle class="dot" cx="58" cy="770" r="6" fill="#fa2c55" style="animation-delay:1.32s"/>
-<rect x="82" y="750" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>
-<text x="180" y="776" font-size="17" fill="#fa2c55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">2026-12-27 14:49</text>
-<text x="302" y="777" font-size="21" fill="#1d1d1f">组织转移引用更新：新仓库地址、使用须知相对链接、贡献目标 rock-t…</text>
-</g>
-<text x="44" y="838" font-size="17" fill="#9b9ba4">还有 14 项更早的未发版更新，见仓库提交记录。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="744" viewBox="0 0 920 744" role="img" aria-label="更新日志">
+<style>text{font-family:MiSans,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}</style>
+<rect width="920" height="744" rx="32" fill="#ffffff"/>
+<rect y="734" width="920" height="10" fill="#fa2c55"/>
+<circle cx="72" cy="52" r="8" fill="#fa2c55"/>
+<text x="100" y="66" font-size="38" font-weight="800" fill="#1d1d1f">更新日志</text>
+<text x="856" y="66" font-size="20" fill="#86868b" text-anchor="end">未发版 · 26 项</text>
+<text x="64" y="134" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:57</text>
+<text x="196" y="135" font-size="20" fill="#1d1d1f">ci: update image source repositor…</text>
+<text x="64" y="182" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:54</text>
+<text x="196" y="183" font-size="20" fill="#1d1d1f">清理残余 ttml-xiu-gai 字样改 TTML Editor…</text>
+<text x="64" y="230" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:53</text>
+<text x="196" y="231" font-size="20" fill="#1d1d1f">完善仓库可填项：支持/引用/模板配置/Dependabot 与 R…</text>
+<text x="64" y="278" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:38</text>
+<text x="196" y="279" font-size="20" fill="#1d1d1f">README 更像码农开源项目：技术栈、架构、本地开发与徽章行</text>
+<text x="64" y="326" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:09</text>
+<text x="196" y="327" font-size="20" fill="#1d1d1f">README 其余各节补完整</text>
+<text x="64" y="374" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:09</text>
+<text x="196" y="375" font-size="20" fill="#1d1d1f">补全 README 鸣谢参考仓库</text>
+<text x="64" y="422" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 16:08</text>
+<text x="196" y="423" font-size="20" fill="#1d1d1f">补完整 README 翻译与大模型一节</text>
+<text x="64" y="470" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 15:41</text>
+<text x="196" y="471" font-size="20" fill="#1d1d1f">README 加版本/许可证/Stars 徽章</text>
+<text x="64" y="518" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 15:32</text>
+<text x="196" y="519" font-size="20" fill="#1d1d1f">README 卡片加 TTML LOGO</text>
+<text x="64" y="566" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 15:27</text>
+<text x="196" y="567" font-size="20" fill="#1d1d1f">补齐开源社区规范：贡献指南、行为准则、安全政策、模板与更新日志</text>
+<text x="64" y="614" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 15:20</text>
+<text x="196" y="615" font-size="20" fill="#1d1d1f">加 AGPL-3.0 许可证</text>
+<text x="64" y="662" font-size="17" fill="#fa2c55" font-family="ui-monospace,Menlo,monospace">12-27 14:49</text>
+<text x="196" y="663" font-size="20" fill="#1d1d1f">组织转移引用更新：新仓库地址、使用须知相对链接、贡献目标 rock…</text>
+<text x="64" y="710" font-size="17" fill="#86868b">还有 14 项，见提交记录。</text>
 </svg>

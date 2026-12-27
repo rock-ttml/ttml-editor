@@ -79,81 +79,45 @@ def build_svg(tag, tag_dt, rows):
     rows.sort(key=lambda r: r[0], reverse=True)  # 最新在上
     total = len(rows)
     shown = rows[:MAX_ROWS]
-    row_h = 56
-    head_h = 132
-    foot_h = 54 if total > MAX_ROWS else 34
+    row_h = 48
+    head_h = 104
+    foot_h = 64 if total > MAX_ROWS else 44
     height = head_h + max(len(shown), 1) * row_h + foot_h
     w = 920
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{height}" '
         f'viewBox="0 0 {w} {height}" role="img" aria-label="更新日志">',
-        "<defs>",
-        '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffffff"/>'
-        '<stop offset="1" stop-color="#ffffff"/></linearGradient>',
-        '<radialGradient id="glow" cx=".85" cy=".08" r=".6">'
-        '<stop offset="0" stop-color="#fa2c55" stop-opacity=".45"/>'
-        '<stop offset="1" stop-color="#fa2c55" stop-opacity="0"/></radialGradient>',
-        "<style>"
-        "text{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}"
-        "@keyframes rise{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}"
-        "@keyframes dot{0%,100%{opacity:.45}50%{opacity:1}}"
-        "@keyframes flow{to{stroke-dashoffset:-28}}"
-        "@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}"
-        ".row{opacity:0;animation:rise .55s ease forwards}"
-        ".dot{animation:dot 2.2s ease-in-out infinite}"
-        ".line{stroke-dasharray:5 9;animation:flow 1.6s linear infinite}"
-        ".live{animation:pulse 1.8s ease-in-out infinite}"
-        "@media(prefers-reduced-motion:reduce){*{animation:none!important}.row{opacity:1}}"
-        "</style></defs>",
-        f'<rect width="{w}" height="{height}" rx="28" fill="url(#bg)"/>',
-        f'<rect width="{w}" height="{height}" rx="28" fill="url(#glow)"/>',
-        f'<rect x="1" y="1" width="{w-2}" height="{height-2}" rx="27" fill="none" '
-        'stroke="#ffb3c2" stroke-opacity=".45" stroke-width="1.6"/>',
-        # 头部
-        '<circle class="live" cx="52" cy="52" r="7" fill="#fa2c55"/>',
-        '<text x="72" y="61" font-size="30" font-weight="800" fill="#1d1d1f">更新日志</text>',
-        f'<text x="{w-44}" y="61" font-size="19" fill="#ff8fab" text-anchor="end" '
-        f'font-weight="700">未发版 · {total} 项</text>',
-        f'<text x="44" y="98" font-size="18" fill="#9b9ba4">自 {esc(tag)}'
-        f'（{tag_dt:%Y-%m-%d %H:%M} 发布）以来，尚未打包进发行版的更新 · '
-        "自动检测 · 时间为北京时间</text>",
-        f'<line x1="44" y1="116" x2="{w-44}" y2="116" stroke="#ffffff" stroke-opacity=".14"/>',
+        "<style>text{font-family:MiSans,-apple-system,'PingFang SC',"
+        "'Microsoft YaHei',sans-serif}</style>",
+        f'<rect width="{w}" height="{height}" rx="32" fill="#ffffff"/>',
+        f'<rect y="{height-10}" width="{w}" height="10" fill="#fa2c55"/>',
+        '<circle cx="72" cy="52" r="8" fill="#fa2c55"/>',
+        '<text x="100" y="66" font-size="38" font-weight="800" '
+        'fill="#1d1d1f">更新日志</text>',
+        f'<text x="{w-64}" y="66" font-size="20" fill="#86868b" '
+        f'text-anchor="end">未发版 · {total} 项</text>',
     ]
     if not shown:
         parts.append(
-            f'<text x="44" y="{head_h+36}" font-size="20" fill="#3a3a3c">'
-            "暂无未发版更新，页面与最新发行版一致。</text>"
-        )
-    # 时间线
-    if shown:
-        y0 = head_h + 22
-        y1 = head_h + (len(shown) - 1) * row_h + 22
-        parts.append(
-            f'<line class="line" x1="58" y1="{y0}" x2="58" y2="{y1}" '
-            'stroke="#fa2c55" stroke-opacity=".55" stroke-width="2"/>'
+            f'<text x="64" y="{head_h+32}" font-size="20" fill="#86868b">'
+            "暂无未发版更新。</text>"
         )
     for i, (dt, msg) in enumerate(shown):
         y = head_h + i * row_h
-        delay = f"{i * 0.12:.2f}s"
-        label = msg if len(msg) <= 36 else msg[:35] + "…"
+        label = msg if len(msg) <= 34 else msg[:33] + "…"
         parts += [
-            f'<g class="row" style="animation-delay:{delay}">',
-            f'<circle class="dot" cx="58" cy="{y+22}" r="6" fill="#fa2c55" '
-            f'style="animation-delay:{delay}"/>',
-            f'<rect x="82" y="{y+2}" width="196" height="40" rx="20" fill="#ffffff" fill-opacity=".08"/>',
-            f'<text x="180" y="{y+28}" font-size="17" fill="#fa2c55" text-anchor="middle" '
-            f'font-family="ui-monospace,Menlo,monospace">{dt:%Y-%m-%d %H:%M}</text>',
-            f'<text x="302" y="{y+29}" font-size="21" fill="#1d1d1f">{esc(label)}</text>',
-            "</g>",
+            f'<text x="64" y="{y+30}" font-size="17" fill="#fa2c55" '
+            f'font-family="ui-monospace,Menlo,monospace">{dt:%m-%d %H:%M}</text>',
+            f'<text x="196" y="{y+31}" font-size="20" fill="#1d1d1f">'
+            f"{esc(label)}</text>",
         ]
     if total > MAX_ROWS:
         parts.append(
-            f'<text x="44" y="{height-20}" font-size="17" fill="#9b9ba4">'
-            f"还有 {total - MAX_ROWS} 项更早的未发版更新，见仓库提交记录。</text>"
+            f'<text x="64" y="{height-34}" font-size="17" fill="#86868b">'
+            f"还有 {total - MAX_ROWS} 项，见提交记录。</text>"
         )
     parts.append("</svg>")
-    return "\n".join(parts) + "\n", total
+    return chr(10).join(parts) + chr(10), total
 
 
 def update_readme(svg_text, tag, total):
