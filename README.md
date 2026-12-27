@@ -1,4 +1,4 @@
-<p align="center"><img alt="TTML 修改" src="assets/hero-white.svg" width="920"></p>
+<p align="center"><img alt="TTML 修改" src="assets/hero-white-v2.svg" width="920"></p>
 
 <p align="center">
   <a href="https://rock-ttml.github.io/ttml-editor/"><img alt="在线使用" src="assets/buttons/online-white-v1.svg" height="36"></a>
@@ -10,7 +10,7 @@
 
 <p align="center"><sub>v3.0.8 · GitHub Pages 为最新版 · EdgeOne 暂时是旧版</sub></p>
 
-<p align="center"><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308.svg" width="920"></a></p>
+<p align="center"><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v3.0.8"><img alt="v3.0.8" src="assets/release-v308-v2.svg" width="920"></a></p>
 
 浏览器里就能用的歌词助手：载入歌曲或歌词，注音、翻译、打轴、逐行编辑都在本机完成，再导出或一键贡献到歌词仓库。单文件工具，不用安装。
 
