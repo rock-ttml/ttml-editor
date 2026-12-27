@@ -3684,7 +3684,7 @@ function tapCursorInfo(){
 }
 function tapSyncToPlay(){
   if(tap.playIdx<0)return toast("还没播到歌词行");
-  tap.idx=tap.playIdx;tap.widx=tap.playWidx>=0?tap.playWidx:0;tap.target="main";tap.awaiting=null;tap.started=false;
+  tap.idx=tap.playIdx;tap.widx=tap.playWidx>=0?tap.playWidx:0;tap.target="main";tap.awaiting=null;tap.started=false;tap._userSelected=false;
   tapShow(true);tapFollow(true);toast("打轴游标已同步到播放位置 L"+(tap.idx+1));
 }
 function tapScrollListTo(el,force){
@@ -3880,7 +3880,7 @@ function buildTap(){
     var bgAct=e.target.closest("[data-tap-bgedit],[data-tap-bgsave],[data-tap-bgdel],[data-tap-bgtap],[data-tap-bgtap2],[data-tap-bgcancal],[data-tap-bgcancal2]");
     if(bgAct){tapBgAction(bgAct);return;}
     var bw=e.target.closest("[data-tap-bgword]");
-    if(bw){tap.idx=+bw.getAttribute("data-tap-line");tap.bgWidx=+bw.getAttribute("data-tap-bgword");tap.target="bg";tap.started=true;
+    if(bw){tap.idx=+bw.getAttribute("data-tap-line");tap.bgWidx=+bw.getAttribute("data-tap-bgword");tap.target="bg";tap.started=true;tap._userSelected=true;
       var _bl=tapLines()[tap.idx],_bu=_bl?tapBgUnits(_bl):[],_bb=_bu[tap.bgWidx]?parseTime(_bu[tap.bgWidx].begin):null;
       tap.awaiting=null;if(tapIsDoubleTap("bg:"+tap.idx+":"+tap.bgWidx))tapPlayFrom(_bb);tapShow(true);return;}
     var bgRow=e.target.closest("[data-tap-bgrow]");
@@ -3907,10 +3907,10 @@ function buildTap(){
     else if(act==="pause")tapPause();
     else if(act==="syncplay")tapSyncToPlay();
     else if(act==="tools"){var td=tapEl.querySelector("[data-tap-tools]");td.hidden=!td.hidden;b.setAttribute("aria-expanded",String(!td.hidden));b.textContent=td.hidden?"工具 ▾":"工具 ▴";}
-    else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tap.started=false;tapShow(true);tapFollow(true);}
+    else if(act==="restart"){try{seekAudioTo(0,true,true);}catch(err){}tap.idx=tapFirstIdx();tap.widx=0;tap.awaiting=null;tap.started=false;tap._userSelected=false;tapShow(true);tapFollow(true);}
     else if(act==="end")tapEnd();
     else if(act==="rate")tapRate();
-    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tapRestoreVoices(tap.snapshotVoices);tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap.dirty=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
+    else if(act==="undoall"){if(tap.snapshot){restore(tap.snapshot);tapRestoreVoices(tap.snapshotVoices);tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap.dirty=false;tap.idx=tapFirstIdx();tap.widx=0;toast("已撤销整批打轴");tapRenderList();tapShow(true);}}
     else if(act==="embed")tapEmbedAudio();
     else if(act==="done"||act==="backpage")closeTap();
   });
@@ -4179,7 +4179,7 @@ function tapFollow(force){
     if(pel&&null!==fb&&null!==fe&&fe>fb)pel.style.setProperty("--fill",Math.max(0,Math.min(100,(t-fb)/(fe-fb)*100))+"%");
   }
   /* 还没开始打时打轴游标跟播放走,大按钮文案自己推进;一打点就分开,不打架 */
-  if(tap.target==="main"&&(!tap.started||(tapDoneCount()===0&&!tap.awaiting))){
+  if(tap.target==="main"&&!tap._userSelected&&(!tap.started||(tapDoneCount()===0&&!tap.awaiting))){ /* tap-select-stick-playing-20261227:播放中单点选中须粘住,跟随不得抢回 */
     var _ci=pi,_cw=pw;
     if(!active.length){ /* 间奏/前奏:游标等下一行第一字,不停在已唱完的上一行末字 */
       var _ni=-1;for(var _k=0;_k<ls.length;_k++){var _nb=parseTime(ls[_k].begin);if(null!==_nb&&_nb>t&&tapMain(ls[_k]).trim()&&!ls[_k]._ignoreSync){_ni=_k;break;}}
@@ -4273,7 +4273,7 @@ function tapSetMode(mode){
 }
 function tapGoto(li,wi,act){
   var ls=tapLines();if(!ls[li])return;
-  tap.idx=li;tap.widx=wi||0;tap.started=true;tap.target="main";
+  tap.idx=li;tap.widx=wi||0;tap.started=true;tap.target="main";if(act==="select"||act==="play")tap._userSelected=true;
   var l=ls[li],refs=tapUnitRefs(l),ref=refs[tap.widx];
   var b=ref?parseTime(ref.obj.begin):null;if(null===b)b=parseTime(l.begin);
   tap.awaiting=null; /* 跳到别的字=放弃上一字收尾,暂定end保留,不拉长到目标时间 */
@@ -4284,7 +4284,7 @@ function tapGoto(li,wi,act){
 function openTap(){
   buildTap();
   var ls=tapLines();
-  tap.open=true;tap.history=[];tap.redoStack=[];tap._metaSig=null;tap._pauseState=null;tap.awaiting=null;tap.done={};tap.started=false;tap.playIdx=-1;tap.playWidx=-1;tap._tick=0;tap.target="main";tap.bgWidx=0;tap.bgEdit=-1;tap.dirty=false;
+  tap.open=true;tap.history=[];tap.redoStack=[];tap._metaSig=null;tap._pauseState=null;tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap.playIdx=-1;tap.playWidx=-1;tap._tick=0;tap.target="main";tap.bgWidx=0;tap.bgEdit=-1;tap.dirty=false;
   tap.snapshot=snap();pushUndo();
   tap.idx=tapFirstIdx();tap.widx=0;
   tap.mode=ls.some(function(l){return l.timedSpans&&l.timedSpans.length>1;})?"word":"line";
@@ -4304,7 +4304,7 @@ function openTap(){
       tapMirrorGen();
       var f2=file(),key=f2?f2.name+"|"+tapLines().length:"";
       if(key!==tap.fileKey){ /* 页内换歌词/内嵌载入后自动刷新 */
-        tap.fileKey=key;tap.extraVoices=[];tap.extraVoiceNames={};tap.deletedVoices=[];tap._voiceFileKey=key;tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap.dirty=false;
+        tap.fileKey=key;tap.extraVoices=[];tap.extraVoiceNames={};tap.deletedVoices=[];tap._voiceFileKey=key;tap.snapshot=snap();tap.snapshotVoices=tapVoicesState();tap.history=[];tap.redoStack=[];tap.awaiting=null;tap.done={};tap.started=false;tap._userSelected=false;tap.dirty=false;
         tap.idx=tapFirstIdx();tap.widx=0;tapRenderList();tapShow(true);tapFollow(true);
       }else tapRenderMeta();
     }
@@ -5029,7 +5029,7 @@ function tapStepWord(d){
   /* 前后3秒(用户2026-12-27拍板):播放位置-/+3秒,播放中继续播/暂停只定位,游标跟随新位置 */
   if(!hasAudio())return toast("先载入歌曲文件");
   var t=Math.max(0,tapNow()+d*3);
-  tap.started=false;tap.awaiting=null; /* 游标恢复跟随播放,落到新位置的字 */
+  tap.started=false;tap._userSelected=false;tap.awaiting=null; /* 游标恢复跟随播放,落到新位置的字 */
   tapSeekLocate(t);tapShow(true);
 }
 function tapStartOnly(){
