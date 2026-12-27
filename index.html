@@ -557,6 +557,30 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 }
 @media (min-width:900px){.lt-tap-main{grid-template-rows:minmax(0,1fr)}.lt-tap-panel{max-height:calc(100dvh - 150px)}}
 </style>
+<style id="tap-seg-menu-20261227">
+/* 段落类型选择器(用户2026-12-27 LunaBeat纠正):段落不是无声部,是段落类型;自制毛玻璃菜单非系统样式 */
+.lt-tap-voicebtns button.segbtn{border-style:dashed}
+.lt-tap-voicebtns button.segbtn.on{background:rgba(255,255,255,.92);color:#111;border-color:transparent;font-weight:700}
+.lt-tap-voicebtns button.segbtn.inherit{opacity:.62}
+.lt-seg-menu{position:fixed;z-index:10002;min-width:228px;max-height:min(70dvh,430px);overflow-y:auto;padding:6px;border-radius:18px;background:rgba(28,28,32,.93);backdrop-filter:blur(24px) saturate(1.6)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.15);box-shadow:0 18px 50px rgba(0,0,0,.55);scrollbar-width:none;opacity:0;transform:translateY(-8px) scale(.97);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.lt-seg-menu::-webkit-scrollbar{display:none}
+.lt-seg-menu.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.lt-seg-menu{transition:none}}
+.lt-seg-menu h4{margin:6px 12px 4px;font-size:12px;color:rgba(255,255,255,.55);font-weight:700}
+.lt-seg-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;color:#fff;font-size:15px;font-weight:600;padding:10px 12px;border-radius:12px;cursor:pointer;min-height:42px}
+.lt-seg-menu button small{font-size:12px;font-weight:400;color:rgba(255,255,255,.55)}
+.lt-seg-menu button .ck{margin-left:auto;color:#ff8a80;font-weight:800;visibility:hidden}
+.lt-seg-menu button.on{background:rgba(255,59,48,.18)}
+.lt-seg-menu button.on .ck{visibility:visible}
+.lt-seg-menu button:active{background:rgba(255,255,255,.12)}
+</style>
+<style id="tap-entry-area-20261227">
+/* 主页面打轴区(用户2026-12-27截图):标题改打轴,入口横排正常胶囊不竖排挤压 */
+#audioPanel .audio-head{flex-wrap:wrap;row-gap:8px}
+#audioPanel .audio-head h2{white-space:nowrap}
+#ltTapEntry{white-space:nowrap;flex:0 0 auto;writing-mode:horizontal-tb;min-width:96px;padding:9px 20px;border-radius:999px;font-weight:800;background:#ff3b30;color:#fff;border-color:transparent}
+#audioPick2{white-space:nowrap;flex:0 0 auto}
+</style>
 </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="glassBend" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="11" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" /></filter></defs></svg>
@@ -728,12 +752,12 @@ html body #llmBox .preset.preset.on *{color:#111!important}
           <aside class="panel audio-panel merged-panel" id="audioPanel">
           <div class="audio-head">
             <span class="audio-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></span>
-            <h2>歌曲对时间轴</h2>
+            <h2>打轴</h2>
             <span class="a-name" id="audioName" hidden></span>
             <span class="a-meta" id="audioMeta" hidden></span>
             <span class="spacer" style="flex:1"></span>
-            <label class="btn small" id="audioPick2" for="audioInput">添加 / 换一首</label>
-            <button class="btn small" id="ltTapEntry" type="button" title="打开打轴页面：逐行 / 逐字点按打轴">打轴</button>
+            <label class="btn small ghost" id="audioPick2" for="audioInput">换歌曲</label>
+            <button class="btn small primary" id="ltTapEntry" type="button" title="打开打轴页面：逐行 / 逐字点按打轴">开始打轴</button>
             <button class="btn small ghost" id="audioRemove" type="button" hidden>移除</button>
           </div>
           <p class="audio-empty" id="audioEmpty">还没加歌曲。</p>
@@ -3090,7 +3114,9 @@ window.ttmlLineTools=function(i,line){
 window.__ttmlStructSync=function(doc,ps,model){
   if(!model||!model.lines)return ps;
   var ls=model.lines,structural=ls.length!==ps.length||ls.some(function(l){return l._pIdx!==void 0;});
-  if(!structural)return ps;
+  var segDirty=ls.some(function(l){return l._songPartDirty||l.songPartStart;});
+  if(!structural&&!segDirty)return ps;
+  if(segDirty)ls.forEach(function(l,i){if(l._pIdx===void 0)l._pIdx=i;});
   var used={},out=[];
   ls.forEach(function(line){
     var p=null;
@@ -3108,6 +3134,28 @@ window.__ttmlStructSync=function(doc,ps,model){
     prev=p;
   });
   ps.forEach(function(p,idx){if(!used[idx]&&p.parentNode)p.parentNode.removeChild(p);});
+  /* 段落重组:连续同段落 p 进一个 div,写 itunes:song-part(Apple TTML段落语义) */
+  if(segDirty){
+    try{
+      var body=allByLocalName(doc,"body")[0];
+      if(body&&out.length){
+        var rootEl=doc.documentElement;
+        if(rootEl&&!rootEl.getAttribute("xmlns:itunes"))try{rootEl.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:itunes","http://music.apple.com/lyric-ttml-internal");}catch(e){}
+        var eff=[],curSeg="";
+        ls.forEach(function(l){if(l.songPartStart!==void 0&&l.songPartStart!==null)curSeg=l.songPartStart;eff.push(curSeg);});
+        var groups=[],g=null;
+        out.forEach(function(p,i){if(!g||g.seg!==eff[i]){g={seg:eff[i],ps:[]};groups.push(g);}g.ps.push(p);});
+        var oldDivs=allByLocalName(doc,"div").filter(function(d){return d.parentNode===body;});
+        groups.forEach(function(gr){
+          var div=doc.createElementNS("http://www.w3.org/ns/ttml","div");
+          if(gr.seg){try{div.setAttributeNS("http://music.apple.com/lyric-ttml-internal","itunes:song-part",gr.seg);}catch(e){div.setAttribute("itunes:song-part",gr.seg);}}
+          gr.ps.forEach(function(p){div.appendChild(p);});
+          body.appendChild(div);
+        });
+        oldDivs.forEach(function(d){if(d.parentNode===body&&!d.getElementsByTagName("p").length)body.removeChild(d);});
+      }
+    }catch(e){console.error("songPartExport",e);}
+  }
   var keys={};ls.forEach(function(l){if(l.key)keys[l.key]=1;});
   allByLocalName(doc,"text").forEach(function(t){
     var par=t.parentNode,forKey=t.getAttribute&&t.getAttribute("for");
@@ -3582,6 +3630,8 @@ function buildTap(){
   big.addEventListener("pointerdown",function(){longPressed=false;pressTimer=setTimeout(function(){longPressed=true;tapBack();},600);});
   ["pointerup","pointerleave","pointercancel"].forEach(function(ev){big.addEventListener(ev,function(){if(pressTimer)clearTimeout(pressTimer);});});
   tapEl.addEventListener("click",function(e){
+    var segBtn=e.target.closest("[data-tap-seg]");
+    if(segBtn){tapOpenSegMenu(segBtn,+segBtn.getAttribute("data-tap-seg"));return;}
     var vBtn=e.target.closest("[data-tap-voice]");
     if(vBtn){tapVoice(+vBtn.getAttribute("data-tap-voiceline"),vBtn.getAttribute("data-tap-voice"));return;}
     var modeBtn=e.target.closest("[data-tap-mode]");
@@ -3789,10 +3839,12 @@ function tapLineHTML(l,i){
       +'<button type="button" class="lt-btn" data-tap-bgtap>打背景轴</button>'
       +'<button type="button" class="lt-btn lt-on" data-tap-bgsave>保存背景</button></div></div>';
   }
-  var vb=[["v1","V1"],["v2","V2"],["v1000","合唱"],["bg","和声"],["none","段落"]].map(function(o){
-    var on=o[0]==="bg"?!!hasBg:(o[0]==="none"?!l.agent:l.agent===o[0]);
+  var vb=[["v1","V1"],["v2","V2"],["v1000","合唱"],["bg","和声"]].map(function(o){
+    var on=o[0]==="bg"?!!hasBg:(l.agent===o[0]);
     return '<button type="button" class="'+(on?"on":"")+'" data-tap-voice="'+o[0]+'" data-tap-voiceline="'+i+'">'+o[1]+"</button>";
   }).join("");
+  var _segEff=tapEffectiveSeg(tapLines(),i),_segStart=!!l.songPartStart;
+  vb+='<button type="button" class="segbtn'+(_segStart?" on":(_segEff?" inherit":""))+'" data-tap-seg="'+i+'" aria-haspopup="menu" title="段落类型：本行起一段，后续行继承到下一段落">段落'+(_segEff?" · "+tapSegLabel(_segEff):"")+'</button>';
   return '<div class="lt-tap-line" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span class="lno">'+(i+1)+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
     +'<div class="lt-tap-words">'+(words||esc(tapMain(l)||"（空行）"))+"</div>"
     +(l.roman?'<div class="lt-tap-roman">'+esc(l.roman)+"</div>":"")
@@ -3979,7 +4031,7 @@ function openTap(){
   var f=file();tap.fileKey=f?f.name+"|"+ls.length:"";
   tapEl.hidden=false;document.body.classList.add("lt-tap-open");
   var a=audioEl();try{a.playbackRate=tap.rate;}catch(e){}
-  tapRenderList();tapShow(true);tapDrawWave();
+  tapParseSongParts();tapRenderList();tapShow(true);tapDrawWave();
   if(tap.timer)clearInterval(tap.timer);
   tapFollow(true);
   tap.timer=setInterval(function(){
@@ -4097,6 +4149,59 @@ function tapHit(){
     tap.idx++;tap.widx=0;
   }
   tapShow(true);
+}
+/* 段落类型(LunaBeat):未指定/Verse主歌/Chorus副歌/PreChorus预副歌/Bridge桥段/Intro前奏/Outro尾奏/Refrain叠句/Instrumental器乐;
+   本行起一段(songPartStart),后续继承到下一段落标记;导出按段重组 div itunes:song-part */
+var TAP_SEGS=[["","未指定",""],["verse","Verse","主歌"],["chorus","Chorus","副歌"],["pre-chorus","PreChorus","预副歌"],["bridge","Bridge","桥段"],["intro","Intro","前奏"],["outro","Outro","尾奏"],["refrain","Refrain","叠句"],["instrumental","Instrumental","器乐"]];
+function tapSegLabel(v){for(var i=0;i<TAP_SEGS.length;i++)if(TAP_SEGS[i][0]===v)return TAP_SEGS[i][2]||TAP_SEGS[i][1];return v||"";}
+function tapEffectiveSeg(ls,i){var cur="";for(var k=0;k<=i&&k<ls.length;k++){if(ls[k].songPartStart!==void 0&&ls[k].songPartStart!==null)cur=ls[k].songPartStart;}return cur;}
+function tapParseSongParts(){
+  var f=file();if(!f||!f.text||f._segParsed)return;
+  try{
+    var doc=new DOMParser().parseFromString(f.text,"text/xml");
+    var ps=doc.getElementsByTagName("p"),ls=tapLines(),prevDiv=null;
+    for(var i=0;i<ps.length&&i<ls.length;i++){
+      var div=ps[i].parentNode;
+      if(div&&div!==prevDiv){
+        prevDiv=div;
+        var sp=div.getAttribute&&div.getAttribute("itunes:song-part");
+        if(!sp&&div.getAttributeNS)sp=div.getAttributeNS("http://music.apple.com/lyric-ttml-internal","song-part");
+        if(sp&&ls[i].songPartStart===void 0)ls[i].songPartStart=sp;
+      }
+    }
+    f._segParsed=true;
+  }catch(e){}
+}
+function tapCloseSegMenu(){
+  var m=document.querySelector(".lt-seg-menu");if(!m)return;
+  m.classList.remove("show");setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m);},200);
+  document.removeEventListener("pointerdown",tapSegOutside,true);
+}
+function tapSegOutside(e){if(!e.target.closest(".lt-seg-menu,[data-tap-seg]"))tapCloseSegMenu();}
+function tapOpenSegMenu(btn,i){
+  tapCloseSegMenu();
+  var ls=tapLines(),line=ls[i];if(!line)return;
+  var cur=line.songPartStart!==void 0&&line.songPartStart!==null?line.songPartStart:tapEffectiveSeg(ls,i);
+  var menu=document.createElement("div");menu.className="lt-seg-menu";menu.setAttribute("role","menu");
+  menu.innerHTML="<h4>段落类型 · L"+(i+1)+" 起</h4>"+TAP_SEGS.map(function(o){
+    var on=cur===o[0];
+    return '<button type="button" role="menuitemradio" aria-checked="'+on+'" class="'+(on?"on":"")+'" data-seg-val="'+o[0]+'">'+o[1]+(o[2]?" <small>"+o[2]+"</small>":"")+'<span class="ck">✓</span></button>';
+  }).join("");
+  (tapEl||document.body).appendChild(menu);
+  var r=btn.getBoundingClientRect(),mw=228;
+  menu.style.left=Math.max(8,Math.min(r.right-mw,innerWidth-mw-8))+"px";
+  menu.style.top=Math.min(r.bottom+6,innerHeight-menu.offsetHeight-8)+"px";
+  requestAnimationFrame(function(){menu.classList.add("show");});
+  document.addEventListener("pointerdown",tapSegOutside,true);
+  menu.addEventListener("click",function(e){
+    var b=e.target.closest("[data-seg-val]");if(!b)return;
+    var val=b.getAttribute("data-seg-val");
+    tapCloseSegMenu();tap.dirty=true;
+    mutate("L"+(i+1)+" 段落："+(val?tapSegLabel(val):"未指定"),function(){
+      ensurePIdx(ls);line.songPartStart=val;line._songPartDirty=true;
+    });
+    tapRenderList();tapShow(false);
+  });
 }
 function tapVoice(i,kind){
   var ls=tapLines(),line=ls[i];if(!line)return;
