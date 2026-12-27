@@ -3744,7 +3744,7 @@ function tapCursorInfo(){
   var total=tap.mode==="word"?tapTotalUnits():ls.filter(function(l){return tapMain(l).trim();}).length;
   var doneN=tap.mode==="word"?tapDoneCount():Object.keys(tap.done).filter(function(k){return k.indexOf(":line")>0;}).length;
   var info=tapEl.querySelector("[data-tap-info]");
-  if(info)info.textContent=ls.length?("已打 "+doneN+"/"+total):"";
+  if(info){var _badN=tapBadTotal();info.textContent=ls.length?("已打 "+doneN+"/"+total+(_badN?(" · ⚠ "+_badN+" 处时间轴错误"):"")):"";info.title=_badN?"点此跳到第一个时间轴错误":"";info.style.color=_badN?"#ff9d9d":"";}
   if(el){
     var playTxt=tap.playIdx>=0?("L"+(tap.playIdx+1)):"—";
     var tapTxt=(tap.target==="bg"?"背景 ":"")+"L"+(Math.min(tap.idx+1,Math.max(1,ls.length)))+"/"+ls.length;
@@ -3958,6 +3958,10 @@ function buildTap(){
     if(cell){e.preventDefault();e.stopPropagation();_lpCancel();tap._suppressClickUntil=Date.now()+700;if(window.getSelection)try{window.getSelection().removeAllRanges();}catch(err){}tapOpenWordMenu(_lpCtx(cell),{x:e.clientX,y:e.clientY});}
   });
   tapEl.addEventListener("click",function(e){
+    var badTag=e.target.closest("[data-tap-donetag].bad");
+    if(badTag){tapGotoBad(+badTag.getAttribute("data-line"));return;}
+    var infoBad=e.target.closest("[data-tap-info]");
+    if(infoBad&&tapBadTotal()>0){tapGotoBad(null);return;}
     var sgBtn=e.target.closest("[data-tap-singer]");
     if(sgBtn){tapOpenSingerMenu(sgBtn,sgBtn.getAttribute("data-tap-singer"));return;}
     var segBtn=e.target.closest("[data-tap-seg]");
@@ -4133,7 +4137,7 @@ function tapCacheEls(){
 function tapFmtMs(t){t=Math.max(0,t||0);var m=Math.floor(t/60),sec=t-m*60;return (m<10?"0":"")+m+":"+(sec<10?"0":"")+sec.toFixed(3);}
 function tapShortTime(v){var t=parseTime(v);if(null===t)return "—";var m=Math.floor(t/60),sec=t-m*60;return m+":"+(sec<10?"0":"")+sec.toFixed(2);}
 function tapRenderList(){
-  tap._totalUnits=null;tap._metaSig=null;
+  tap._totalUnits=null;tap._metaSig=null;tap._badByLine={};
   var box=tapEl.querySelector("[data-tap-list]"),ls=tapLines();
   if(!ls.length||!ls.some(function(l){return tapMain(l).trim();})){
     box.innerHTML='<div class="lt-tap-empty"><h3>还没载入歌词</h3><p>TTML、LRC、QRC、KRC、YRC、SRT、ASS、VTT 或纯文本都能载入；纯文本没有时间轴也能逐行、逐字打。歌曲带内嵌 TTML 时会自动载入。</p><div class="row"><label class="lt-btn lt-on" for="fileInput">载入歌词文件</label><label class="lt-btn" for="audioInput">载入歌曲文件</label></div></div>';
@@ -4163,8 +4167,44 @@ function tapRenderTimeline(){
   });
   tl.innerHTML=html;tl._dur=dur;
 }
-function tapDoneTagState(i,total){
-  /* tap-done-tag-20261227:已打轴小标签——整行打完绿「已打轴」,打了一部分黄「已打 x/y」,没打占位隐藏不挤布局 */
+function tapBadUnits(units){
+  /* tap-timing-warn-20261227:只报确定错误——结束不晚于开始、与上一字重叠、开始倒序;没时间=还没打,不算错误 */
+  var bad={},prevBegin=null,prevEnd=null;
+  (units||[]).forEach(function(u,wi){
+    var b=parseTime(u&&u.begin),e=parseTime(u&&u.end),why=[];
+    if(null!==b&&null!==e&&e<=b)why.push("结束不晚于开始");
+    if(null!==b&&null!==prevEnd&&b<prevEnd-0.001)why.push("与上一字时间重叠");
+    if(null!==b&&null!==prevBegin&&b<prevBegin-0.001)why.push("开始早于上一字");
+    if(why.length)bad[wi]=why.join("、");
+    if(null!==b)prevBegin=b;
+    if(null!==e)prevEnd=e;
+  });
+  return bad;
+}
+function tapLineBad(l,refs){
+  if(!l)return{main:{},bg:{},count:0};
+  var main=refs?tapBadUnits(refs.map(function(r){return r.obj;})):(tapMain(l).trim()?tapBadUnits(tapUnitRefs(l).map(function(r){return r.obj;})):{});
+  var bg=(l.bg&&String(l.bg).trim())?tapBadUnits(tapBgUnits(l)):{};
+  var count=Object.keys(main).length+Object.keys(bg).length;
+  var lb=parseTime(l.begin),le=parseTime(l.end);
+  if(!count&&null!==lb&&null!==le&&le<=lb)count=1; /* 整行结束不晚于开始(逐字无错时也警示) */
+  return{main:main,bg:bg,count:count};
+}
+function tapBadTotal(){var n=0,m=tap._badByLine||{};Object.keys(m).forEach(function(k){n+=m[k]||0;});return n;}
+function tapGotoBad(li){
+  var ls=tapLines();
+  if(li==null){li=-1;var m=tap._badByLine||{};for(var i=0;i<ls.length;i++)if(m[i]>0){li=i;break;}}
+  var l=ls[li];if(!l)return;
+  var bad=tapLineBad(l),mw=Object.keys(bad.main),bw=Object.keys(bad.bg);
+  tap.idx=li;tap.awaiting=null;tap.started=true;tap._userSelected=true;tap._manualSelect=true;
+  if(mw.length){tap.target="main";tap.widx=+mw[0];toast("⚠ 时间轴错误 L"+(li+1)+"「"+(((tapUnitRefs(l)[tap.widx]||{}).text)||"")+"」："+bad.main[mw[0]]);}
+  else if(bw.length){tap.target="bg";tap.bgWidx=+bw[0];toast("⚠ 背景时间轴错误 L"+(li+1)+"："+bad.bg[bw[0]]);}
+  else toast("⚠ 时间轴错误 L"+(li+1)+"：整行结束不晚于开始");
+  tapShow(true);
+}
+function tapDoneTagState(i,total,badCount){
+  /* tap-done-tag-20261227:已打轴小标签——整行打完绿「已打轴」,打了一部分黄「已打 x/y」,没打占位隐藏不挤布局;tap-timing-warn:有时间轴错误时红标签优先 */
+  if(badCount>0)return{cls:" bad",txt:badCount>1?("⚠ 时间轴错误×"+badCount):"⚠ 时间轴错误"};
   if(!total)return{cls:"",txt:"已打轴"};
   if(tap.done[i+":line"])return{cls:" on",txt:"已打轴"};
   var n=0;for(var wi=0;wi<total;wi++)if(tap.done[tapKey(i,wi)])n++;
@@ -4172,21 +4212,25 @@ function tapDoneTagState(i,total){
   if(n>0)return{cls:" part",txt:"已打 "+n+"/"+total};
   return{cls:"",txt:"已打轴"};
 }
-function tapPaintDoneTag(i){
+function tapPaintDoneTag(i,badCount){
   var row=tap._lineEls&&tap._lineEls[i];if(!row)return;
   var tag=row.querySelector("[data-tap-donetag]");if(!tag)return;
-  var st=tapDoneTagState(i,+tag.getAttribute("data-total")||0);
+  if(badCount==null){var l=tapLines()[i];badCount=l?tapLineBad(l).count:0;}
+  (tap._badByLine=tap._badByLine||{})[i]=badCount;
+  tag.title=badCount?"点此跳到第一个时间轴错误":"";
+  var st=tapDoneTagState(i,+tag.getAttribute("data-total")||0,badCount);
   var cls="lt-tap-donetag"+st.cls;
   if(tag.className!==cls)tag.className=cls;
   if(tag.textContent!==st.txt)tag.textContent=st.txt;
 }
 function tapLineHTML(l,i){
   var refs=tapMain(l).trim()?tapUnitRefs(l):[];
+  var _bad=tapLineBad(l,refs);(tap._badByLine=tap._badByLine||{})[i]=_bad.count;
   var words=refs.map(function(r,wi){
-    return '<span class="lt-tap-word'+(tap.target!=="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.widx?" cur":"")+(tap.done[tapKey(i,wi)]?" done":"")+'" data-tap-word="'+wi+'" data-tap-line="'+i+'" title="'+esc((r.obj.begin||"—")+" → "+(r.obj.end||"—"))+'"><span class="lt-tap-wtime">'+esc(tapShortTime(r.obj.begin))+'</span><span>'+esc(r.text)+'</span><span class="lt-tap-wend">'+esc(tapShortTime(r.obj.end))+"</span></span>";
+    return '<span class="lt-tap-word'+(tap.target!=="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.widx?" cur":"")+(tap.done[tapKey(i,wi)]?" done":"")+(_bad.main[wi]?" bad":"")+'" data-tap-word="'+wi+'" data-tap-line="'+i+'" title="'+esc((r.obj.begin||"—")+" → "+(r.obj.end||"—")+(_bad.main[wi]?" ⚠ 时间轴错误："+_bad.main[wi]:""))+'"><span class="lt-tap-wtime">'+esc(tapShortTime(r.obj.begin))+'</span><span>'+esc(r.text)+'</span><span class="lt-tap-wend">'+esc(tapShortTime(r.obj.end))+"</span></span>";
   }).join("");
   var hasBg=null!==l.bg&&void 0!==l.bg&&String(l.bg).trim();
-  var bgWords=hasBg?tapBgUnits(l).map(function(u,wi){return '<span class="lt-tap-bgword'+(tap.target==="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.bgWidx?" cur":"")+(tap.done[tapKey(i,"bg"+wi)]?" done":"")+'" data-tap-bgword="'+wi+'" data-tap-line="'+i+'" title="'+esc((u.begin||"—")+" → "+(u.end||"—"))+'"><span class="lt-tap-wtime">'+esc(tapShortTime(u.begin))+'</span><span>'+esc(u.text)+'</span><span class="lt-tap-wend">'+esc(tapShortTime(u.end))+"</span></span>";}).join(""):"";
+  var bgWords=hasBg?tapBgUnits(l).map(function(u,wi){return '<span class="lt-tap-bgword'+(tap.target==="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.bgWidx?" cur":"")+(tap.done[tapKey(i,"bg"+wi)]?" done":"")+(_bad.bg[wi]?" bad":"")+'" data-tap-bgword="'+wi+'" data-tap-line="'+i+'" title="'+esc((u.begin||"—")+" → "+(u.end||"—")+(_bad.bg[wi]?" ⚠ 时间轴错误："+_bad.bg[wi]:""))+'"><span class="lt-tap-wtime">'+esc(tapShortTime(u.begin))+'</span><span>'+esc(u.text)+'</span><span class="lt-tap-wend">'+esc(tapShortTime(u.end))+"</span></span>";}).join(""):"";
   var bg=hasBg?'<div class="lt-tap-bg" data-tap-bgrow="'+i+'"><span class="bglabel">背景'+(l._bgSingerName?" · "+esc(l._bgSingerName):"")+'</span><span class="bgwords">'+bgWords+'</span><button type="button" class="lt-tap-bgedit" data-tap-bgtap2="'+i+'">打背景轴</button><button type="button" class="lt-tap-bgedit" data-tap-bgedit="'+i+'">编辑背景</button></div>'
     :'<div class="lt-tap-bg add"><button type="button" class="lt-tap-bgedit" data-tap-bgedit="'+i+'">+ 添加背景</button></div>';
   if(tap.bgEdit===i){
@@ -4209,8 +4253,8 @@ function tapLineHTML(l,i){
   }).join("");
   var _segEff=tapEffectiveSeg(tapLines(),i),_segStart=!!l.songPartStart;
   vb+='<button type="button" class="segbtn'+(_segStart?" on":(_segEff?" inherit":""))+'" data-tap-seg="'+i+'" aria-haspopup="menu" title="段落类型：本行起一段，后续行继承到下一段落">段落'+(_segEff?" · "+tapSegLabel(_segEff):"")+'</button>';
-  var _dtag=tapDoneTagState(i,refs.length);
-  return '<div class="lt-tap-line'+(i===tap.idx?" cur":"")+'" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span class="lno">'+(i+1)+'</span><span class="lt-tap-donetag'+_dtag.cls+'" data-tap-donetag data-total="'+refs.length+'">'+_dtag.txt+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
+  var _dtag=tapDoneTagState(i,refs.length,_bad.count);
+  return '<div class="lt-tap-line'+(i===tap.idx?" cur":"")+'" data-tap-linerow="'+i+'"><div class="lt-tap-lmeta"><span class="lno">'+(i+1)+'</span><span class="lt-tap-donetag'+_dtag.cls+'" data-tap-donetag data-line="'+i+'" data-total="'+refs.length+'"'+(_bad.count?' title="点此跳到第一个时间轴错误"':"")+'>'+_dtag.txt+'</span><span class="lt-tap-voicebtns">'+vb+"</span></div>"
     +'<div class="lt-tap-words">'+(words||'<span class="lt-tap-word lt-tap-emptyword" data-tap-emptyline="'+i+'" title="点或长按填歌词">（空行 · 点填歌词）</span>')+"</div>"
     +(l.roman?'<div class="lt-tap-roman">'+esc(l.roman)+"</div>":"")
     +(l.translation?'<div class="lt-tap-trans">'+esc(l.translation)+"</div>":"")+bg+"</div>";
@@ -4374,16 +4418,18 @@ function tapShow(scroll){
   tapEl.querySelector("[data-tap-prog]").style.width=(total?Math.min(100,doneN/total*100):0)+"%";
   /* tap-latency-amll-20261227:增量绘制(amll口径)——原每次记点遍历全部行/字格且逐格重算refs,
      800+字格在平板上记点明显延迟;现只重绘上一选中行与当前行±1的格子时间/选中/完成态 */
-  var _paint={};if(tap._shown&&tap._shown.idx>=0)_paint[tap._shown.idx]=1;_paint[tap.idx-1]=1;_paint[tap.idx]=1;
+  var _paint={};if(tap._shown&&tap._shown.idx>=0)_paint[tap._shown.idx]=1;_paint[tap.idx-1]=1;_paint[tap.idx]=1;_paint[tap.idx+1]=1; /* tap-timing-warn:下一行首字记点也可能造重叠,一并重绘警示 */
   Object.keys(_paint).forEach(function(k){
     var i=+k,l=ls[i];if(!l)return;
     var row=tap._lineEls&&tap._lineEls[i];
-    if(row){row.classList.toggle("cur",i===tap.idx);tapPaintDoneTag(i);var lt=row.querySelector("[data-tap-ltime]");if(lt)lt.textContent=(l.begin||"—")+" → "+(l.end||"—");}
+    var _bad=tapLineBad(l);(tap._badByLine=tap._badByLine||{})[i]=_bad.count;
+    if(row){row.classList.toggle("cur",i===tap.idx);tapPaintDoneTag(i,_bad.count);var lt=row.querySelector("[data-tap-ltime]");if(lt)lt.textContent=(l.begin||"—")+" → "+(l.end||"—");}
     if(tapMain(l).trim())tapUnitRefs(l).forEach(function(r,wi){
       var el=tap._wordEls&&tap._wordEls[i+":"+wi];if(!el)return;
       el.classList.toggle("cur",tap.target!=="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.widx);
       el.classList.toggle("done",!!tap.done[tapKey(i,wi)]);
-      el.title=(r.obj.begin||"—")+" → "+(r.obj.end||"—");
+      el.classList.toggle("bad",!!_bad.main[wi]);
+      el.title=(r.obj.begin||"—")+" → "+(r.obj.end||"—")+(_bad.main[wi]?" ⚠ 时间轴错误："+_bad.main[wi]:"");
       var wt=el.querySelector(".lt-tap-wtime"),we=el.querySelector(".lt-tap-wend");
       if(wt)wt.textContent=tapShortTime(r.obj.begin);if(we)we.textContent=tapShortTime(r.obj.end);
     });
@@ -4391,12 +4437,14 @@ function tapShow(scroll){
       var el=tap._bgWordEls&&tap._bgWordEls[i+":"+wi];if(!el)return;
       el.classList.toggle("cur",tap.target==="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.bgWidx);
       el.classList.toggle("done",!!tap.done[tapKey(i,"bg"+wi)]);
-      el.title=(u.begin||"—")+" → "+(u.end||"—");
+      el.classList.toggle("bad",!!_bad.bg[wi]);
+      el.title=(u.begin||"—")+" → "+(u.end||"—")+(_bad.bg[wi]?" ⚠ 时间轴错误："+_bad.bg[wi]:"");
       var wt=el.querySelector(".lt-tap-wtime"),we=el.querySelector(".lt-tap-wend");
       if(wt)wt.textContent=tapShortTime(u.begin);if(we)we.textContent=tapShortTime(u.end);
     });
   });
   tap._shown={idx:tap.idx,widx:tap.widx,bgWidx:tap.bgWidx,target:tap.target,mode:tap.mode};
+  tapCursorInfo(); /* tap-timing-warn:记点后错误总数即时刷新到面板 */
   tapHint(tap.hint);tapSyncClock();
   if(scroll&&cur){
     var el=tapEl.querySelector('[data-tap-linerow="'+tap.idx+'"]');
@@ -6053,6 +6101,20 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
 .lt-tap-donetag.on{visibility:visible;color:#7ee2a0;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.12)}
 .lt-tap-donetag.part{visibility:visible;color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.10)}
 .lt-tap-cur,.lt-tap-next,.lt-tap-cursorinfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* tap-timing-warn-20261227:时间轴错误警示(amll式)——错误字格红虚线框+行头红标签+面板总数,只警示不拦导出/贡献 */
+/* tap-word-color-unify-20261227:字块颜色统一简化——只留中性灰白+一个红 accent:普通灰底、已打稍亮、已唱变淡、选中红实线、播放红填充、错误红虚线;上下时间统一灰字不再绿/红两色 */
+.lt-tap-word,.lt-tap-bgword{background:rgba(255,255,255,.04)!important;border-color:transparent!important;color:#fff!important}
+.lt-tap-word.done,.lt-tap-bgword.done{background:rgba(255,255,255,.08)!important;color:#fff!important}
+.lt-tap-word.sung,.lt-tap-bgword.sung{color:rgba(255,255,255,.5)!important}
+.lt-tap-wtime,.lt-tap-wend{background:transparent!important;color:rgba(255,255,255,.45)!important}
+.lt-tap-word.cur,.lt-tap-bgword.cur{background:rgba(255,59,48,.14)!important;border-color:#ff3b30!important;border-style:solid!important;color:#fff!important}
+.lt-tap-word.cur .lt-tap-wtime,.lt-tap-word.cur .lt-tap-wend,.lt-tap-bgword.cur .lt-tap-wtime,.lt-tap-bgword.cur .lt-tap-wend{color:rgba(255,255,255,.85)!important}
+.lt-tap-word.play .lt-tap-wtime,.lt-tap-word.play .lt-tap-wend,.lt-tap-bgword.play .lt-tap-wtime,.lt-tap-bgword.play .lt-tap-wend{color:#fff!important}
+.lt-tap-word.bad,.lt-tap-bgword.bad{background:rgba(255,59,48,.10)!important;border-color:#ff3b30!important;border-style:dashed!important}
+.lt-tap-word.bad .lt-tap-wtime,.lt-tap-word.bad .lt-tap-wend,.lt-tap-bgword.bad .lt-tap-wtime,.lt-tap-bgword.bad .lt-tap-wend{color:#ff9d9d!important;font-weight:800}
+.lt-tap-word.cur.bad,.lt-tap-bgword.cur.bad{background:rgba(255,59,48,.18)!important}
+.lt-tap-donetag.bad{visibility:visible;color:#ff9d9d;border-color:rgba(255,59,48,.6);background:rgba(255,59,48,.16);cursor:pointer}
+[data-tap-info]{cursor:pointer}
 .lt-tap-ops button,.lt-tap-big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* pv-landscape-full-20261227:横屏歌词板完整展示在左边,不被遮不截断。
@@ -6068,7 +6130,7 @@ html body .pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu.pv-rate-menu{back
  #previewPanel .pv-deck{flex:none!important}
 }
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 -->
 </body>
 </html>
 
