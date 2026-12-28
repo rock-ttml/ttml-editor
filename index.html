@@ -900,13 +900,13 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
           <audio id="audioEl" preload="metadata"></audio>
             <div class="ctrl-sec merged-sec">处理选项</div>
             
+            <details class="btnless-fold"><summary>快捷开关</summary>
             <div class="presetrow" role="group" aria-label="处理预设">
-              <span class="plabel">快捷开关</span>
               <button type="button" class="preset" data-preset="pinyin">只关拼音</button>
               <button type="button" class="preset" data-preset="notrans">关拼音和翻译</button>
               <button type="button" class="preset" data-preset="slim">全关</button>
               <button type="button" class="preset" data-preset="keepall">全开</button>
-            </div>
+            </div></details>
 
             <div class="ctrl-sec">1 · 成分与生成</div>
             <p class="comp-note">开关只管显示和导出，关了数据也在。新的生成成功才盖掉旧的，盖错能撤销。</p>
@@ -1172,6 +1172,7 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
               <label class="overwrite tone-row"><span class="tone-txt">带声调数字<small>默认不带，粤拼等需要时再开</small></span><input type="checkbox" id="optJyutTone" /></label>
             </div>
 
+            <details class="btnless-fold"><summary>更多处理 · 英文分音节 / 简繁转换</summary>
             <div class="ctrl-sec">4 · 英文分音节</div>
             <div class="translate-box">
               <p class="t-hint">英文单词按音节拆开，「·」只在页面上显示，不进文件。</p>
@@ -1187,7 +1188,7 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
                 <button class="btn primary" id="zhT2sBtn" type="button">繁→简</button>
               </div>
               <button class="btn ghost" id="zhUndoBtn" type="button" hidden style="width:100%;justify-content:center;margin-top:8px;">撤销简繁转换</button>
-            </div>
+            </div></details>
 
             <div class="ctrl-sec">导出前看看</div>
             <div class="statgrid">
@@ -6864,6 +6865,54 @@ html body header.top .gh-repo-bar .llm-top-balance{flex:0 0 auto!important}
 html.ttml-scrolled body header.top.top.top.top.top.top::before{content:none!important;display:none!important;background:none!important}
 </style>
 <!-- header-no-black-mask-20261228 -->
+
+<style id="btn-less-20261228">
+/* btn-less-20261228:按钮太多——次要按钮收进折叠/更多,主按钮只留生成注音/翻译、批量注音/翻译、打轴;功能不删 */
+.btnless-fold{margin:10px 0}
+.btnless-fold>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--ink-2,#aaa);padding:8px 2px;-webkit-tap-highlight-color:transparent}
+.btnless-fold>summary::-webkit-details-marker{display:none}
+.btnless-fold>summary::after{content:" ▾";opacity:.7}
+.btnless-fold[open]>summary::after{content:" ▴"}
+footer .btnless-fold{display:inline-block;margin:6px 0}
+.lt-bar .lt-btn.lt-more-hidden{display:none!important}
+</style>
+<script>
+(function(){
+  function foldFooter(){
+    var row=document.querySelector("footer .ttml-tools-row");
+    if(!row||row.dataset.btnless)return;
+    row.dataset.btnless="1";
+    var d=document.createElement("details");d.className="btnless-fold";
+    var sm=document.createElement("summary");sm.textContent="更多工具";
+    row.parentNode.insertBefore(d,row);d.appendChild(sm);d.appendChild(row);
+  }
+  function trimBar(){
+    var bar=document.getElementById("ltBar");
+    if(!bar||bar.dataset.btnless)return;
+    bar.dataset.btnless="1";
+    var keep={roman:1,trans:1,tap:1};
+    var more=document.createElement("button");
+    more.type="button";more.className="lt-btn";more.textContent="更多";
+    more.setAttribute("aria-expanded","false");
+    var hidden=[];
+    bar.querySelectorAll("[data-ltbar]").forEach(function(b){
+      if(!keep[b.getAttribute("data-ltbar")]){b.classList.add("lt-more-hidden");hidden.push(b);}
+    });
+    if(!hidden.length)return;
+    more.addEventListener("click",function(){
+      var open=more.getAttribute("aria-expanded")==="true";
+      hidden.forEach(function(b){b.classList.toggle("lt-more-hidden",open);});
+      more.setAttribute("aria-expanded",String(!open));
+      more.textContent=open?"更多":"收起";
+    });
+    bar.appendChild(more);
+  }
+  function run(){foldFooter();trimBar();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+  var n=0,t=setInterval(function(){run();if(++n>40)clearInterval(t);},500);
+})();
+</script>
+<!-- btn-less-20261228 -->
 </body>
 </html>
 
