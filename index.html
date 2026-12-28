@@ -2730,11 +2730,12 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var ai = lines.findIndex(function (el) { return el.classList.contains("active"); });
       if (ai < 0) ai = 0;
       var picked = lines.slice(Math.max(0, ai - 2), ai + 4);
-      var meta = panel.querySelector(".pv-meta");
-      var metaLines = meta ? meta.innerText.split("\n").map(function (x) { return x.trim(); }).filter(Boolean) : [];
       var f = typeof activeFile === "function" ? activeFile() : null;
-      var title = metaLines[0] || (f ? f.name.replace(/\.[^.]+$/, "") : "歌词");
-      var artist = metaLines[1] || "";
+      var titleEl = panel.querySelector("#pvTitle");
+      var artistEl = panel.querySelector("#pvArtist");
+      var title = (titleEl && titleEl.textContent.trim()) || (f ? f.name.replace(/\.[^.]+$/, "") : "歌词");
+      var artist = artistEl ? artistEl.textContent.trim() : "";
+      if (artist === title) artist = "";
       var coverEl = panel.querySelector(".pv-cover img");
       var coverImg = null;
       if (coverEl && coverEl.src) {
@@ -2763,7 +2764,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           var iw = coverImg.naturalWidth || coverImg.width, ih = coverImg.naturalHeight || coverImg.height;
           var scale = Math.max(W / iw, H / ih) * 1.28, dw = iw * scale, dh = ih * scale;
           c.save();
-          try { c.filter = "blur(64px) saturate(1.65) brightness(.62)"; } catch (e) {}
+          try { c.filter = "blur(64px) saturate(1.28) brightness(.5)"; } catch (e) {}
           c.drawImage(coverImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
           c.restore();
         } catch (e) {}
@@ -2773,7 +2774,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         c.fillStyle = glow; c.fillRect(0, 0, W, H);
       }
       var shade = c.createLinearGradient(0, 0, 0, H);
-      shade.addColorStop(0, "rgba(0,0,0,.22)"); shade.addColorStop(.45, "rgba(0,0,0,.34)"); shade.addColorStop(1, "rgba(0,0,0,.62)");
+      shade.addColorStop(0, "rgba(0,0,0,.34)"); shade.addColorStop(.45, "rgba(0,0,0,.44)"); shade.addColorStop(1, "rgba(0,0,0,.68)");
       c.fillStyle = shade; c.fillRect(0, 0, W, H);
       c.fillStyle = "rgba(255,255,255,.07)";
       c.beginPath();
@@ -2782,23 +2783,145 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2; c.stroke();
       c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18; c.shadowOffsetY = 3;
       c.fillStyle = "rgb(" + accentRgb + ")"; c.fillRect(72, 76, 56, 8);
-      function wrap(text, font, maxW) {
+      /* pv-share-ruby-fit-20261228: 注音小字在主歌词上方逐词对齐(innerText 会把 rw-rt 摊进正文);
+         整图先量高再缩放/减行,内容区不超出卡片、不压页脚 */
+      function fontOf(weight, size) { return weight + " " + size + "px MiSans,system-ui,sans-serif"; }
+      function wrap(text, font, maxW, maxLines) {
         c.font = font; var out = [], cur = "";
-        Array.from(text || "").forEach(function (ch) {
-          if (c.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; }
+        Array.from(String(text || "")).forEach(function (ch) {
+          if (c.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch === " " ? "" : ch; }
           else cur += ch;
         });
-        if (cur) out.push(cur);
-        return out.slice(0, 3);
+        if (cur.trim()) out.push(cur);
+        maxLines = maxLines || 3;
+        if (out.length > maxLines) { out = out.slice(0, maxLines); out[maxLines - 1] = out[maxLines - 1].replace(/\s+$/, "") + "…"; }
+        return out.length ? out : [""];
       }
-      function drawText(text, x, y, font, color, maxW, lh) {
-        c.font = font; c.fillStyle = color; c.textBaseline = "top";
-        wrap(text, font, maxW).forEach(function (ln, i) { c.fillText(ln, x, y + i * lh); });
-        return y + Math.max(1, wrap(text, font, maxW).length) * lh;
+      function cleanText(el) {
+        if (!el) return "";
+        var cl = el.cloneNode(true);
+        cl.querySelectorAll(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag").forEach(function (n) { n.remove(); });
+        return (cl.textContent || "").replace(/\s+/g, " ").trim();
       }
+      function splitPlain(text, out, spaceBefore) {
+        var word = "", sp = !!spaceBefore;
+        function flush() { if (word) { out.push({ base: word, roman: "", spaceBefore: sp }); word = ""; sp = false; } }
+        Array.from(String(text || "")).forEach(function (ch) {
+          if (/\s/.test(ch)) { flush(); sp = true; }
+          else if (/[A-Za-zÀ-ÖØ-öø-ÿĀ-ſƀ-ɏ0-9'’.\-]/.test(ch)) word += ch;
+          else { flush(); out.push({ base: ch, roman: "", spaceBefore: sp }); sp = false; }
+        });
+        flush();
+        return sp;
+      }
+      function extractTokens(el) {
+        var out = [], pendingSpace = false;
+        function walk(node) {
+          Array.from(node.childNodes || []).forEach(function (n) {
+            if (n.nodeType === 3) { pendingSpace = splitPlain(n.nodeValue, out, pendingSpace); return; }
+            if (n.nodeType !== 1) return;
+            var cls = n.classList;
+            if (cls && (cls.contains("rw-rt") || cls.contains("pv-status") || cls.contains("pv-chip") || cls.contains("pv-bg-tag")) || n.tagName === "RT") return;
+            if (cls && cls.contains("rw")) {
+              var rt = n.querySelector(".rw-rt"), baseEl = n.querySelector(".rw-base");
+              var base = cleanText(baseEl || n);
+              if (base) out.push({ base: base, roman: rt ? rt.textContent.replace(/\s+/g, " ").trim() : "", spaceBefore: pendingSpace || cls.contains("rw-sp") });
+              pendingSpace = false; return;
+            }
+            if (n.tagName === "RUBY") {
+              var rt2 = n.querySelector("rt"), base2 = cleanText(n);
+              if (base2) out.push({ base: base2, roman: rt2 ? rt2.textContent.replace(/\s+/g, " ").trim() : "", spaceBefore: pendingSpace });
+              pendingSpace = false; return;
+            }
+            walk(n);
+          });
+        }
+        if (el) walk(el);
+        return out.filter(function (t) { return t.base; });
+      }
+      function layoutTokens(tokens, weight, size, maxW, color, romanColor) {
+        var romanSize = Math.max(15, Math.round(size * .40));
+        var rows = [], row = [], x = 0;
+        tokens.forEach(function (t, i) {
+          c.font = fontOf(weight, size); var bw = c.measureText(t.base).width;
+          c.font = fontOf(600, romanSize); var rw = t.roman ? c.measureText(t.roman).width : 0;
+          var w = Math.max(bw, rw);
+          var gap = !row.length ? 0 : (t.spaceBefore ? size * .34 : size * .10);
+          if (row.length && x + gap + w > maxW) { rows.push(row); row = []; x = 0; gap = 0; }
+          row.push({ base: t.base, roman: t.roman, x: x + gap, w: w, bw: bw, rw: rw });
+          x += gap + w;
+        });
+        if (row.length) rows.push(row);
+        var hasRoman = tokens.some(function (t) { return !!t.roman; });
+        var rowH = hasRoman ? romanSize * 1.30 + size * 1.30 : size * 1.34;
+        return { kind: "tokens", rows: rows, height: rows.length * rowH, size: size, romanSize: romanSize,
+                 weight: weight, color: color, romanColor: romanColor, rowH: rowH, hasRoman: hasRoman };
+      }
+      function layoutText(text, weight, size, maxW, color, maxLines) {
+        var lines = wrap(text, fontOf(weight, size), maxW, maxLines || 2);
+        return { kind: "text", lines: lines, height: lines.length * size * 1.38, size: size, weight: weight, color: color };
+      }
+      function buildBlock(el, scale) {
+        var active = el.classList.contains("active");
+        var maxW = W - 144, parts = [];
+        var mainEl = el.querySelector(".pv-main"), romanEl = el.querySelector(".pv-roman");
+        var mainTokens = extractTokens(mainEl || el);
+        if (!mainTokens.length) mainTokens = extractTokens(el);
+        if (romanEl && cleanText(romanEl) && !mainTokens.some(function (t) { return !!t.roman; }))
+          parts.push(layoutText(cleanText(romanEl), 600, Math.round(22 * scale), maxW, "rgba(255,255,255,.72)", 2));
+        if (mainTokens.length)
+          parts.push(layoutTokens(mainTokens, active ? 800 : 650, Math.round((active ? 54 : 40) * scale), maxW,
+            active ? "#fff" : "rgba(255,255,255,.60)", active ? "rgba(255,255,255,.88)" : "rgba(255,255,255,.66)"));
+        var bgEl = el.querySelector(".pv-bg"), bgRomanEl = el.querySelector(".pv-bg-roman"), bgTrEl = el.querySelector(".pv-bg-tr");
+        if (bgEl) {
+          var tag = bgEl.querySelector(".pv-bg-tag");
+          if (tag && tag.textContent.trim())
+            parts.push(layoutText(tag.textContent.trim(), 600, Math.round(22 * scale), maxW, "rgba(255,179,171,.9)", 1));
+          var bgTokens = extractTokens(bgEl);
+          if (bgRomanEl && cleanText(bgRomanEl) && !bgTokens.some(function (t) { return !!t.roman; }))
+            parts.push(layoutText(cleanText(bgRomanEl), 600, Math.round(20 * scale), maxW, "rgba(255,255,255,.66)", 2));
+          if (bgTokens.length)
+            parts.push(layoutTokens(bgTokens, 600, Math.round(30 * scale), maxW, "rgba(255,179,171,.92)", "rgba(255,255,255,.70)"));
+        }
+        if (bgTrEl && cleanText(bgTrEl))
+          parts.push(layoutText(cleanText(bgTrEl), 500, Math.round(27 * scale), maxW, "rgba(255,255,255,.74)", 2));
+        el.querySelectorAll(".pv-tr:not(.pv-bg-tr)").forEach(function (tr) {
+          if (cleanText(tr)) parts.push(layoutText(cleanText(tr), 500, Math.round(28 * scale), maxW, "rgba(255,255,255,.80)", 2));
+        });
+        var gap = Math.round((active ? 30 : 22) * scale);
+        var height = parts.reduce(function (sum, part) { return sum + part.height + 4; }, 0) + gap;
+        return { el: el, active: active, parts: parts, height: height, gap: gap };
+      }
+      function drawPart(part, x, y) {
+        c.textBaseline = "top";
+        if (part.kind === "text") {
+          c.font = fontOf(part.weight, part.size); c.fillStyle = part.color;
+          part.lines.forEach(function (ln, i) { c.fillText(ln, x, y + i * part.size * 1.38); });
+          return;
+        }
+        part.rows.forEach(function (row, ri) {
+          var rowY = y + ri * part.rowH;
+          row.forEach(function (t) {
+            if (t.roman) {
+              c.font = fontOf(600, part.romanSize); c.fillStyle = part.romanColor;
+              c.fillText(t.roman, x + t.x + (t.w - t.rw) / 2, rowY);
+            }
+            c.font = fontOf(part.weight, part.size); c.fillStyle = part.color;
+            c.fillText(t.base, x + t.x + (t.w - t.bw) / 2, rowY + (part.hasRoman ? part.romanSize * 1.30 : 0));
+          });
+        });
+      }
+      var titleLines = wrap(title, fontOf(800, 56), W - 300, 2);
+      var artistLines = artist ? wrap(artist, fontOf(500, 34), W - 300, 2) : [];
       var y = 112;
-      y = drawText(title, 72, y, "800 56px MiSans,system-ui,sans-serif", "#fff", W - 300, 68);
-      if (artist) y = drawText(artist, 72, y + 6, "500 34px MiSans,system-ui,sans-serif", "rgba(255,255,255,.68)", W - 300, 44);
+      c.textBaseline = "top"; c.fillStyle = "#fff"; c.font = fontOf(800, 56);
+      titleLines.forEach(function (ln, i) { c.fillText(ln, 72, y + i * 68); });
+      y += titleLines.length * 68;
+      if (artistLines.length) {
+        c.fillStyle = "rgba(255,255,255,.72)"; c.font = fontOf(500, 34);
+        artistLines.forEach(function (ln, i) { c.fillText(ln, 72, y + 6 + i * 44); });
+        y += 6 + artistLines.length * 44;
+      }
       if (coverImg) {
         try {
           c.save();
@@ -2812,26 +2935,41 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18; c.shadowOffsetY = 3;
         } catch (e) {}
       }
-      y = Math.max(y + 54, 330);
-      picked.forEach(function (el) {
-        var main = el.querySelector(".pv-main");
-        var roman = el.querySelector(".pv-roman");
-        var tr = el.querySelector(".pv-tr");
-        var bg = el.querySelector(".pv-bg");
-        var active = el.classList.contains("active");
-        if (roman && roman.innerText.trim())
-          y = drawText(roman.innerText.trim(), 72, y, "500 27px MiSans,system-ui,sans-serif", "rgba(255,255,255,.72)", W - 144, 36) + 2;
-        y = drawText(main ? main.innerText.trim() : el.innerText.trim(), 72, y,
-          (active ? "800 58px" : "650 42px") + " MiSans,system-ui,sans-serif",
-          active ? "#fff" : "rgba(255,255,255,.58)", W - 144, active ? 72 : 56) + 6;
-        if (bg && bg.innerText.trim())
-          y = drawText(bg.innerText.trim(), 72, y, "500 29px MiSans,system-ui,sans-serif", "rgba(255,179,171,.85)", W - 144, 38) + 2;
-        if (tr && tr.innerText.trim())
-          y = drawText(tr.innerText.trim(), 72, y, "500 29px MiSans,system-ui,sans-serif", "rgba(255,255,255,.78)", W - 144, 38) + 2;
-        y += active ? 30 : 20;
+      var contentTop = Math.max(y + 48, 322);
+      var contentBottom = H - 132; /* 页脚安全区,歌词绝不进入 */
+      var avail = contentBottom - contentTop;
+      var chosen = null, scales = [1, .93, .86, .79, .72, .65, .58];
+      for (var si = 0; si < scales.length && !chosen; si++) {
+        var blocks = picked.map(function (el) { return buildBlock(el, scales[si]); });
+        var total = blocks.reduce(function (sum, bl) { return sum + bl.height; }, 0);
+        if (total <= avail) chosen = blocks;
+      }
+      if (!chosen) {
+        var pool = picked.slice();
+        while (pool.length > 1 && !chosen) {
+          var dropIdx = -1, dropDist = -1;
+          pool.forEach(function (el, i) {
+            if (el.classList.contains("active")) return;
+            var d = Math.abs(lines.indexOf(el) - ai);
+            if (d > dropDist) { dropDist = d; dropIdx = i; }
+          });
+          if (dropIdx < 0) break;
+          pool.splice(dropIdx, 1);
+          var blocks2 = pool.map(function (el) { return buildBlock(el, .58); });
+          if (blocks2.reduce(function (sum, bl) { return sum + bl.height; }, 0) <= avail) chosen = blocks2;
+        }
+        if (!chosen) chosen = pool.map(function (el) { return buildBlock(el, .5); });
+      }
+      c.save();
+      c.beginPath(); c.rect(56, contentTop - 8, W - 112, avail + 8); c.clip();
+      var cy = contentTop;
+      chosen.forEach(function (bl) {
+        bl.parts.forEach(function (part) { drawPart(part, 72, cy); cy += part.height + 4; });
+        cy += bl.gap;
       });
-      c.font = "600 27px MiSans,system-ui,sans-serif"; c.fillStyle = "rgba(255,255,255,.55)";
-      c.fillText("TTML Editor · 歌词板", 72, H - 78);
+      c.restore();
+      c.font = fontOf(600, 27); c.fillStyle = "rgba(255,255,255,.58)"; c.textBaseline = "top";
+      c.fillText("TTML Editor · 歌词板", 72, H - 82);
       cv.toBlob(function (blob) {
         if (!blob) { if (typeof toast === "function") toast("截屏生成失败"); return; }
         var a = document.createElement("a");
