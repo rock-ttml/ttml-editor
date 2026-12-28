@@ -4378,21 +4378,28 @@ function tapFollow(force){
       if(_nj2<ls.length&&_nj2!==tap.idx){tap.idx=_nj2;tap.widx=0;tap.awaiting=null;tapShow(false);}
     }
   }
-  /* 背景播放字高亮 */
+  /* 背景播放字高亮:tap-bg-play-tail-20261228 背景常比主行晚结束(或早开始),
+     不能只查主行active区间——主行一结束背景高亮就断(用户视频:主行2:15.15结束、背景唱到2:16.70无高亮);
+     按背景字自身时间全行查找,并行多行背景各自高亮,背景所在行保持playing态 */
   if(tapEl){
-    if(tap._bgPlayEl){tap._bgPlayEl.classList.remove("play");tap._bgPlayEl.style.removeProperty("--fill");tap._bgPlayEl=null;}
-    active.forEach(function(ai){
-      if(!ls[ai]||!ls[ai].bg)return;
+    (tap._bgPlayEls||[]).forEach(function(el){el.classList.remove("play");el.style.removeProperty("--fill");});
+    tap._bgPlayEls=[];
+    (tap._bgActiveEls||[]).forEach(function(el){if((tap._activeEls||[]).indexOf(el)<0)el.classList.remove("playing");});
+    tap._bgActiveEls=[];
+    for(var ai=0;ai<ls.length;ai++){
+      if(!ls[ai]||!ls[ai].bg)continue;
       var bunits=tapBgUnits(ls[ai]);
       for(var bj=0;bj<bunits.length;bj++){
         var bb=parseTime(bunits[bj].begin),be=parseTime(bunits[bj].end);
         if(null!==bb&&t>=bb&&(null===be||t<be)){
           var bel=tap._bgWordEls&&tap._bgWordEls[ai+":"+bj];
-          if(bel){bel.classList.add("play");tap._bgPlayEl=bel;if(null!==be&&be>bb)bel.style.setProperty("--fill",Math.max(0,Math.min(100,(t-bb)/(be-bb)*100))+"%");}
+          if(bel){bel.classList.add("play");tap._bgPlayEls.push(bel);if(null!==be&&be>bb)bel.style.setProperty("--fill",Math.max(0,Math.min(100,(t-bb)/(be-bb)*100))+"%");}
+          var brow=tap._lineEls&&tap._lineEls[ai];
+          if(brow&&tap._bgActiveEls.indexOf(brow)<0){brow.classList.add("playing");tap._bgActiveEls.push(brow);}
           break;
         }
       }
-    });
+    }
   }
   if(lineChanged||force){tapCursorInfo();tapRenderTimeline();}
   if((lineChanged||force)&&pi>=0&&tap._lineEls&&tap._lineEls[pi])tapScrollListTo(tap._lineEls[pi],force);
@@ -6160,7 +6167,7 @@ html.ttml-scrolled body header.top.top.top.top.top::before{content:"";position:f
 html.ttml-scrolled body header.top .gh-repo-bar.gh-repo-bar.gh-repo-bar.gh-repo-bar.gh-repo-bar{background:rgba(28,28,30,.86)!important}
 html body #ghDeviceBox,html body .gh-repo,html body .gh-repo-head{scroll-margin-top:100px!important}
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 gh-head-overlap-fix-20261227 header-scrim-login-fix-20261228 logo-no-crop-20261228 no-pinch-zoom-20261228 tap-no-steal-awaiting-20261228 tap-wave-bigfile-20261228 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 gh-head-overlap-fix-20261227 header-scrim-login-fix-20261228 logo-no-crop-20261228 no-pinch-zoom-20261228 tap-no-steal-awaiting-20261228 tap-wave-bigfile-20261228 tap-bg-play-tail-20261228 -->
 <script>/* no-pinch-zoom-20261228 */(function(){var stop=function(e){if(e.cancelable)e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)stop(e)},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)stop(e)},{passive:false})})();</script>
 </body>
 </html>
