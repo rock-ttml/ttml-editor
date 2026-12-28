@@ -2730,7 +2730,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       { id: "cover", ratio: "3:4", h: 1440, name: "封面大图", bg: "cover", blur: 7, sat: 1.05, bright: .60, bgAlpha: 1, shade: [.34, .46, .78], fade: "mild", mask: false, coverHead: false, titleBoost: 10 },
       { id: "noir", ratio: "1:1", h: 1080, name: "纯黑极简", bg: "solid", solid: "#060607", shade: [0, 0, 0], fade: "none", mask: false, coverHead: true, accentBar: true },
       { id: "light", ratio: "4:5", h: 1350, name: "浅色纸感", bg: "light", blur: 72, sat: .85, bright: 1.08, bgAlpha: .20, shade: [0, 0, 0], fade: "none", mask: false, coverHead: true, light: true, accentBar: true },
-      { id: "center", ratio: "9:16", h: 1920, scaleBoost: 1.18, name: "居中歌词", bg: "cover", blur: 84, sat: 1.10, bright: .55, bgAlpha: 1, shade: [.30, .42, .70], fade: "mild", mask: false, coverHead: false, center: true },
+      { id: "center", ratio: "9:16", h: 1920, scaleBoost: 1.18, name: "居中歌词", bg: "cover", blur: 84, sat: 1.10, bright: .55, bgAlpha: 1, shade: [.30, .42, .70], fade: "mild", mask: false, coverHead: true, center: true, centerCover: 200 },
       { id: "neon", ratio: "9:16", h: 1920, scaleBoost: 1.18, name: "霓虹光晕", bg: "neon", blur: 64, sat: 1.25, bright: .50, bgAlpha: .42, shade: [.34, .44, .72], fade: "mild", mask: false, coverHead: true, accentBar: true },
       { id: "am", ratio: "4:5", h: 1350, name: "Apple Music 风", bg: "cover", blur: 110, sat: 1.18, bright: .52, bgAlpha: 1, shade: [.26, .38, .66], fade: "none", mask: false, coverHead: true, am: true, mainBoost: 1.12 },
       { id: "spotify", ratio: "9:16", h: 1920, scaleBoost: 1.15, name: "Spotify 风", bg: "spotify", blur: 88, sat: 1.05, bright: .46, bgAlpha: .55, shade: [.22, .34, .60], fade: "none", mask: false, coverHead: true, spotify: true, accentBar: true, barColor: "#1ed760", mainBoost: 1.08 },
@@ -2754,6 +2754,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         shadow: "rgba(0,0,0,.45)", lyricShadow: "rgba(0,0,0,.45)", lyricShadowActive: "rgba(0,0,0,.55)",
         coverStroke: "rgba(255,255,255,.28)"
       };
+      if (style.spotify) { pal.sub = "rgba(167,243,208,.85)"; pal.tr = "rgba(209,250,229,.88)"; pal.roman = "rgba(167,243,208,.72)"; pal.romanActive = "rgba(167,243,208,.85)"; }
       var panel = document.getElementById("previewPanel");
       var lines = panel ? Array.from(panel.querySelectorAll(".pv-line")) : [];
       if (!lines.length) return null;
@@ -2988,9 +2989,9 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         });
       }
       /* pv-share-layout2-20261228: 封面左、标题歌手右同排对齐;长标题自动缩字号最多两行 */
-      var coverSize = (coverImg && style.coverHead) ? (style.am ? 264 : style.spotify ? 152 : 136) : 0;
-      var coverX = style.am ? (W - coverSize) / 2 : 72;
-      var headX = (coverSize && !style.am) ? 72 + coverSize + 30 : 72;
+      var coverSize = (coverImg && style.coverHead) ? (style.am ? 264 : style.centerCover ? style.centerCover : style.spotify ? 152 : 136) : 0;
+      var coverX = (style.am || style.centerCover) ? (W - coverSize) / 2 : 72;
+      var headX = (coverSize && !style.am && !style.centerCover) ? 72 + coverSize + 30 : 72;
       var headerW = W - headX - 72;
       var titleSize = 40, titleLines = wrap(title, fontOf(800, titleSize), headerW, 2);
       [54, 48, 44, 40].map(function (sz) { return sz + (style.titleBoost || 0); }).some(function (sz) {
@@ -3007,8 +3008,8 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var headTextH = titleLines.length * titleLineH +
         (artistLines.length ? 8 + artistLines.length * 40 : 0) +
         (albumLines.length ? 2 + albumLines.length * 34 : 0);
-      var headTop = style.am ? 60 : 76;
-      var y = style.am ? headTop + coverSize + 30 : headTop + Math.max(0, (coverSize - headTextH) / 2);
+      var headTop = style.am ? 60 : style.centerCover ? 96 : 76;
+      var y = (style.am || style.centerCover) ? headTop + coverSize + 30 : headTop + Math.max(0, (coverSize - headTextH) / 2);
       function headLineX(ln, font) {
         if (!style.center && !style.am) return headX;
         c.font = font;
@@ -3032,10 +3033,10 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           c.save();
           c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 32; c.shadowOffsetY = 12;
           c.beginPath();
-          if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am ? 28 : style.spotify ? 10 : 24); else c.rect(coverX, headTop, coverSize, coverSize);
+          if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am || style.centerCover ? 28 : style.spotify ? 10 : 24); else c.rect(coverX, headTop, coverSize, coverSize);
           c.clip(); c.drawImage(coverImg, coverX, headTop, coverSize, coverSize); c.restore();
           c.save(); c.beginPath();
-          if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am ? 28 : style.spotify ? 10 : 24); else c.rect(coverX, headTop, coverSize, coverSize);
+          if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am || style.centerCover ? 28 : style.spotify ? 10 : 24); else c.rect(coverX, headTop, coverSize, coverSize);
           c.strokeStyle = pal.coverStroke; c.lineWidth = 2; c.stroke(); c.restore();
           c.shadowColor = pal.shadow; c.shadowBlur = style.light ? 8 : 18; c.shadowOffsetY = 3;
         } catch (e) {}
@@ -3077,6 +3078,12 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           chosenTotal = chosen.reduce(function (sum, bl) { return sum + bl.height; }, 0);
         }
       }
+      if (style.am) {
+        c.save(); c.shadowBlur = 0; c.fillStyle = "#fa2c55";
+        c.beginPath();
+        if (c.roundRect) c.roundRect(W / 2 - 26, contentTop - 26, 52, 5, 3); else c.rect(W / 2 - 26, contentTop - 26, 52, 5);
+        c.fill(); c.restore();
+      }
       /* pv-share-board-mask-blur-20261228: 参考歌词板遮罩模糊——当前行清晰,
          上下行按距离逐级模糊+淡出(dist1 轻、dist2/3 重),歌词区上下再加遮罩渐隐 */
       var lyricCv = document.createElement("canvas");
@@ -3085,7 +3092,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       lc.scale(outScale, outScale);
       dc = lc;
       lc.save();
-      lc.beginPath(); lc.rect(56, contentTop - 8, W - 112, avail + 8); lc.clip();
+      lc.beginPath(); lc.rect(40, contentTop - 8, W - 80, avail + 8); lc.clip();
       var cy = contentTop + Math.max(0, Math.min(H > 2000 ? 520 : H > 1600 ? 340 : 150, (avail - chosenTotal) / 2)); /* 内容少时居中,不堆在顶部留大片空白 */
       var lyricTop = cy;
       chosen.forEach(function (bl) {
@@ -3095,6 +3102,14 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           : (bl.active ? pal.lyricShadowActive : pal.lyricShadow);
         lc.shadowBlur = style.light ? 6 : (style.id === "neon" && bl.active ? 28 : (bl.active ? 18 : 14));
         lc.shadowOffsetY = bl.active ? 4 : 3;
+        if (bl.active && !style.center) {
+          lc.save(); lc.shadowBlur = 0; lc.globalAlpha = 1;
+          lc.fillStyle = style.barColor || (style.am ? "#fa2c55" : "rgba(" + accentRgb + ",1)");
+          lc.beginPath();
+          var barH = Math.max(28, bl.height - bl.gap - 14);
+          if (lc.roundRect) lc.roundRect(48, cy + 8, 5, barH, 3); else lc.rect(48, cy + 8, 5, barH);
+          lc.fill(); lc.restore();
+        }
         var fade = bl.active ? [1, 0]
           : style.fade === "none" ? [.94, 0]
           : style.fade === "mild" ? (bl.dist === 1 ? [.86, .8] : bl.dist === 2 ? [.74, 1.6] : [.64, 2.4])
@@ -3127,6 +3142,11 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       c.shadowBlur = 0; c.shadowOffsetY = 0;
       c.drawImage(lyricCv, 0, 0, W, H);
       c.restore();
+      c.save(); c.shadowBlur = 0;
+      c.strokeStyle = style.light ? "rgba(25,25,32,.10)" : "rgba(255,255,255,.09)"; c.lineWidth = 1.5;
+      c.beginPath();
+      if (c.roundRect) c.roundRect(26, 26, W - 52, H - 52, 30); else c.rect(26, 26, W - 52, H - 52);
+      c.stroke(); c.restore();
       c.save(); c.shadowBlur = 0;
       c.strokeStyle = pal.divider; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(72, H - 108); c.lineTo(W - 72, H - 108); c.stroke();
