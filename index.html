@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <!-- 刷新防闪：临界样式必须排在 favicon 大图与主样式表之前，
          浏览器清屏/首绘时直接是黑底，不先闪白；顶部模型档位/
@@ -696,6 +696,8 @@ html body #llmBox .preset.preset.on *{color:#111!important}
 html body #llmBox .llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head.llm-sheet-head{position:sticky!important;top:0!important;z-index:100!important;background:rgba(22,22,24,.86)!important;background-image:none!important;backdrop-filter:blur(20px) saturate(1.5)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:0 10px 24px -18px rgba(0,0,0,.8)!important}
 html body #llmBox .llm-pie-center.llm-pie-center.llm-pie-center{inset:12px!important;background:#1f1f22!important;border-radius:50%!important}
 html body #llmBox .llm-pie::after{inset:12px!important;background:#1f1f22!important}
+/* no-pinch-zoom-20261228: 禁止双指放大，只留单指滚动 */
+html,body{touch-action:pan-x pan-y}
 /* logo-no-crop-20261228: logo 自带圆角，CSS 不再二次裁切 */
 html body header.top .gh-repo-bar>a.top-brand-link{border-radius:0!important;overflow:visible!important}
 html body header.top .gh-repo-bar>a.top-brand-link img.brand-logo.top-brand-logo{border-radius:0!important;object-fit:contain!important;overflow:visible!important}
@@ -6142,7 +6144,8 @@ html.ttml-scrolled body header.top.top.top.top.top::before{content:"";position:f
 html.ttml-scrolled body header.top .gh-repo-bar.gh-repo-bar.gh-repo-bar.gh-repo-bar.gh-repo-bar{background:rgba(28,28,30,.86)!important}
 html body #ghDeviceBox,html body .gh-repo,html body .gh-repo-head{scroll-margin-top:100px!important}
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 gh-head-overlap-fix-20261227 header-scrim-login-fix-20261228 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 gh-head-overlap-fix-20261227 header-scrim-login-fix-20261228 logo-no-crop-20261228 no-pinch-zoom-20261228 -->
+<script>/* no-pinch-zoom-20261228 */(function(){var stop=function(e){if(e.cancelable)e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)stop(e)},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)stop(e)},{passive:false})})();</script>
 </body>
 </html>
 
