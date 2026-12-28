@@ -3166,14 +3166,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           : (bl.active ? pal.lyricShadowActive : pal.lyricShadow);
         lc.shadowBlur = (style.light ? 6 : (style.id === "neon" && bl.active ? 28 : (bl.active ? 18 : 14))) * (outScale < 1 ? .5 : 1);
         lc.shadowOffsetY = bl.active ? 4 : 3;
-        if (bl.active && !style.center) {
-          lc.save(); lc.shadowBlur = 0; lc.globalAlpha = 1;
-          lc.fillStyle = style.barColor || (style.am ? "#fa2c55" : "rgba(" + accentRgb + ",1)");
-          lc.beginPath();
-          var barH = Math.max(28, bl.height - bl.gap - 14);
-          if (lc.roundRect) lc.roundRect(48, cy + 8, 5, barH, 3); else lc.rect(48, cy + 8, 5, barH);
-          lc.fill(); lc.restore();
-        }
+        /* pv-share-no-left-bar-20261228: 所有样式都不画当前行左侧竖线,歌词左边缘保持干净 */
         var fade = bl.active ? [1, 0]
           : style.fade === "none" ? [.94, 0]
           : style.fade === "mild" ? (bl.dist === 1 ? [.86, .8] : bl.dist === 2 ? [.74, 1.6] : [.64, 2.4])
