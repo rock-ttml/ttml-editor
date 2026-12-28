@@ -4363,11 +4363,15 @@ function tapFollow(force){
       tap.idx=_ci;if(tap.mode==="word"&&_cw>=0)tap.widx=_cw;
       tapShow(false);
     }
-  }else if(tap.target==="main"&&!tap._manualSelect&&!tap.awaiting&&pi>tap.idx){
+  }else if(tap.target==="main"&&!tap._manualSelect&&!tap.awaiting&&(pi>tap.idx||(pi===tap.idx&&tap.mode==="word"&&pw>tap.widx))){
     /* tap-cursor-catchup-20261227:当前句已播完、播放已进下一句,选中游标自动追赶,
        不再停在前一句最后一个字;手动点选/方向键选中的词仍粘住(FGH按选中词)。
        tap-no-steal-awaiting-20261228:正在等收尾(awaiting,还没点「结束」)绝不追赶抢游标,
-       否则间奏一过就跳下一行第一字、待收尾的结束被清掉(用户2026-12-28实机) */
+       否则间奏一过就跳下一行第一字、待收尾的结束被清掉(用户2026-12-28实机)。
+       tap-cursor-follow-word-20261228:同行内也要逐字跟随——点「结束」收尾后游标落下一行
+       首字、awaiting已清,此前只在跨行(pi>idx)才追赶,游标整行停在首字、面板「当前字」
+       不动,只有红色填充在走(用户2026-12-28视频:子然一身…游标停「子」到行尾);
+       现同行播放字超过游标就跟上,等收尾/手动选中仍不抢 */
     tap.idx=pi;tap.widx=tap.mode==="word"&&pw>=0?pw:0;tap.awaiting=null;
     tapShow(false);
   }else if(tap.target==="main"&&!tap._manualSelect&&!tap.awaiting&&!active.length&&pi>=tap.idx){
@@ -6167,7 +6171,7 @@ html.ttml-scrolled body header.top.top.top.top.top::before{content:"";position:f
 html.ttml-scrolled body header.top .gh-repo-bar.gh-repo-bar.gh-repo-bar.gh-repo-bar.gh-repo-bar{background:rgba(28,28,30,.86)!important}
 html body #ghDeviceBox,html body .gh-repo,html body .gh-repo-head{scroll-margin-top:100px!important}
 </style>
-<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 gh-head-overlap-fix-20261227 header-scrim-login-fix-20261228 logo-no-crop-20261228 no-pinch-zoom-20261228 tap-no-steal-awaiting-20261228 tap-wave-bigfile-20261228 tap-bg-play-tail-20261228 -->
+<!-- tap-large-screen-20261227 tap-thumb-buttons-20261227 tap-compact-toolbar-20261227 tap-pop-menu-20261227 tap-del-once-20261227 pv-large-clear-20261227 large-limit-portrait-20261227 pv-large-overlap-fix-20261227 tap-sync-main-20261227 tap-fgh-selected-20261227 cur-zindex-top-20261227 tap-latency-amll-20261227 tap-cursor-catchup-20261227 tap-smooth-scroll-20261227 tap-done-tag-20261227 pv-landscape-full-20261227 tap-timing-warn-20261227 tap-word-color-unify-20261227 gh-head-overlap-fix-20261227 header-scrim-login-fix-20261228 logo-no-crop-20261228 no-pinch-zoom-20261228 tap-no-steal-awaiting-20261228 tap-wave-bigfile-20261228 tap-bg-play-tail-20261228 tap-cursor-follow-word-20261228 -->
 <script>/* no-pinch-zoom-20261228 */(function(){var stop=function(e){if(e.cancelable)e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)stop(e)},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)stop(e)},{passive:false})})();</script>
 </body>
 </html>
