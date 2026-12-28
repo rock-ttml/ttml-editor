@@ -2752,8 +2752,9 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       }
       var accentRgb = (getComputedStyle(document.documentElement).getPropertyValue("--cover-accent-rgb") || "250,44,85").trim();
       var W = 1080, H = 1350, cv = document.createElement("canvas");
-      cv.width = W; cv.height = H;
+      cv.width = W * 2; cv.height = H * 2; /* pv-share-hires-20261228: 2160x2700 输出更清楚 */
       var c = cv.getContext("2d");
+      c.scale(2, 2);
       var g = c.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, "#17171d"); g.addColorStop(.55, "#0b0b10"); g.addColorStop(1, "#1d1114");
       c.fillStyle = g; c.fillRect(0, 0, W, H);
