@@ -8,7 +8,7 @@
 
 | 产品 | TTML Editor（TTML 修改） |
 | --- | --- |
-| 最新版本 | v3.0.9 |
+| 最新版本 | v4.0.0 |
 | 发布者 | [rock-ttml](https://github.com/rock-ttml) |
 | 许可证 | [AGPL-3.0](LICENSE) |
 | 运行平台 | 浏览器（手机 / 平板 / 电脑），支持 PWA 装机与离线使用 |
@@ -23,14 +23,33 @@
 
 <p align="center"><sub>官方发布渠道：GitHub Pages（最新版）· GitHub Releases（单文件下载）· EdgeOne 暂时是旧版</sub></p>
 
-TTML Editor 是浏览器里就能用的歌词编辑工具：载入歌曲或歌词，注音、翻译、打轴、逐行编辑都在本机完成，再导出或一键贡献到歌词仓库。单文件工具，不用安装。
+浏览器打开就能用：载入歌曲或歌词，注音、翻译、打轴都在本机完成，导出或一键贡献。单文件，免安装。
+
+```xml
+<!-- 逐字 TTML：每个 span 一段，注音与原文 begin/end 一一对齐 -->
+<p begin="00:12.340" end="00:15.120" ttm:agent="v1">
+  <span begin="00:12.340" end="00:12.820">忘</span><span begin="00:12.820" end="00:13.260">れ</span><span begin="00:13.260" end="00:13.700">た</span>
+  <span ttm:role="x-roman" xml:lang="ja-Latn">wa su re ta</span>
+  <span ttm:role="x-translation" xml:lang="zh">遗忘的</span>
+</p>
+```
+
+```js
+// 零框架单文件：载入 → 注音/翻译 → 打轴 → 导出，全在本机
+const APP_VERSION = "v4.0.0";          // 版号单一常量，页脚自动渲染
+loadSong(file);                        // 元数据 + 内嵌 TTML 自动识别载入
+await generateRomanization();          // 本地词库优先，大模型只补缺字
+await generateTranslation();           // 整行语义翻译，残留外文复检
+exportTTML();                          // 逐 span 对齐导出，或一键贡献提 PR
+```
+
 
 ## 下载与安装
 
 | 方式 | 说明 |
 | --- | --- |
 | [在线使用](https://rock-ttml.github.io/ttml-editor/) | 浏览器直接打开，无需安装，始终为最新版 |
-| [下载最新版 v3.0.9](https://github.com/rock-ttml/ttml-editor/releases/latest) | 单文件 HTML，下载后双击离线使用；旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
+| [下载最新版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 单文件 HTML，下载后双击离线使用；旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
 | PWA 装机 | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
 
 ## 系统要求
@@ -281,27 +300,13 @@ python3 -m http.server 8000
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
 | EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
-| [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v3.0.9 单文件下载，旧版保留 |
+| [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v4.0.0 单文件下载，旧版保留 |
 | Packages | 容器镜像与 npm 包随发行版自动同步 |
 
 ## 更新日志
 
 <!-- changelog:start -->
-v3.0.9 之后未发版的工具更新（33 项）：
-
-- `2026-12-28 18:33` perf: 分享按钮性能优化（封面缓存/小画布模糊/预览缓存/列表一次上屏）
-- `2026-12-28 18:30` ui: 按钮精简，次要按钮收进折叠/更多
-- `2026-12-28 18:24` perf: 注音/翻译生成提速（并发与批量加大、尾巴并行重试）
-- `2026-12-28 17:32` 分享弹窗页脚三钮点不动修复:可视区适配+不吞点击
-- `2026-12-28 17:14` 分享图右下角不写风格名
-- `2026-12-28 17:09` 分享弹窗实色不透字+层级压过底栏+页脚风格卡不溢出
-- `2026-12-28 17:00` 分享选歌词上限10行+弹窗背景毛玻璃锁背景滚动防重叠+比例向下兼容
-- `2026-12-28 16:56` 分享图超5行自动长图上下渐隐(最多20行不丢行)+选歌词弹窗改小防重叠透字
-- `2026-12-28 16:52` 分享图长文字比例缩小+logo按版式+菜单自制毛玻璃
-- `2026-12-28 16:51` 分享图不截断:标题缩字号完整显示,歌手专辑译文完整换行无省略号
-- `2026-12-28 16:51` 分享图版式精修:内框+焦点竖线+居中封面+AM/Spotify专属点缀,对齐不错位
-- `2026-12-28 16:50` 分享图自选歌词+风格菜单:先选歌词(最多5行)再选风格,10种含Apple Music/Spotify/长图,各配比例
-- 还有 21 项，见提交记录。
+v4.0.0 已发布，之后暂无未发版的工具更新。
 <!-- changelog:end -->
 
 ## 鸣谢
@@ -346,4 +351,4 @@ v3.0.9 之后未发版的工具更新（33 项）：
 
 © 2026 rock-ttml · 运营者 Rock。本项目以 [AGPL-3.0](LICENSE) 许可证开源：可自由使用与修改，改后对外提供服务须公开源码。歌词内容版权归原作者所有，歌词仓库仅作学习交流；第三方词库与参考项目授权见[鸣谢](#鸣谢)与使用须知版权节。
 
-<sub>TTML Editor v3.0.9 · rock-ttml 官方发布</sub>
+<sub>TTML Editor v4.0.0 · rock-ttml 官方发布</sub>
