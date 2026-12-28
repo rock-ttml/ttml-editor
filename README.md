@@ -4,14 +4,22 @@
 
 <h1 align="center">TTML Editor</h1>
 
-**TTML 修改** — 逐字歌词编辑工具：注音 · 翻译 · 打轴 · 一键贡献
+<p align="center"><strong>TTML 修改</strong> — 逐字歌词编辑工具<br>注音 · 翻译 · 打轴 · 分享图 · 一键贡献</p>
+
+<p align="center">
+  <a href="https://rock-ttml.github.io/ttml-editor/">在线使用</a> ·
+  <a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A">下载 v4.0.0A 预览版</a> ·
+  <a href="https://github.com/rock-ttml/ttml-lyrics">歌词库</a> ·
+  <a href="https://rock-ttml.github.io/ttml-editor/notice.html">使用须知</a>
+</p>
 
 | 产品 | TTML Editor（TTML 修改） |
 | --- | --- |
-| 最新版本 | v4.0.0 |
+| 最新正式版 | v4.0.0 |
+| 预览版 | [v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A)（Pages 同步此版） |
 | 发布者 | [rock-ttml](https://github.com/rock-ttml) |
 | 许可证 | [AGPL-3.0](LICENSE) |
-| 运行平台 | 浏览器（手机 / 平板 / 电脑），支持 PWA 装机与离线使用 |
+| 运行平台 | 手机 / 平板 / 电脑浏览器，PWA 可装机离线用 |
 | 在线使用 | [rock-ttml.github.io/ttml-editor](https://rock-ttml.github.io/ttml-editor/) |
 
 
@@ -28,7 +36,9 @@
 ```xml
 <!-- 逐字 TTML：每个 span 一段，注音与原文 begin/end 一一对齐 -->
 <p begin="00:12.340" end="00:15.120" ttm:agent="v1">
-  <span begin="00:12.340" end="00:12.820">忘</span><span begin="00:12.820" end="00:13.260">れ</span><span begin="00:13.260" end="00:13.700">た</span>
+  <span begin="00:12.340" end="00:12.820">忘</span>
+  <span begin="00:12.820" end="00:13.260">れ</span>
+  <span begin="00:13.260" end="00:13.700">た</span>
   <span ttm:role="x-roman" xml:lang="ja-Latn">wa su re ta</span>
   <span ttm:role="x-translation" xml:lang="zh">遗忘的</span>
 </p>
@@ -36,11 +46,11 @@
 
 ```js
 // 零框架单文件：载入 → 注音/翻译 → 打轴 → 导出，全在本机
-const APP_VERSION = "v4.0.0";          // 版号单一常量，页脚自动渲染
-loadSong(file);                        // 元数据 + 内嵌 TTML 自动识别载入
-await generateRomanization();          // 本地词库优先，大模型只补缺字
-await generateTranslation();           // 整行语义翻译，残留外文复检
-exportTTML();                          // 逐 span 对齐导出，或一键贡献提 PR
+const APP_VERSION = "v4.0.0A 预览版"; // 版号单一常量
+loadSong(file);              // 元数据 + 内嵌 TTML 自动载入
+await generateRomanization(); // 本地优先，大模型只补缺字
+await generateTranslation();  // 整行语义，残留外文复检
+exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 ```
 
 
@@ -49,7 +59,8 @@ exportTTML();                          // 逐 span 对齐导出，或一键贡�
 | 方式 | 说明 |
 | --- | --- |
 | [在线使用](https://rock-ttml.github.io/ttml-editor/) | 浏览器直接打开，无需安装，始终为最新版 |
-| [下载最新版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 单文件 HTML，下载后双击离线使用；旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
+| [下载 v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 单文件 HTML，含注音自动补齐、12 月模型、分享小选项 |
+| [下载正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定版单文件，旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
 | PWA 装机 | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
 
 ## 系统要求
@@ -60,8 +71,10 @@ exportTTML();                          // 逐 span 对齐导出，或一键贡�
 
 ## 目录
 
-- [下载与安装](#下载与安装) · [系统要求](#系统要求) · [快速开始](#快速开始) · [能做什么](#能做什么) · [工作流](#工作流) · [技术栈](#技术栈) · [架构](#架构) · [代码原理与操作逻辑](#代码原理与操作逻辑) · [本地开发](#本地开发)
-- [部署与版本](#部署与版本) · [更新日志](#更新日志) · [鸣谢](#鸣谢) · [支持渠道](#支持渠道) · [开源与贡献](#开源与贡献)
+- [下载与安装](#下载与安装) · [系统要求](#系统要求) · [快速开始](#快速开始) · [能做什么](#能做什么)
+- [工作流](#工作流) · [技术栈](#技术栈) · [架构](#架构) · [本地开发](#本地开发)
+- [代码原理与操作逻辑](#代码原理与操作逻辑) · [部署与版本](#部署与版本) · [更新日志](#更新日志)
+- [鸣谢](#鸣谢) · [支持渠道](#支持渠道) · [开源与贡献](#开源与贡献)
 
 ## 快速开始
 
@@ -77,12 +90,13 @@ exportTTML();                          // 逐 span 对齐导出，或一键贡�
 
 | 板块 | 做什么 |
 | --- | --- |
-| **载入** | 歌曲 / 歌词 / 粘贴集中一个入口；元数据、音质、Hi-Res、Dolby Atmos 真解析；内嵌 TTML 自动载入 |
-| **处理** | 注音与翻译生成，进度绑定对应歌词行；简繁词级互转按词义选字（着 / 著、变 / 變、乐 / 樂） |
-| **预览** | 歌词板多行并行逐字显示，注音在上、译文在下，背景歌词与声部动画一致 |
-| **打轴** | 独立打轴页：逐字 / 逐行、多行跟随、每字上下时间、背景歌词进列、声部与段落、波形进度、起始 / 连续 / 结束、一键分词 |
-| **逐行编辑** | 本行翻译、试听、时间微调、复制 / 删除 / 插入 / 合并 / 拆分、声部与背景、批量操作、撤销重做、单行简繁 |
-| **导出** | 复制歌词 / 贡献歌词 / 导出歌词；格式菜单选 TTML 逐字 / 逐行、LRC，或嵌入 MP3 / FLAC / M4A |
+| **载入** | 歌曲 / 歌词 / 粘贴一个入口；元数据与内嵌 TTML 自动载入 |
+| **处理** | 注音、翻译、简繁；进度绑定对应歌词行 |
+| **预览** | 歌词板多行逐字，注音在上、译文在下 |
+| **打轴** | 逐字 / 逐行、多行跟随、背景进列、一键分词 |
+| **逐行编辑** | 翻译、试听、微调、复制删除插入合并拆分、批量、撤销 |
+| **分享图** | 自选最多 10 行、10 种风格、折叠小选项调清晰度 |
+| **导出** | TTML / LRC，或嵌入 MP3 / FLAC / M4A |
 
 ### 注音
 
@@ -165,13 +179,13 @@ exportTTML();                          // 逐 span 对齐导出，或一键贡�
 index.html          单文件工具本体（UI + 注音/翻译/打轴/导出全部逻辑）
 notice.html         使用须知独立页（用法、版权与词库来源、联系方式）
 preview.html        旧预览页跳转（保留兼容旧链接）
-manifest.webmanifest / sw.js   PWA 装机与离线缓存
+manifest / sw.js    PWA 装机与离线缓存
 assets/             LOGO 与联系按钮（旧版 SVG 卡片已停用，待清理）
 lyrics/             歌词仓库同步副本（工作流自动同步，勿手改）
 scripts/            update_changelog.py：自动生成更新日志列表
 .github/            工作流、Issue/PR 模板与 Dependabot
-Dockerfile / package.json   容器镜像与 npm 包发布
-README.md / LICENSE / CONTRIBUTING.md 等   项目说明与社区文件
+Dockerfile          容器镜像与 npm 包发布
+README / LICENSE    项目说明与社区文件
 ```
 
 - **纯前端、本地优先**：歌词与歌曲只在本机浏览器处理，不上传服务器；只有填大模型 Key 时歌词发到你选的服务商，一键贡献时歌词公开到歌词仓库。
@@ -180,6 +194,9 @@ README.md / LICENSE / CONTRIBUTING.md 等   项目说明与社区文件
 - **版号单一来源**：`APP_VERSION` 常量渲染页脚，小步更新只推 Pages、不发版；发行版单文件下载、旧版保留。
 
 ## 代码原理与操作逻辑
+
+<details>
+<summary>展开：数据流、注音、翻译、打轴、歌词板、分享图、贡献与导出原理</summary>
 
 这一节把「点了按钮之后代码里发生了什么」写透。工具本体是单个 `index.html`（原生 HTML / CSS / JavaScript，零框架、零构建），样式与脚本全部内联；`notice.html` 是使用须知，`sw.js` + `manifest.webmanifest` 提供 PWA 离线，登录代理在独立仓库经 Netlify Functions 转发。
 
@@ -237,11 +254,12 @@ README.md / LICENSE / CONTRIBUTING.md 等   项目说明与社区文件
 
 ### 分享图：先选歌词，再选风格
 
-1. 点歌词板分享按钮，先弹出自选歌词菜单（自制毛玻璃底部菜单，不用系统弹窗）：默认选中当前行附近 5 行，可逐行点选 / 取消，也可一键「当前行附近 5 行 / 只选当前行 / 清空」，最多选 5 行；当前行有标记，列表自动滚到当前行。
+1. 点歌词板分享按钮，先弹出自选歌词菜单（自制毛玻璃底部菜单，不用系统弹窗）：默认选中当前行附近 5 行，可逐行点选 / 取消，也可一键「当前行附近 5 行 / 只选当前行 / 清空」，最多选 10 行，6–10 行自动长图上下渐隐；当前行有标记，列表自动滚到当前行。
 2. 点「下一步 · 选风格」才弹出风格菜单：10 种风格可选——沉浸毛玻璃、清晰海报、封面大图、纯黑极简、浅色纸感、居中歌词、霓虹光晕、Apple Music 风（大封面居中 + 标题歌手居中 + 歌词大字）、Spotify 风（深绿黑底 + 绿色点缀）、长图。每种风格各自配好比例（4:5 / 3:4 / 1:1 / 9:16 / 1:2 长图），菜单里标明比例，点风格即时预览（半倍渲染），上一步可回去改选歌词；选过的风格会记住。
-3. 点「生成图片」按所选风格全尺寸渲染 PNG 下载（宽 2160，高度按比例），只生成歌词板图，不截整页。注音小字在主歌词上方逐词对齐，译文在下，背景歌词与人名一并带上；沉浸毛玻璃上下行按距离遮罩模糊淡出，清晰类风格全行清晰。
-4. 版式对齐不错位：封面、标题、歌手、歌词、页脚按风格版式对齐（居中版式封面标题居中、左排版式封面左标题右），logo 看版式加（居中版式页脚居中，其余左下，Spotify / Apple Music 风带对应色描边），右下角标风格名。
-5. 不乱截断：歌名、歌手、专辑、译文完整显示不加省略号；文字太长按比例缩小（标题自动缩字号、长歌手缩字号、所选歌词总量越长整体字号越小），靠换行与缩放适配，不丢字。
+3. 选风格菜单里有折叠「小选项」：上下渐隐模糊可开关、非当前行清晰 / 轻微 / 标准、清晰增强开关，选项会记住。
+4. 点「生成图片」按所选风格全尺寸渲染 PNG 下载（宽 2160，高度按比例），只生成歌词板图，不截整页。注音小字在主歌词上方逐词对齐，译文在下，背景歌词与人名一并带上；沉浸毛玻璃上下行按距离遮罩模糊淡出，清晰类风格全行清晰。
+5. 版式对齐不错位：封面、标题、歌手、歌词、页脚按风格版式对齐（居中版式封面标题居中、左排版式封面左标题右），logo 看版式加（居中版式页脚居中，其余左下，Spotify / Apple Music 风带对应色描边），右下角不写风格名、无左侧竖线。
+6. 不乱截断：歌名、歌手、专辑、译文完整显示不加省略号；文字太长按比例缩小（标题自动缩字号、长歌手缩字号、所选歌词总量越长整体字号越小），靠换行与缩放适配，不丢字。
 
 ### 配置与密钥：加密存本机
 
@@ -279,6 +297,8 @@ README.md / LICENSE / CONTRIBUTING.md 等   项目说明与社区文件
 | 点一键贡献 | 查重 → 自动 fork → 提 PR | 显示「已提交审核」，等人工批准 |
 | 导出 | 变化摘要 → 选格式 / 嵌入音频 | 错语言拦导出，其余自动修 |
 
+</details>
+
 ## 本地开发
 
 无构建步骤，克隆后直接打开即可：
@@ -300,7 +320,8 @@ python3 -m http.server 8000
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
 | EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
-| [发行版](https://github.com/rock-ttml/ttml-editor/releases/latest) | v4.0.0 单文件下载，旧版保留 |
+| [v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 预览单文件下载，Pages 同步此版 |
+| [正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定单文件下载，旧版保留 |
 | Packages | 容器镜像与 npm 包随发行版自动同步 |
 
 ## 更新日志
@@ -365,4 +386,4 @@ v4.0.0 之后未发版的工具更新（17 项）：
 
 © 2026 rock-ttml · 运营者 Rock。本项目以 [AGPL-3.0](LICENSE) 许可证开源：可自由使用与修改，改后对外提供服务须公开源码。歌词内容版权归原作者所有，歌词仓库仅作学习交流；第三方词库与参考项目授权见[鸣谢](#鸣谢)与使用须知版权节。
 
-<sub>TTML Editor v4.0.0 · rock-ttml 官方发布</sub>
+<sub>TTML Editor v4.0.0A 预览版 · 正式版 v4.0.0 · rock-ttml 发布</sub>
