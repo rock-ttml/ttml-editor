@@ -1,6 +1,6 @@
 # 贡献指南
 
-欢迎贡献。TTML 修改是单文件网页工具（`index.html`），无构建步骤，浏览器打开即可。
+欢迎贡献。TTML Editor（TTML 修改）是单文件网页工具（`index.html`），无构建步骤，浏览器打开即可。
 
 ## 提 Issue
 
