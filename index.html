@@ -6439,6 +6439,12 @@ html body header.top .gh-repo-bar .llm-top-balance{flex:0 0 auto!important}
 }
 </style>
 <!-- header-compact-fix-20261228 -->
+<style id="header-no-black-mask-20261228">
+/* header-no-black-mask-20261228:滚动页头108px黑色渐隐遮罩盖住胶囊下方正文(标签被压暗);
+   去掉遮罩,胶囊自身.86深底+毛玻璃已防穿透,正文不再被黑带压住。 */
+html.ttml-scrolled body header.top.top.top.top.top.top::before{content:none!important;display:none!important;background:none!important}
+</style>
+<!-- header-no-black-mask-20261228 -->
 </body>
 </html>
 
