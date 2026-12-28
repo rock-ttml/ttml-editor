@@ -2862,8 +2862,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           else cur += ch;
         });
         if (cur.trim()) out.push(cur);
-        maxLines = maxLines || 3;
-        if (out.length > maxLines) { out = out.slice(0, maxLines); out[maxLines - 1] = out[maxLines - 1].replace(/\s+$/, "") + "…"; }
+        /* pv-share-no-truncate-20261228: 不截断不加省略号,完整换行,靠缩字号/缩放适配 */
         return out.length ? out : [""];
       }
       function cleanText(el) {
@@ -2994,17 +2993,18 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var headX = (coverSize && !style.am && !style.centerCover) ? 72 + coverSize + 30 : 72;
       var headerW = W - headX - 72;
       var titleSize = 40, titleLines = wrap(title, fontOf(800, titleSize), headerW, 2);
-      [54, 48, 44, 40].map(function (sz) { return sz + (style.titleBoost || 0); }).some(function (sz) {
+      [54, 48, 44, 40, 36, 32].map(function (sz) { return sz + (style.titleBoost || 0); }).some(function (sz) {
         var ls = wrap(title, fontOf(800, sz), headerW, 99);
         if (ls.length <= 2) { titleSize = sz; titleLines = ls; return true; }
         return false;
       });
+      if (titleLines.length > 2) { titleSize = 32 + (style.titleBoost || 0); titleLines = wrap(title, fontOf(800, titleSize), headerW, 99); }
       var titleLineH = Math.round(titleSize * 1.22);
       var artistParts = artist ? artist.split(/\s*·\s*/) : [];
       var artistLine = artistParts.length ? artistParts[0] : "";
       var albumLine = artistParts.length > 1 ? artistParts.slice(1).join(" · ") : "";
-      var artistLines = artistLine ? wrap(artistLine, fontOf(550, 31), headerW, 1) : [];
-      var albumLines = albumLine ? wrap(albumLine, fontOf(500, 26), headerW, 1) : [];
+      var artistLines = artistLine ? wrap(artistLine, fontOf(550, 31), headerW, 99) : [];
+      var albumLines = albumLine ? wrap(albumLine, fontOf(500, 26), headerW, 99) : [];
       var headTextH = titleLines.length * titleLineH +
         (artistLines.length ? 8 + artistLines.length * 40 : 0) +
         (albumLines.length ? 2 + albumLines.length * 34 : 0);
