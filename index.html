@@ -2998,6 +2998,10 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       c.beginPath(); c.rect(56, contentTop - 8, W - 112, avail + 8); c.clip();
       var cy = contentTop + Math.max(0, Math.min(72, (avail - chosenTotal) / 2)); /* 内容少时居中,不堆在顶部留大片空白 */
       chosen.forEach(function (bl) {
+        /* pv-share-lyric-shadow-20261228: 生成图片歌词阴影,当前行更重保可读 */
+        c.shadowColor = bl.active ? "rgba(0,0,0,.72)" : "rgba(0,0,0,.58)";
+        c.shadowBlur = bl.active ? 26 : 20;
+        c.shadowOffsetY = bl.active ? 5 : 4;
         bl.parts.forEach(function (part) { drawPart(part, 72, cy); cy += part.height + 4; });
         cy += bl.gap;
       });
