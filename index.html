@@ -2738,6 +2738,33 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       { id: "spotify", ratio: "9:16", h: 1920, scaleBoost: 1.15, name: "Spotify 风", bg: "spotify", blur: 88, sat: 1.05, bright: .46, bgAlpha: .55, shade: [.22, .34, .60], fade: "none", mask: false, coverHead: true, spotify: true, accentBar: true, barColor: "#1ed760", mainBoost: 1.08 },
       { id: "long", ratio: "1:2 长图", h: 2160, scaleBoost: 1.32, name: "长图", bg: "cover", blur: 96, sat: 1.12, bright: .56, bgAlpha: 1, shade: [.28, .40, .68], fade: "mild", mask: false, coverHead: true, mainBoost: 1.10 }
     ];
+    /* pv-share-perf-20261228: 分享性能——封面/logo 只加载解码一次,预览/切风格/生成共用;
+       按下分享按钮就预热,点开后不用等远程封面 */
+    var shareImgCache = new Map();
+    function loadShareImg(src, cors, timeout) {
+      var key = (cors ? "c:" : "") + src;
+      if (shareImgCache.has(key)) return shareImgCache.get(key);
+      var pr = new Promise(function (resolve) {
+        var im = new Image(); if (cors) im.crossOrigin = "anonymous";
+        var done = false;
+        var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, timeout || 2500);
+        im.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(im); } };
+        im.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+        im.src = src;
+      });
+      shareImgCache.set(key, pr);
+      pr.then(function (im) { if (!im) shareImgCache.delete(key); });
+      return pr;
+    }
+    function warmShareAssets() {
+      try {
+        var panel = document.getElementById("previewPanel");
+        var ce = panel ? panel.querySelector(".pv-cover img") : null;
+        if (ce && ce.src && !/^(data:|blob:)/.test(ce.src)) loadShareImg(ce.src, true, 2500);
+        var le = document.querySelector(".brand-logo");
+        if (le && le.src && !(le.complete && le.naturalWidth)) loadShareImg(le.src, false, 1500);
+      } catch (e) {}
+    }
     async function renderShareShot(opts) { /* pv-share-cover-glass-20261228 */
       opts = opts || {};
       var style = SHARE_STYLES.find(function (st) { return st.id === opts.style; }) || SHARE_STYLES[0];
@@ -2782,30 +2809,13 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var coverImg = null;
       if (coverEl && coverEl.src) {
         if (/^(data:|blob:)/.test(coverEl.src) && coverEl.complete && coverEl.naturalWidth) coverImg = coverEl;
-        else {
-          coverImg = await new Promise(function (resolve) {
-            var im = new Image(); im.crossOrigin = "anonymous";
-            var done = false;
-            var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 2500);
-            im.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(im); } };
-            im.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
-            im.src = coverEl.src;
-          });
-        }
+        else coverImg = await loadShareImg(coverEl.src, true, 2500); /* pv-share-perf-20261228 */
       }
       var logoEl = document.querySelector(".brand-logo");
       var logoImg = null;
       if (logoEl && logoEl.src) {
         if (logoEl.complete && logoEl.naturalWidth) logoImg = logoEl;
-        else {
-          logoImg = await new Promise(function (resolve) {
-            var im = new Image(); var done = false;
-            var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 1500);
-            im.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(im); } };
-            im.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
-            im.src = logoEl.src;
-          });
-        }
+        else logoImg = await loadShareImg(logoEl.src, false, 1500); /* pv-share-perf-20261228 */
       }
       var accentRgb = (getComputedStyle(document.documentElement).getPropertyValue("--cover-accent-rgb") || "250,44,85").trim();
       /* pv-share-long-over5-20261228: 先量高再定画布——选超过 5 行自动长图,高度随行数长,不挤不截断 */
@@ -2815,21 +2825,46 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       /* pv-share-ruby-fit-20261228: 注音小字在主歌词上方逐词对齐(innerText 会把 rw-rt 摊进正文);
          整图先量高再缩放/减行,内容区不超出卡片、不压页脚 */
       function fontOf(weight, size) { return weight + " " + size + "px MiSans,system-ui,sans-serif"; }
+      /* pv-share-perf-20261228: 量宽/换行/纯文本/token 全部缓存——试缩放档位时不再
+         反复克隆 DOM、走 token、逐字 measureText(此前最多试 14 档全量重算) */
+      var measureCache = new Map(), wrapCache = new Map(), cleanCache = new WeakMap(), tokenCache = new WeakMap();
+      function measureW(font, text) {
+        var k = font + "\n" + text, v = measureCache.get(k);
+        if (v == null) {
+          c.font = font; v = c.measureText(text).width;
+          if (measureCache.size > 4000) measureCache.clear();
+          measureCache.set(k, v);
+        }
+        return v;
+      }
       function wrap(text, font, maxW, maxLines) {
-        c.font = font; var out = [], cur = "";
+        var wk = font + "|" + maxW + "|" + text, hit = wrapCache.get(wk);
+        if (hit) return hit.slice();
+        var out = [], cur = "";
         Array.from(String(text || "")).forEach(function (ch) {
-          if (c.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch === " " ? "" : ch; }
+          if (measureW(font, cur + ch) > maxW && cur) { out.push(cur); cur = ch === " " ? "" : ch; }
           else cur += ch;
         });
         if (cur.trim()) out.push(cur);
         /* pv-share-no-truncate-20261228: 不截断不加省略号,完整换行,靠缩字号/缩放适配 */
-        return out.length ? out : [""];
+        if (!out.length) out = [""];
+        wrapCache.set(wk, out);
+        return out.slice();
       }
       function cleanText(el) {
         if (!el) return "";
-        var cl = el.cloneNode(true);
-        cl.querySelectorAll(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag").forEach(function (n) { n.remove(); });
-        return (cl.textContent || "").replace(/\s+/g, " ").trim();
+        var hit2 = cleanCache.get(el);
+        if (hit2 != null) return hit2;
+        var res;
+        if (!el.querySelector(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag")) {
+          res = (el.textContent || "").replace(/\s+/g, " ").trim();
+        } else {
+          var cl = el.cloneNode(true);
+          cl.querySelectorAll(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag").forEach(function (n) { n.remove(); });
+          res = (cl.textContent || "").replace(/\s+/g, " ").trim();
+        }
+        cleanCache.set(el, res);
+        return res;
       }
       function splitPlain(text, out, spaceBefore) {
         var word = "", sp = !!spaceBefore;
@@ -2843,6 +2878,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         return sp;
       }
       function extractTokens(el) {
+        if (el && tokenCache.has(el)) return tokenCache.get(el); /* pv-share-perf-20261228 */
         var out = [], pendingSpace = false;
         function walk(node) {
           Array.from(node.childNodes || []).forEach(function (n) {
@@ -2865,14 +2901,16 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           });
         }
         if (el) walk(el);
-        return out.filter(function (t) { return t.base; });
+        out = out.filter(function (t) { return t.base; });
+        if (el) tokenCache.set(el, out);
+        return out;
       }
       function layoutTokens(tokens, weight, size, maxW, color, romanColor) {
         var romanSize = Math.max(14, Math.round(size * .34));
         var rows = [], row = [], x = 0;
         tokens.forEach(function (t, i) {
-          c.font = fontOf(weight, size); var bw = c.measureText(t.base).width;
-          c.font = fontOf(600, romanSize); var rw = t.roman ? c.measureText(t.roman).width : 0;
+          var bw = measureW(fontOf(weight, size), t.base);
+          var rw = t.roman ? measureW(fontOf(600, romanSize), t.roman) : 0;
           var w = Math.max(bw, rw);
           var gap = !row.length ? 0 : (t.spaceBefore ? size * .20 : size * .015);
           if (row.length && x + gap + w > maxW) { rows.push(row); row = []; x = 0; gap = 0; }
@@ -2889,9 +2927,10 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         var lines = wrap(text, fontOf(weight, size), maxW, maxLines || 2);
         return { kind: "text", lines: lines, maxW: maxW, height: lines.length * size * 1.38, size: size, weight: weight, color: color };
       }
-      function buildBlock(el, scale) {
-        var active = lines.indexOf(el) === ai;
-        var dist = Math.abs(lines.indexOf(el) - ai); /* pv-share-board-mask-blur-20261228: 与当前行距离,决定遮罩模糊/淡出档位 */
+      function buildBlock(el, scale, origIdx) {
+        if (origIdx == null) origIdx = lines.indexOf(el);
+        var active = origIdx === ai;
+        var dist = Math.abs(origIdx - ai); /* pv-share-board-mask-blur-20261228: 与当前行距离,决定遮罩模糊/淡出档位 */
         var maxW = W - 144, parts = [];
         var mainEl = el.querySelector(".pv-main"), romanEl = el.querySelector(".pv-roman");
         var mainTokens = extractTokens(mainEl || el);
@@ -2925,7 +2964,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var pickedChars0 = picked.reduce(function (sum, el) { return sum + (el.textContent || "").replace(/\s+/g, "").length; }, 0);
       var longFactor0 = pickedChars0 > 420 ? .58 : pickedChars0 > 320 ? .68 : pickedChars0 > 240 ? .78 : pickedChars0 > 170 ? .88 : 1;
       var measureScale = Math.min(1.08, style.scaleBoost || 1) * (isLong ? Math.max(longFactor0, .72) : 1);
-      var measuredTotal = picked.reduce(function (sum, el) { return sum + buildBlock(el, measureScale).height; }, 0);
+      var measuredTotal = picked.reduce(function (sum, el, pi) { return sum + buildBlock(el, measureScale, indices[pi]).height; }, 0);
       var headerReserve = style.am ? 580 : style.centerCover ? 540 : 320;
       var H = isLong
         ? Math.round(Math.max(style.h || 1350, Math.min(3400, headerReserve + measuredTotal + 200)))
@@ -2947,8 +2986,20 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           var scale = Math.max(W / iw, H / ih) * (style.id === "cover" ? 1.06 : 1.28), dw = iw * scale, dh = ih * scale;
           c.save();
           c.globalAlpha = style.bgAlpha == null ? 1 : style.bgAlpha;
-          try { c.filter = "blur(" + style.blur + "px) saturate(" + style.sat + ") brightness(" + style.bright + ")"; } catch (e) {}
-          c.drawImage(coverImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          if (style.blur >= 24) { /* pv-share-perf-20261228: 大模糊先在 1/8 小画布上糊再放大,
+             2160 宽全幅 blur(96px) 是生成图最贵的一步,糊完放大肉眼无差 */
+            var bf = 8, bgW = Math.max(48, Math.round(W * outScale / bf)), bgH = Math.max(48, Math.round(H * outScale / bf));
+            var bgCv = document.createElement("canvas"); bgCv.width = bgW; bgCv.height = bgH;
+            var bgc = bgCv.getContext("2d"), bs = bgW / W;
+            try { bgc.filter = "blur(" + Math.max(2, style.blur * bs) + "px) saturate(" + style.sat + ") brightness(" + style.bright + ")"; } catch (e) {}
+            bgc.drawImage(coverImg, (W - dw) / 2 * bs, (H - dh) / 2 * bs, dw * bs, dh * bs);
+            c.imageSmoothingEnabled = true;
+            try { c.imageSmoothingQuality = "high"; } catch (e) {}
+            c.drawImage(bgCv, 0, 0, W, H);
+          } else {
+            try { c.filter = "blur(" + style.blur + "px) saturate(" + style.sat + ") brightness(" + style.bright + ")"; } catch (e) {}
+            c.drawImage(coverImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          }
           c.restore();
         } catch (e) {}
       } else if (style.bg !== "solid" && !style.light) {
@@ -2975,7 +3026,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,.34)");
         c.fillStyle = vig; c.fillRect(0, 0, W, H);
       }
-      c.shadowColor = pal.shadow; c.shadowBlur = style.light ? 8 : 18; c.shadowOffsetY = 3;
+      c.shadowColor = pal.shadow; c.shadowBlur = (style.light ? 8 : 18) * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 3; /* pv-share-perf-20261228: 预览阴影减半,生成图不变 */
       function drawPart(part, x, y) {
         dc.textBaseline = "top";
         if (part.kind === "text") {
@@ -3047,14 +3098,14 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       if (coverImg && coverSize) {
         try {
           c.save();
-          c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 32; c.shadowOffsetY = 12;
+          c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 32 * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 12;
           c.beginPath();
           if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am || style.centerCover ? 28 : style.spotify ? 10 : 24); else c.rect(coverX, headTop, coverSize, coverSize);
           c.clip(); c.drawImage(coverImg, coverX, headTop, coverSize, coverSize); c.restore();
           c.save(); c.beginPath();
           if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am || style.centerCover ? 28 : style.spotify ? 10 : 24); else c.rect(coverX, headTop, coverSize, coverSize);
           c.strokeStyle = pal.coverStroke; c.lineWidth = 2; c.stroke(); c.restore();
-          c.shadowColor = pal.shadow; c.shadowBlur = style.light ? 8 : 18; c.shadowOffsetY = 3;
+          c.shadowColor = pal.shadow; c.shadowBlur = (style.light ? 8 : 18) * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 3;
         } catch (e) {}
       }
       var contentTop = Math.max(headTop + coverSize, y) + (style.am ? 42 : 64);
@@ -3070,24 +3121,24 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var avail = contentBottom - contentTop;
       var chosen = null, chosenTotal = 0, scales = (isLong ? [1.08, 1, .93, .86, .79, .72, .65, .58, .52, .46, .40, .34, .28] : [1.22, 1.14, 1.06, 1, .93, .86, .79, .72, .65, .58, .52, .46, .40, .34]).map(function (v) { return v * (isLong ? Math.min(1.08, style.scaleBoost || 1) : (style.scaleBoost || 1)); });
       /* pv-share-long-text-20261228: 太长文字按总量比例缩小,不截断 */
-      var pickedChars = picked.reduce(function (sum, el) { return sum + (el.textContent || "").replace(/\s+/g, "").length; }, 0);
+      var pickedChars = pickedChars0; /* pv-share-perf-20261228: 复用前面量高时的字数,不重复遍历 */
       var longFactor = pickedChars > 420 ? .58 : pickedChars > 320 ? .68 : pickedChars > 240 ? .78 : pickedChars > 170 ? .88 : 1;
       if (longFactor < 1 && !isLong) scales = scales.map(function (v) { return v * longFactor; }); /* 长图靠长高容纳,不再叠加缩小 */
       for (var si = 0; si < scales.length && !chosen; si++) {
-        var blocks = picked.map(function (el) { return buildBlock(el, scales[si]); });
+        var blocks = picked.map(function (el, pi) { return buildBlock(el, scales[si], indices[pi]); });
         var total = blocks.reduce(function (sum, bl) { return sum + bl.height; }, 0);
         if (total <= avail) { chosen = blocks; chosenTotal = total; }
       }
       if (!chosen) {
         /* pv-share-long-over5-20261228: 选了几行就画几行,绝不静默丢行;实在太挤只继续缩字号 */
         [.30, .26, .22].some(function (sc) {
-          var blocks2 = picked.map(function (el) { return buildBlock(el, sc); });
+          var blocks2 = picked.map(function (el, pi) { return buildBlock(el, sc, indices[pi]); });
           var total2 = blocks2.reduce(function (sum, bl) { return sum + bl.height; }, 0);
           if (total2 <= avail) { chosen = blocks2; chosenTotal = total2; return true; }
           return false;
         });
         if (!chosen) {
-          chosen = picked.map(function (el) { return buildBlock(el, .22); });
+          chosen = picked.map(function (el, pi) { return buildBlock(el, .22, indices[pi]); });
           chosenTotal = chosen.reduce(function (sum, bl) { return sum + bl.height; }, 0);
         }
       }
@@ -3113,7 +3164,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         lc.shadowColor = (style.id === "neon" && bl.active)
           ? "rgba(" + accentRgb + ",.85)"
           : (bl.active ? pal.lyricShadowActive : pal.lyricShadow);
-        lc.shadowBlur = style.light ? 6 : (style.id === "neon" && bl.active ? 28 : (bl.active ? 18 : 14));
+        lc.shadowBlur = (style.light ? 6 : (style.id === "neon" && bl.active ? 28 : (bl.active ? 18 : 14))) * (outScale < 1 ? .5 : 1);
         lc.shadowOffsetY = bl.active ? 4 : 3;
         if (bl.active && !style.center) {
           lc.save(); lc.shadowBlur = 0; lc.globalAlpha = 1;
@@ -3175,7 +3226,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       if (logoImg) {
         try {
           c.save();
-          c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 14; c.shadowOffsetY = 4;
+          c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 14 * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 4;
           c.beginPath();
           if (c.roundRect) c.roundRect(footX, H - 94, 42, 42, 12); else c.rect(footX, H - 94, 42, 42);
           c.clip(); c.drawImage(logoImg, footX, H - 94, 42, 42); c.restore();
@@ -3193,12 +3244,25 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
     }
 
     /* pv-share-picker-20261228: 第一步选歌词,点下一步才弹风格菜单(第二步预览+生成) */
+    var sharePlainCache = new WeakMap(); /* pv-share-perf-20261228: 选行列表纯文本缓存,重开分享不重克隆全表 */
     function shareLinePlain(el, sel) {
+      var sig = el.textContent || "", key = sel || "";
+      var hit = sharePlainCache.get(el);
+      if (hit && hit.sig === sig && hit[key] != null) return hit[key];
       var n = sel ? el.querySelector(sel) : el;
-      if (!n) return "";
-      var cl = n.cloneNode(true);
-      cl.querySelectorAll(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag,.pv-bg,.pv-bg-tr").forEach(function (x) { x.remove(); });
-      return (cl.textContent || "").replace(/\s+/g, " ").trim();
+      var res = "";
+      if (n) {
+        if (!n.querySelector(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag,.pv-bg,.pv-bg-tr")) {
+          res = (n.textContent || "").replace(/\s+/g, " ").trim();
+        } else {
+          var cl = n.cloneNode(true);
+          cl.querySelectorAll(".rw-rt,rt,.pv-status,.pv-chip,.pv-bg-tag,.pv-bg,.pv-bg-tr").forEach(function (x) { x.remove(); });
+          res = (cl.textContent || "").replace(/\s+/g, " ").trim();
+        }
+      }
+      if (!hit || hit.sig !== sig) { hit = { sig: sig }; sharePlainCache.set(el, hit); }
+      hit[key] = res;
+      return res;
     }
     function openSharePicker() {
       var panel = document.getElementById("previewPanel");
@@ -3216,10 +3280,10 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       if (!document.getElementById("pvSharePickerStyle2")) { /* pv-share-sheet-solid-20261228: 旧样式清掉,新样式挂 body 末尾压过全局覆盖 */
         var css = document.createElement("style"); css.id = "pvSharePickerStyle2";
         css.textContent = [
-          "body .pv-share-ov{position:fixed!important;inset:0!important;z-index:99999!important;background:rgba(4,4,8,.74)!important;backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:14px 12px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;overscroll-behavior:contain;touch-action:manipulation;animation:pvShareFade .22s ease both}/* pv-share-picker-compact-20261228: 弹窗改小浮起,层级压过页头底栏防重叠 */",
+          "body .pv-share-ov{position:fixed!important;inset:0!important;z-index:99999!important;background:rgba(4,4,8,.74)!important;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);/* pv-share-perf-20261228: 全屏毛玻璃 30px 太贵,18px 仍是毛玻璃 */display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:14px 12px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;overscroll-behavior:contain;touch-action:manipulation;animation:pvShareFade .22s ease both}/* pv-share-picker-compact-20261228: 弹窗改小浮起,层级压过页头底栏防重叠 */",
           "@keyframes pvShareFade{from{opacity:0}to{opacity:1}}",
           "@keyframes pvShareUp{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}",
-          "body .pv-share-sheet{width:min(520px,100%)!important;height:min(80svh,720px)!important;max-height:calc(100svh - 26px)!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding:8px 16px 14px!important;border-radius:26px!important;overflow:hidden!important;background:linear-gradient(180deg,#2c2c36,#16161c 42%,#101016)!important;background-color:#14141a!important;backdrop-filter:blur(34px) saturate(1.45);-webkit-backdrop-filter:blur(34px) saturate(1.45);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);color:#fff;font-family:MiSans,system-ui,sans-serif;animation:pvShareUp .34s cubic-bezier(.22,1,.36,1) both}",
+          "body .pv-share-sheet{width:min(520px,100%)!important;height:min(80svh,720px)!important;max-height:calc(100svh - 26px)!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding:8px 16px 14px!important;border-radius:26px!important;overflow:hidden!important;background:linear-gradient(180deg,#2c2c36,#16161c 42%,#101016)!important;background-color:#14141a!important;/* pv-share-perf-20261228: 弹窗底色本就不透明,去掉无用 backdrop-filter 纯省 */border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);color:#fff;font-family:MiSans,system-ui,sans-serif;animation:pvShareUp .34s cubic-bezier(.22,1,.36,1) both}",
           "@media(min-width:700px){body .pv-share-ov{align-items:center!important;padding:22px!important}body .pv-share-sheet{height:min(84svh,760px)!important;max-height:calc(100svh - 44px)!important}}",
           ".pv-share-handle{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:4px auto 12px;flex:none}",
           "body .pv-share-head{display:flex!important;align-items:baseline!important;gap:8px 10px!important;flex:none!important;flex-wrap:wrap!important}",
@@ -3297,8 +3361,11 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       function fitShareOv() { /* pv-share-foot-tappable-20261228: 按 visualViewport 贴合可视区,页脚不被浏览器底栏压住 */
         var vv = window.visualViewport;
         if (!vv) return;
-        ov.style.setProperty("height", Math.round(vv.height) + "px", "important");
-        ov.style.setProperty("top", Math.round(vv.offsetTop || 0) + "px", "important");
+        var fh = Math.round(vv.height), ft = Math.round(vv.offsetTop || 0);
+        if (ov._fitH === fh && ov._fitT === ft) return; /* pv-share-perf-20261228: 尺寸没变不写样式不重排 */
+        ov._fitH = fh; ov._fitT = ft;
+        ov.style.setProperty("height", fh + "px", "important");
+        ov.style.setProperty("top", ft + "px", "important");
         ov.style.setProperty("bottom", "auto", "important");
       }
       fitShareOv();
@@ -3317,8 +3384,10 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var countEl = ov.querySelector(".pv-share-count");
       var nextBtn = ov.querySelector('[data-act="next"]'), backBtn = ov.querySelector('[data-act="back"]');
       var previewImg = ov.querySelector(".pv-share-preview img");
-      var step = 1, previewToken = 0, previewTimer = 0;
+      var step = 1, previewToken = 0, previewTimer = 0, previewCache = new Map(); /* pv-share-perf-20261228 */
       function close() {
+        previewToken++; clearTimeout(previewTimer);
+        previewCache.forEach(function (u) { URL.revokeObjectURL(u); }); previewCache.clear();
         if (window.visualViewport) {
           window.visualViewport.removeEventListener("resize", fitShareOv);
           window.visualViewport.removeEventListener("scroll", fitShareOv);
@@ -3352,6 +3421,9 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         countEl.textContent = "已选 " + selected.size + " 行" + (selected.size > 5 ? " · 长图" : "");
         nextBtn.disabled = !selected.size;
       }
+      /* pv-share-perf-20261228: 列表一次拼好再上屏(逐行 append 会逐行重排),
+         点击走委托,同步选中态用缓存节点不再全表 querySelector */
+      var rowEls = [], rowCks = [], rowFrag = document.createDocumentFragment();
       lines.forEach(function (el, idx) {
         var main = shareLinePlain(el, ".pv-main") || shareLinePlain(el);
         if (!main) return;
@@ -3363,54 +3435,88 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           (idx === ai ? '<span class="cur">当前</span>' : "");
         row.querySelector(".main").textContent = main;
         if (tr) row.querySelector(".tr").textContent = tr;
-        row.addEventListener("click", function () {
-          if (selected.has(idx)) selected.delete(idx);
-          else if (selected.size >= 10) { if (typeof toast === "function") toast("最多选 10 行，再多图太长了"); return; } /* pv-share-long-over5-20261228 */
-          else selected.add(idx);
-          syncRows(); syncHead();
-        });
-        listEl.appendChild(row);
+        rowEls.push(row); rowCks.push(row.querySelector(".ck"));
+        rowFrag.appendChild(row);
+      });
+      listEl.appendChild(rowFrag);
+      listEl.addEventListener("click", function (e) {
+        var row = e.target.closest ? e.target.closest(".pv-share-row") : null;
+        if (!row || !listEl.contains(row)) return;
+        var idx = +row.dataset.idx;
+        if (selected.has(idx)) selected.delete(idx);
+        else if (selected.size >= 10) { if (typeof toast === "function") toast("最多选 10 行，再多图太长了"); return; } /* pv-share-long-over5-20261228 */
+        else selected.add(idx);
+        syncRows(); syncHead();
       });
       function syncRows() {
-        listEl.querySelectorAll(".pv-share-row").forEach(function (row) {
+        rowEls.forEach(function (row, i) {
           var on = selected.has(+row.dataset.idx);
-          row.classList.toggle("sel", on);
-          row.querySelector(".ck").textContent = on ? "✓" : "";
+          if (row.classList.contains("sel") !== on) row.classList.toggle("sel", on);
+          var ck = on ? "✓" : "";
+          if (rowCks[i].textContent !== ck) rowCks[i].textContent = ck;
         });
       }
-      SHARE_STYLES.forEach(function (st) {
-        var b = document.createElement("button");
-        b.type = "button"; b.className = "pv-share-style"; b.dataset.style = st.id;
-        b.innerHTML = '<span class="sw"></span><span class="nm"></span><span class="rt"></span>';
-        b.querySelector(".sw").style.background = swatches[st.id] || "#333";
-        b.querySelector(".nm").textContent = st.name;
-        b.querySelector(".rt").textContent = st.ratio || "4:5";
-        b.addEventListener("click", function () {
-          styleId = st.id;
-          try { localStorage.setItem("ttml-share-style", styleId); } catch (e) {}
-          syncStyles(); queuePreview();
-        });
-        stylesEl.appendChild(b);
-      });
-      function syncStyles() {
-        stylesEl.querySelectorAll(".pv-share-style").forEach(function (b) {
-          b.classList.toggle("sel", b.dataset.style === styleId);
-          var st = SHARE_STYLES.find(function (x) { return x.id === b.dataset.style; });
+      /* pv-share-perf-20261228: 风格卡到第二步才建,打开分享先只建选行列表 */
+      var styleBtns = [], styleRts = [];
+      function buildStyles() {
+        if (styleBtns.length) return;
+        var frag = document.createDocumentFragment();
+        SHARE_STYLES.forEach(function (st) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "pv-share-style"; b.dataset.style = st.id;
+          b.innerHTML = '<span class="sw"></span><span class="nm"></span><span class="rt"></span>';
+          b.querySelector(".sw").style.background = swatches[st.id] || "#333";
+          b.querySelector(".nm").textContent = st.name;
           var rt = b.querySelector(".rt");
-          if (st && rt) rt.textContent = (st.ratio || "4:5") + (selected.size > 5 && st.id !== "long" ? " → 长图" : "");
+          rt.textContent = st.ratio || "4:5";
+          b.addEventListener("click", function () {
+            if (styleId === st.id && previewImg.src) return;
+            styleId = st.id;
+            try { localStorage.setItem("ttml-share-style", styleId); } catch (e) {}
+            syncStyles(); queuePreview();
+          });
+          styleBtns.push(b); styleRts.push(rt);
+          frag.appendChild(b);
+        });
+        stylesEl.appendChild(frag);
+      }
+      function syncStyles() {
+        styleBtns.forEach(function (b, i) {
+          var st = SHARE_STYLES[i];
+          b.classList.toggle("sel", st.id === styleId);
+          styleRts[i].textContent = (st.ratio || "4:5") + (selected.size > 5 && st.id !== "long" ? " → 长图" : "");
         });
       }
       function queuePreview() {
         clearTimeout(previewTimer);
         previewImg.classList.add("loading");
-        previewTimer = setTimeout(renderPreview, 130);
+        previewTimer = setTimeout(renderPreview, 50); /* pv-share-perf-20261228: 防抖 130→50ms,连点仍合并 */
       }
       async function renderPreview() {
+        var key = sortedSel().join(",") + "|" + focusIdx() + "|" + styleId;
+        if (previewCache.has(key)) { /* pv-share-perf-20261228: 切回看过的风格直接用缓存图 */
+          previewToken++;
+          previewImg.src = previewCache.get(key);
+          previewImg.classList.remove("loading");
+          return;
+        }
         var token = ++previewToken;
         try {
-          var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: .5 });
+          /* pv-share-perf-20261228: 预览 .4 倍(432 宽,仍高于显示尺寸)+ JPEG 异步编码,
+             不再 .5 倍 PNG 同步 toDataURL 卡主线程;生成图仍 2 倍 PNG 不变 */
+          var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: .4 });
           if (token !== previewToken || !out) return;
-          previewImg.src = out.canvas.toDataURL("image/png");
+          var blob = await new Promise(function (res) { out.canvas.toBlob(res, "image/jpeg", .82); });
+          if (token !== previewToken) return;
+          if (blob) {
+            var url = URL.createObjectURL(blob);
+            previewCache.set(key, url);
+            if (previewCache.size > 14) {
+              var oldKey = previewCache.keys().next().value;
+              URL.revokeObjectURL(previewCache.get(oldKey)); previewCache.delete(oldKey);
+            }
+            previewImg.src = url;
+          } else previewImg.src = out.canvas.toDataURL("image/jpeg", .82);
         } catch (e) {
           if (typeof toast === "function") toast("预览生成失败，换个风格试试");
         } finally {
@@ -3433,8 +3539,13 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       ov.querySelector('[data-act="cancel"]').addEventListener("click", close);
       nextBtn.addEventListener("click", async function () {
         if (!selected.size) return;
-        if (step === 1) { step = 2; syncHead(); syncStyles(); queuePreview(); return; }
+        if (step === 1) { step = 2; buildStyles(); syncHead(); syncStyles(); queuePreview(); return; }
         nextBtn.disabled = true; nextBtn.textContent = "生成中…";
+        /* pv-share-perf-20261228: 先让「生成中」画出来再跑重活,不然点完像没反应 */
+        await Promise.race([
+          new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 0); }); }),
+          new Promise(function (r) { setTimeout(r, 90); })
+        ]);
         try {
           var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: 2 });
           if (!out) throw new Error("empty");
@@ -3453,10 +3564,11 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           if (typeof toast === "function") toast("图片生成失败，再试一次");
         }
       });
-      syncRows(); syncHead(); syncStyles();
+      syncRows(); syncHead(); /* pv-share-perf-20261228: 风格卡第二步再建 */
       var curRow = listEl.querySelector('[data-idx="' + ai + '"]');
       if (curRow) setTimeout(function () { curRow.scrollIntoView({ block: "center" }); }, 60);
     }
+    shareBtn.addEventListener("pointerdown", warmShareAssets, { passive: true }); /* pv-share-perf-20261228 */
     shareBtn.addEventListener("click", openSharePicker);
   }
   /* 打开分享链接：t 参数定位播放进度 */
