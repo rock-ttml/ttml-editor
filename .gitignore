@@ -11,6 +11,7 @@ node_modules/
 # 同步记录不入库
 *.muse-github-snapshot-sync.json
 *.muse-github-snapshot-sync.json.tmp-*
-# 本地旧版打包文件不入库（发行版走 Releases）
+# 本地打包文件不入库（发行版走 Releases；新附件 TTML-Editor-*，旧 TTML-XiuGai-* 保留模式）
+TTML-Editor-v*.html
 TTML-XiuGai-v*.html
 TTML修改-v*.html
