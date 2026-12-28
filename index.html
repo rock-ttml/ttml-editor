@@ -2723,7 +2723,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
     shareBtn.title = "分享歌词板（自动截屏并下载图片）"; /* pv-share-shot-20261227 */
     shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.2 10.8 7-4M8.2 13.2l7 4"/></svg>';
     pvControls.appendChild(shareBtn);
-    function shareShot() {
+    async function shareShot() { /* pv-share-cover-glass-20261228 */
       var panel = document.getElementById("previewPanel");
       var lines = panel ? Array.from(panel.querySelectorAll(".pv-line")) : [];
       if (!lines.length) { if (typeof toast === "function") toast("先载入歌词再分享"); return; }
@@ -2735,13 +2735,52 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var f = typeof activeFile === "function" ? activeFile() : null;
       var title = metaLines[0] || (f ? f.name.replace(/\.[^.]+$/, "") : "歌词");
       var artist = metaLines[1] || "";
+      var coverEl = panel.querySelector(".pv-cover img");
+      var coverImg = null;
+      if (coverEl && coverEl.src) {
+        if (/^(data:|blob:)/.test(coverEl.src) && coverEl.complete && coverEl.naturalWidth) coverImg = coverEl;
+        else {
+          coverImg = await new Promise(function (resolve) {
+            var im = new Image(); im.crossOrigin = "anonymous";
+            var done = false;
+            var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 2500);
+            im.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(im); } };
+            im.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+            im.src = coverEl.src;
+          });
+        }
+      }
+      var accentRgb = (getComputedStyle(document.documentElement).getPropertyValue("--cover-accent-rgb") || "250,44,85").trim();
       var W = 1080, H = 1350, cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       var c = cv.getContext("2d");
       var g = c.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, "#17171d"); g.addColorStop(.55, "#0b0b10"); g.addColorStop(1, "#1d1114");
       c.fillStyle = g; c.fillRect(0, 0, W, H);
-      c.fillStyle = "#ff3b30"; c.fillRect(72, 76, 56, 8);
+      if (coverImg) {
+        try {
+          var iw = coverImg.naturalWidth || coverImg.width, ih = coverImg.naturalHeight || coverImg.height;
+          var scale = Math.max(W / iw, H / ih) * 1.28, dw = iw * scale, dh = ih * scale;
+          c.save();
+          try { c.filter = "blur(64px) saturate(1.65) brightness(.62)"; } catch (e) {}
+          c.drawImage(coverImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          c.restore();
+        } catch (e) {}
+      } else {
+        var glow = c.createRadialGradient(W * .82, H * .1, 40, W * .82, H * .1, W * .95);
+        glow.addColorStop(0, "rgba(" + accentRgb + ",.5)"); glow.addColorStop(1, "rgba(" + accentRgb + ",0)");
+        c.fillStyle = glow; c.fillRect(0, 0, W, H);
+      }
+      var shade = c.createLinearGradient(0, 0, 0, H);
+      shade.addColorStop(0, "rgba(0,0,0,.22)"); shade.addColorStop(.45, "rgba(0,0,0,.34)"); shade.addColorStop(1, "rgba(0,0,0,.62)");
+      c.fillStyle = shade; c.fillRect(0, 0, W, H);
+      c.fillStyle = "rgba(255,255,255,.07)";
+      c.beginPath();
+      if (c.roundRect) c.roundRect(40, 40, W - 80, H - 80, 44); else c.rect(40, 40, W - 80, H - 80);
+      c.fill();
+      c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2; c.stroke();
+      c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18; c.shadowOffsetY = 3;
+      c.fillStyle = "rgb(" + accentRgb + ")"; c.fillRect(72, 76, 56, 8);
       function wrap(text, font, maxW) {
         c.font = font; var out = [], cur = "";
         Array.from(text || "").forEach(function (ch) {
@@ -2759,12 +2798,17 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       var y = 112;
       y = drawText(title, 72, y, "800 56px MiSans,system-ui,sans-serif", "#fff", W - 300, 68);
       if (artist) y = drawText(artist, 72, y + 6, "500 34px MiSans,system-ui,sans-serif", "rgba(255,255,255,.68)", W - 300, 44);
-      var cover = panel.querySelector(".pv-cover img");
-      if (cover && cover.complete && cover.naturalWidth && /^(data:|blob:)/.test(cover.src)) {
+      if (coverImg) {
         try {
+          c.save();
+          c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 36; c.shadowOffsetY = 14;
+          c.beginPath();
+          if (c.roundRect) c.roundRect(W - 240, 88, 168, 168, 28); else c.rect(W - 240, 88, 168, 168);
+          c.clip(); c.drawImage(coverImg, W - 240, 88, 168, 168); c.restore();
           c.save(); c.beginPath();
-          if (c.roundRect) c.roundRect(W - 212, 96, 140, 140, 24); else c.rect(W - 212, 96, 140, 140);
-          c.clip(); c.drawImage(cover, W - 212, 96, 140, 140); c.restore();
+          if (c.roundRect) c.roundRect(W - 240, 88, 168, 168, 28); else c.rect(W - 240, 88, 168, 168);
+          c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 2; c.stroke(); c.restore();
+          c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18; c.shadowOffsetY = 3;
         } catch (e) {}
       }
       y = Math.max(y + 54, 330);
@@ -2786,7 +2830,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         y += active ? 30 : 20;
       });
       c.font = "600 27px MiSans,system-ui,sans-serif"; c.fillStyle = "rgba(255,255,255,.55)";
-      c.fillText("TTML 修改 · 歌词板", 72, H - 78);
+      c.fillText("TTML Editor · 歌词板", 72, H - 78);
       cv.toBlob(function (blob) {
         if (!blob) { if (typeof toast === "function") toast("截屏生成失败"); return; }
         var a = document.createElement("a");
