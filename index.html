@@ -2885,6 +2885,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       }
       function buildBlock(el, scale) {
         var active = el.classList.contains("active");
+        var dist = Math.abs(lines.indexOf(el) - ai); /* pv-share-board-mask-blur-20261228: 与当前行距离,决定遮罩模糊/淡出档位 */
         var maxW = W - 144, parts = [];
         var mainEl = el.querySelector(".pv-main"), romanEl = el.querySelector(".pv-roman");
         var mainTokens = extractTokens(mainEl || el);
@@ -2912,24 +2913,25 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
         });
         var gap = Math.round((active ? 30 : 22) * scale);
         var height = parts.reduce(function (sum, part) { return sum + part.height + 4; }, 0) + gap;
-        return { el: el, active: active, parts: parts, height: height, gap: gap };
+        return { el: el, active: active, dist: dist, parts: parts, height: height, gap: gap };
       }
+      var dc = c; /* pv-share-board-mask-blur-20261228: 歌词先画独立图层,再统一上遮罩 */
       function drawPart(part, x, y) {
-        c.textBaseline = "top";
+        dc.textBaseline = "top";
         if (part.kind === "text") {
-          c.font = fontOf(part.weight, part.size); c.fillStyle = part.color;
-          part.lines.forEach(function (ln, i) { c.fillText(ln, x, y + i * part.size * 1.38); });
+          dc.font = fontOf(part.weight, part.size); dc.fillStyle = part.color;
+          part.lines.forEach(function (ln, i) { dc.fillText(ln, x, y + i * part.size * 1.38); });
           return;
         }
         part.rows.forEach(function (row, ri) {
           var rowY = y + ri * part.rowH;
           row.forEach(function (t) {
             if (t.roman) {
-              c.font = fontOf(600, part.romanSize); c.fillStyle = part.romanColor;
-              c.fillText(t.roman, x + t.x + (t.w - t.rw) / 2, rowY);
+              dc.font = fontOf(600, part.romanSize); dc.fillStyle = part.romanColor;
+              dc.fillText(t.roman, x + t.x + (t.w - t.rw) / 2, rowY);
             }
-            c.font = fontOf(part.weight, part.size); c.fillStyle = part.color;
-            c.fillText(t.base, x + t.x + (t.w - t.bw) / 2, rowY + (part.hasRoman ? part.romanSize * 1.30 : 0));
+            dc.font = fontOf(part.weight, part.size); dc.fillStyle = part.color;
+            dc.fillText(t.base, x + t.x + (t.w - t.bw) / 2, rowY + (part.hasRoman ? part.romanSize * 1.30 : 0));
           });
         });
       }
@@ -2994,17 +2996,50 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
           chosenTotal = chosen.reduce(function (sum, bl) { return sum + bl.height; }, 0);
         }
       }
-      c.save();
-      c.beginPath(); c.rect(56, contentTop - 8, W - 112, avail + 8); c.clip();
+      /* pv-share-board-mask-blur-20261228: 参考歌词板遮罩模糊——当前行清晰,
+         上下行按距离逐级模糊+淡出(dist1 轻、dist2/3 重),歌词区上下再加遮罩渐隐 */
+      var lyricCv = document.createElement("canvas");
+      lyricCv.width = W * 2; lyricCv.height = H * 2;
+      var lc = lyricCv.getContext("2d");
+      lc.scale(2, 2);
+      dc = lc;
+      lc.save();
+      lc.beginPath(); lc.rect(56, contentTop - 8, W - 112, avail + 8); lc.clip();
       var cy = contentTop + Math.max(0, Math.min(72, (avail - chosenTotal) / 2)); /* 内容少时居中,不堆在顶部留大片空白 */
+      var lyricTop = cy;
       chosen.forEach(function (bl) {
         /* pv-share-lyric-shadow-20261228: 生成图片歌词阴影,当前行更重保可读 */
-        c.shadowColor = bl.active ? "rgba(0,0,0,.72)" : "rgba(0,0,0,.58)";
-        c.shadowBlur = bl.active ? 26 : 20;
-        c.shadowOffsetY = bl.active ? 5 : 4;
+        lc.shadowColor = bl.active ? "rgba(0,0,0,.72)" : "rgba(0,0,0,.58)";
+        lc.shadowBlur = bl.active ? 26 : 20;
+        lc.shadowOffsetY = bl.active ? 5 : 4;
+        var fade = bl.active ? [1, 0] : bl.dist === 1 ? [.58, 2.2] : bl.dist === 2 ? [.44, 4.6] : bl.dist === 3 ? [.36, 7] : [.28, 9];
+        lc.globalAlpha = fade[0];
+        try { lc.filter = fade[1] ? "blur(" + fade[1] + "px)" : "none"; } catch (e) {}
         bl.parts.forEach(function (part) { drawPart(part, 72, cy); cy += part.height + 4; });
         cy += bl.gap;
+        lc.globalAlpha = 1;
+        try { lc.filter = "none"; } catch (e) {}
       });
+      lc.restore();
+      dc = c;
+      /* 上下遮罩:首尾行向边缘渐隐,中间完全不透明(同歌词板 pv-fade/mask) */
+      var lyricBottom = Math.min(cy, contentBottom);
+      if (lyricBottom > lyricTop + 160) {
+        lc.save();
+        lc.globalCompositeOperation = "destination-in";
+        var mask = lc.createLinearGradient(0, lyricTop, 0, lyricBottom);
+        var fadeIn = Math.min(.14, 96 / (lyricBottom - lyricTop));
+        mask.addColorStop(0, "rgba(0,0,0,.22)");
+        mask.addColorStop(fadeIn, "rgba(0,0,0,1)");
+        mask.addColorStop(1 - fadeIn, "rgba(0,0,0,1)");
+        mask.addColorStop(1, "rgba(0,0,0,.18)");
+        lc.fillStyle = mask;
+        lc.fillRect(0, lyricTop, W, lyricBottom - lyricTop);
+        lc.restore();
+      }
+      c.save();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.drawImage(lyricCv, 0, 0, W, H);
       c.restore();
       c.save(); c.shadowBlur = 0;
       c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 1.5;
