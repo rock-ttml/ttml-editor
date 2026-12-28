@@ -3187,8 +3187,7 @@ setGhStatus("正在把歌词提交到 fork 分支 …");try{await ghPutFile(gh,f
       }
       c.font = fontOf(600, 25); c.fillStyle = pal.foot; c.textBaseline = "middle";
       c.fillText("TTML Editor · 歌词板", footTextX, H - 73);
-      c.font = fontOf(500, 22); c.fillStyle = pal.faint; c.textAlign = "right";
-      c.fillText(style.name + (isLong && style.id !== "long" ? " · 长图" : ""), W - 72, H - 73); c.textAlign = "left";
+      /* pv-share-no-style-name-20261228: 生成图右下角不写风格名,风格只在选风格菜单/预览里看 */
       return { canvas: cv, title: title };
     }
 
