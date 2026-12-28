@@ -329,8 +329,9 @@ python3 -m http.server 8000
 ## 更新日志
 
 <!-- changelog:start -->
-v4.0.0A 之后未发版的工具更新（1 项）：
+v4.0.0A 之后未发版的工具更新（2 项）：
 
+- `2026-12-29 07:47` 注音翻译适配最新模型参数
 - `2026-12-29 07:41` docs: 文案旧名改 TTML Editor（Telegram 频道地址与旧附件名保留）
 <!-- changelog:end -->
 
