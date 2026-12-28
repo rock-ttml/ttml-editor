@@ -2926,6 +2926,11 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
     async function renderShareShot(opts) { /* pv-share-cover-glass-20261228 */
       opts = opts || {};
       var style = SHARE_STYLES.find(function (st) { return st.id === opts.style; }) || SHARE_STYLES[0];
+      /* pv-share-opts-20261229: 折叠小选项——上下渐隐开关/非当前行模糊档/清晰增强,默认渐隐开+标准+清晰增强开 */
+      var so = opts.shareOpts || {};
+      var shareMask = so.mask !== false;
+      var shareFade = (so.fade === "clear" || so.fade === "light") ? so.fade : "std";
+      var shareClear = so.clear !== false;
       var pal = style.light ? {
         text: "#191920", sub: "rgba(25,25,32,.66)", faint: "rgba(25,25,32,.46)",
         roman: "rgba(25,25,32,.58)", romanActive: "rgba(25,25,32,.70)", tr: "rgba(25,25,32,.80)",
@@ -2943,6 +2948,15 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       };
       if (style.spotify) { pal.sub = "rgba(167,243,208,.85)"; pal.tr = "rgba(209,250,229,.88)"; pal.roman = "rgba(167,243,208,.72)"; pal.romanActive = "rgba(167,243,208,.85)"; }
       if (style.am) { pal.sub = "rgba(255,133,163,.96)"; pal.faint = "rgba(255,255,255,.55)"; } /* pv-share-beauty-20261228: AM 歌手行粉红点缀 */
+      if (shareClear) { /* pv-share-opts-20261229: 清晰增强——注音/译文/副标题对比拉满,不再灰蒙蒙 */
+        if (style.light) { pal.sub = "rgba(25,25,32,.80)"; pal.faint = "rgba(25,25,32,.62)"; pal.roman = "rgba(25,25,32,.74)"; pal.romanActive = "rgba(25,25,32,.86)"; pal.tr = "rgba(25,25,32,.94)"; pal.foot = "rgba(25,25,32,.72)"; }
+        else {
+          if (!style.am && !style.spotify) pal.sub = "rgba(255,255,255,.90)";
+          pal.faint = "rgba(255,255,255,.66)";
+          if (!style.spotify) { pal.roman = "rgba(255,255,255,.82)"; pal.romanActive = "rgba(255,255,255,.94)"; pal.tr = "rgba(255,255,255,.96)"; }
+          pal.foot = "rgba(255,255,255,.76)";
+        }
+      }
       var panel = document.getElementById("previewPanel");
       var lines = panel ? Array.from(panel.querySelectorAll(".pv-line")) : [];
       if (!lines.length) return null;
@@ -3095,9 +3109,9 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
         var mainTokens = extractTokens(mainEl || el);
         if (!mainTokens.length) mainTokens = extractTokens(el);
         if (romanEl && cleanText(romanEl) && !mainTokens.some(function (t) { return !!t.roman; }))
-          parts.push(layoutText(cleanText(romanEl), 600, Math.round(22 * scale), maxW, pal.roman, 2));
+          parts.push(layoutText(cleanText(romanEl), shareClear ? 650 : 600, Math.round(22 * scale), maxW, pal.roman, 2));
         if (mainTokens.length)
-          parts.push(layoutTokens(mainTokens, active ? 800 : 620, Math.round((active ? 57 : 45) * scale * (style.mainBoost || 1)), maxW,
+          parts.push(layoutTokens(mainTokens, active ? 800 : (shareClear ? 690 : 620), Math.round((active ? 57 : 45) * scale * (style.mainBoost || 1)), maxW,
             pal.text, active ? pal.romanActive : pal.roman));
         var bgEl = el.querySelector(".pv-bg"), bgRomanEl = el.querySelector(".pv-bg-roman"), bgTrEl = el.querySelector(".pv-bg-tr");
         if (bgEl) {
@@ -3106,14 +3120,14 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
             parts.push(layoutText(tag.textContent.trim(), 600, Math.round(22 * scale), maxW, pal.bgTag, 1));
           var bgTokens = extractTokens(bgEl);
           if (bgRomanEl && cleanText(bgRomanEl) && !bgTokens.some(function (t) { return !!t.roman; }))
-            parts.push(layoutText(cleanText(bgRomanEl), 600, Math.round(20 * scale), maxW, pal.roman, 2));
+            parts.push(layoutText(cleanText(bgRomanEl), shareClear ? 650 : 600, Math.round(20 * scale), maxW, pal.roman, 2));
           if (bgTokens.length)
-            parts.push(layoutTokens(bgTokens, 600, Math.round(30 * scale), maxW, pal.bgText, pal.roman));
+            parts.push(layoutTokens(bgTokens, shareClear ? 660 : 600, Math.round(30 * scale), maxW, pal.bgText, pal.roman));
         }
         if (bgTrEl && cleanText(bgTrEl))
-          parts.push(layoutText(cleanText(bgTrEl), 500, Math.round(27 * scale), maxW, pal.tr, 2));
+          parts.push(layoutText(cleanText(bgTrEl), shareClear ? 560 : 500, Math.round(27 * scale), maxW, pal.tr, 2));
         el.querySelectorAll(".pv-tr:not(.pv-bg-tr)").forEach(function (tr) {
-          if (cleanText(tr)) parts.push(layoutText(cleanText(tr), 500, Math.round(30 * scale), maxW, pal.tr, 2));
+          if (cleanText(tr)) parts.push(layoutText(cleanText(tr), shareClear ? 560 : 500, Math.round(30 * scale), maxW, pal.tr, 2));
         });
         var gap = Math.round((active ? 44 : 34) * scale); /* pv-share-beauty-20261228: 段间距拉开 */
         var height = parts.reduce(function (sum, part) { return sum + part.height + 6; }, 0) + gap;
@@ -3132,6 +3146,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       cv.width = Math.round(W * outScale); cv.height = Math.round(H * outScale); /* pv-share-hires-20261228: 下载 2160x2700,预览半倍 */
       c = cv.getContext("2d");
       c.scale(outScale, outScale);
+      c.imageSmoothingEnabled = true; try { c.imageSmoothingQuality = "high"; } catch (e) {} /* pv-share-opts-20261229: 封面/logo 缩放走高质量采样 */
       var g = c.createLinearGradient(0, 0, W, H);
       if (style.light) { g.addColorStop(0, "#f7f3ec"); g.addColorStop(.55, "#f1ece2"); g.addColorStop(1, "#e9e2d4"); }
       else if (style.bg === "solid") { g.addColorStop(0, style.solid); g.addColorStop(1, style.solid); }
@@ -3194,7 +3209,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
         noirGlow.addColorStop(0, "rgba(" + accentRgb + ",.14)"); noirGlow.addColorStop(1, "rgba(" + accentRgb + ",0)");
         c.fillStyle = noirGlow; c.fillRect(0, 0, W, H);
       }
-      c.shadowColor = pal.shadow; c.shadowBlur = (style.light ? 8 : 18) * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 3; /* pv-share-perf-20261228: 预览阴影减半,生成图不变 */
+      c.shadowColor = pal.shadow; c.shadowBlur = (style.light ? 8 : (shareClear ? 9 : 18)) * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 3; /* pv-share-perf-20261228: 预览阴影减半,生成图不变 */
       function drawPart(part, x, y) {
         dc.textBaseline = "top";
         if (part.kind === "text") {
@@ -3212,7 +3227,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
           var rx = x + ox2;
           row.forEach(function (t) {
             if (t.roman) {
-              dc.font = fontOf(600, part.romanSize); dc.fillStyle = part.romanColor;
+              dc.font = fontOf(shareClear ? 650 : 600, part.romanSize); dc.fillStyle = part.romanColor;
               dc.fillText(t.roman, rx + t.x + (t.w - t.rw) / 2, rowY);
             }
             dc.font = fontOf(part.weight, part.size); dc.fillStyle = part.color;
@@ -3273,7 +3288,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
           c.save(); c.beginPath();
           if (c.roundRect) c.roundRect(coverX, headTop, coverSize, coverSize, style.am || style.centerCover ? 32 : style.spotify ? 8 : 26); else c.rect(coverX, headTop, coverSize, coverSize);
           c.strokeStyle = style.id === "clear" ? "rgba(" + accentRgb + ",.55)" : pal.coverStroke; c.lineWidth = 2; c.stroke(); c.restore(); /* pv-share-beauty-20261228: 清晰海报封面描边带封面色 */
-          c.shadowColor = pal.shadow; c.shadowBlur = (style.light ? 8 : 18) * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 3;
+          c.shadowColor = pal.shadow; c.shadowBlur = (style.light ? 8 : (shareClear ? 9 : 18)) * (outScale < 1 ? .5 : 1); c.shadowOffsetY = 3;
         } catch (e) {}
       }
       var contentTop = Math.max(headTop + coverSize, y) + (style.am ? 48 : 58);
@@ -3322,6 +3337,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       lyricCv.width = Math.round(W * outScale); lyricCv.height = Math.round(H * outScale);
       var lc = lyricCv.getContext("2d");
       lc.scale(outScale, outScale);
+      lc.imageSmoothingEnabled = true; try { lc.imageSmoothingQuality = "high"; } catch (e) {}
       dc = lc;
       lc.save();
       lc.beginPath(); lc.rect(40, contentTop - 8, W - 80, avail + 8); lc.clip();
@@ -3332,13 +3348,16 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
         lc.shadowColor = (style.id === "neon" && bl.active)
           ? "rgba(" + accentRgb + ",.85)"
           : (bl.active ? pal.lyricShadowActive : pal.lyricShadow);
-        lc.shadowBlur = (style.light ? 6 : (style.id === "neon" && bl.active ? 28 : (bl.active ? 18 : 14))) * (outScale < 1 ? .5 : 1);
+        lc.shadowBlur = (style.light ? 6 : (style.id === "neon" && bl.active ? 28 : (bl.active ? 18 : 14))) * (shareClear ? .5 : 1) * (outScale < 1 ? .5 : 1); /* pv-share-opts-20261229: 清晰增强减阴影糊,字边缘更利 */
         lc.shadowOffsetY = bl.active ? 4 : 3;
         /* pv-share-no-left-bar-20261228: 所有样式都不画当前行左侧竖线,歌词左边缘保持干净 */
-        var fade = bl.active ? [1, 0]
+        /* pv-share-opts-20261229: 非当前行档位——清晰=全行不模糊不淡出,轻微=只轻淡,标准=原风格档 */
+        var fade = (bl.active || shareFade === "clear") ? [1, 0]
+          : shareFade === "light" ? (bl.dist === 1 ? [.95, .4] : bl.dist === 2 ? [.90, .9] : [.85, 1.4])
           : style.fade === "none" ? [.94, 0]
           : style.fade === "mild" ? (bl.dist === 1 ? [.86, .8] : bl.dist === 2 ? [.74, 1.6] : [.64, 2.4])
           : bl.dist === 1 ? [.72, 1.6] : bl.dist === 2 ? [.55, 3.2] : bl.dist === 3 ? [.42, 5] : [.34, 6.5];
+        if (shareClear && !bl.active && shareFade === "std") fade = [Math.min(1, fade[0] + .08), fade[1] * .6];
         lc.globalAlpha = fade[0];
         try { lc.filter = fade[1] ? "blur(" + fade[1] + "px)" : "none"; } catch (e) {}
         var bx = (W - (bl.parts[0] ? bl.parts[0].maxW : W - 144)) / 2; /* pv-share-beauty-20261228: 窄歌词区居中对齐 */
@@ -3351,7 +3370,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       dc = c;
       /* 上下遮罩:首尾行向边缘渐隐,中间完全不透明(同歌词板 pv-fade/mask) */
       var lyricBottom = Math.min(cy, contentBottom);
-      if ((style.mask || isLong) && lyricBottom > lyricTop + 160) {
+      if (shareMask && (style.mask || isLong) && lyricBottom > lyricTop + 160) { /* pv-share-opts-20261229: 上下渐隐可关,关后首尾行全清晰 */
         /* pv-share-long-over5-20261228: 长图上下渐隐——首尾向边缘淡出,中间完全不透明 */
         lc.save();
         lc.globalCompositeOperation = "destination-in";
@@ -3448,6 +3467,18 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       var styleId = "glass";
       try { styleId = localStorage.getItem("ttml-share-style") || "glass"; } catch (e) {}
       if (!SHARE_STYLES.some(function (st) { return st.id === styleId; })) styleId = "glass";
+      /* pv-share-opts-20261229: 小选项记住选择(渐隐/非当前行/清晰增强/折叠开合) */
+      var shareOpts = { mask: true, fade: "std", clear: true, open: false };
+      try {
+        var savedOpts = JSON.parse(localStorage.getItem("ttml-share-opts") || "null");
+        if (savedOpts) {
+          shareOpts.mask = savedOpts.mask !== false;
+          shareOpts.fade = (savedOpts.fade === "clear" || savedOpts.fade === "light") ? savedOpts.fade : "std";
+          shareOpts.clear = savedOpts.clear !== false;
+          shareOpts.open = !!savedOpts.open;
+        }
+      } catch (e) {}
+      function saveShareOpts() { try { localStorage.setItem("ttml-share-opts", JSON.stringify(shareOpts)); } catch (e) {} }
       var oldShareCss=document.getElementById("pvSharePickerStyle"); if(oldShareCss) oldShareCss.remove();
       if (!document.getElementById("pvSharePickerStyle2")) { /* pv-share-sheet-solid-20261228: 旧样式清掉,新样式挂 body 末尾压过全局覆盖 */
         var css = document.createElement("style"); css.id = "pvSharePickerStyle2";
@@ -3493,7 +3524,27 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
           "body .pv-share-foot .primary{background:#fa2c55!important;border-color:#fa2c55!important;font-weight:700!important;padding:11px 18px!important;font-size:14.5px!important}",
           ".pv-share-foot .primary:disabled{opacity:.45}",
           "body .pv-share-foot .ghost{padding:11px 14px!important;font-size:14.5px!important}",
-          "body .pv-share-count{font-size:12.5px!important;color:rgba(255,255,255,.6)!important;align-self:center!important;white-space:nowrap!important;flex:none!important}"
+          "body .pv-share-count{font-size:12.5px!important;color:rgba(255,255,255,.6)!important;align-self:center!important;white-space:nowrap!important;flex:none!important}",
+          /* pv-share-opts-20261229: 折叠小选项——毛玻璃深底,grid-rows 折叠动画,开关/分段自制 */
+          "body .pv-share-opts{flex:none!important;margin:8px 0 2px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important;background:rgba(255,255,255,.05)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;overflow:hidden!important}",
+          "body .pv-share-opts-head{appearance:none!important;width:100%!important;height:auto!important;min-height:0!important;display:flex!important;align-items:center!important;gap:8px!important;background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font-family:inherit!important;font-size:13.5px!important;font-weight:650!important;padding:10px 14px!important;cursor:pointer!important;text-align:left!important;touch-action:manipulation!important;pointer-events:auto!important}",
+          "body .pv-share-opts-sum{flex:1!important;min-width:0!important;font-size:12px!important;font-weight:500!important;color:rgba(255,255,255,.55)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}",
+          "body .pv-share-opts .chev{flex:none!important;font-size:15px!important;line-height:1!important;color:rgba(255,255,255,.6)!important;transition:transform .32s cubic-bezier(.22,1,.36,1)!important}",
+          "body .pv-share-opts.open .chev{transform:rotate(180deg)!important}",
+          "body .pv-share-opts-body{display:grid!important;grid-template-rows:0fr!important;transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1)!important}",
+          "body .pv-share-opts.open .pv-share-opts-body{grid-template-rows:1fr!important}",
+          "body .pv-share-opts-inner{overflow:hidden!important;min-height:0!important;padding:0 14px!important;opacity:0!important;transition:opacity .26s ease!important}",
+          "body .pv-share-opts.open .pv-share-opts-inner{opacity:1!important;padding-bottom:8px!important}",
+          "body .pv-share-opt-row{display:flex!important;align-items:center!important;gap:10px!important;padding:7px 0!important;border-top:1px solid rgba(255,255,255,.07)!important}",
+          "body .pv-share-opt-row .lb{flex:1!important;min-width:0!important;font-size:13px!important;color:rgba(255,255,255,.88)!important}",
+          "body .pv-share-opt-row .lb small{display:block!important;font-size:11px!important;color:rgba(255,255,255,.45)!important;margin-top:1px!important}",
+          "body .pv-share-switch{appearance:none!important;flex:none!important;width:46px!important;height:27px!important;min-height:0!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.12)!important;position:relative!important;cursor:pointer!important;padding:0!important;box-shadow:none!important;transition:background .22s ease,border-color .22s ease!important;touch-action:manipulation!important;pointer-events:auto!important}",
+          "body .pv-share-switch i{position:absolute!important;top:2px!important;left:2px!important;width:21px!important;height:21px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.4)!important;transition:left .24s cubic-bezier(.22,1,.36,1)!important}",
+          "body .pv-share-switch[aria-checked=true]{background:#fa2c55!important;border-color:#fa2c55!important}",
+          "body .pv-share-switch[aria-checked=true] i{left:21px!important}",
+          "body .pv-share-seg{flex:none!important;display:flex!important;gap:2px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;padding:2px!important}",
+          "body .pv-share-seg button{appearance:none!important;border:0!important;background:none!important;box-shadow:none!important;color:rgba(255,255,255,.65)!important;font-family:inherit!important;font-size:12.5px!important;font-weight:600!important;border-radius:999px!important;padding:5px 11px!important;height:auto!important;min-height:0!important;width:auto!important;cursor:pointer!important;white-space:nowrap!important;transition:background .2s ease,color .2s ease!important;touch-action:manipulation!important;pointer-events:auto!important}",
+          "body .pv-share-seg button.on{background:rgba(250,44,85,.9)!important;color:#fff!important}"
         ].join("\n");
         document.body.appendChild(css);
       }
@@ -3524,6 +3575,13 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
         '<div class="pv-share-list"></div></div>' +
         '<div class="pv-share-step2" hidden>' +
         '<div class="pv-share-preview"><img alt="分享图预览"></div>' +
+        /* pv-share-opts-20261229: 折叠小选项区 */
+        '<div class="pv-share-opts"><button type="button" class="pv-share-opts-head" aria-expanded="false"><span>小选项</span><span class="pv-share-opts-sum"></span><span class="chev">⌄</span></button>' +
+        '<div class="pv-share-opts-body"><div class="pv-share-opts-inner">' +
+        '<div class="pv-share-opt-row"><span class="lb">上下渐隐模糊<small>关掉后首尾行也全清晰</small></span><button type="button" class="pv-share-switch" data-opt="mask" role="switch" aria-checked="true" aria-label="上下渐隐模糊"><i></i></button></div>' +
+        '<div class="pv-share-opt-row"><span class="lb">非当前行<small>清晰=每行都清楚</small></span><span class="pv-share-seg" data-opt="fade"><button type="button" data-v="clear">清晰</button><button type="button" data-v="light">轻微</button><button type="button" data-v="std">标准</button></span></div>' +
+        '<div class="pv-share-opt-row"><span class="lb">清晰增强<small>字更实、对比更高、阴影更利</small></span><button type="button" class="pv-share-switch" data-opt="clear" role="switch" aria-checked="true" aria-label="清晰增强"><i></i></button></div>' +
+        '</div></div></div>' +
         '<div class="pv-share-styles"></div></div>' +
         '<div class="pv-share-foot"><span class="pv-share-count"></span><span class="grow"></span>' +
         '<button type="button" class="ghost" data-act="back" hidden>上一步</button>' +
@@ -3556,6 +3614,41 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       var countEl = ov.querySelector(".pv-share-count");
       var nextBtn = ov.querySelector('[data-act="next"]'), backBtn = ov.querySelector('[data-act="back"]');
       var previewImg = ov.querySelector(".pv-share-preview img");
+      /* pv-share-opts-20261229: 折叠小选项接线 */
+      var optsEl = ov.querySelector(".pv-share-opts"), optsHead = ov.querySelector(".pv-share-opts-head"),
+        optsSum = ov.querySelector(".pv-share-opts-sum");
+      function syncShareOptsUI() {
+        optsEl.classList.toggle("open", !!shareOpts.open);
+        optsHead.setAttribute("aria-expanded", shareOpts.open ? "true" : "false");
+        ov.querySelectorAll(".pv-share-switch").forEach(function (b) {
+          b.setAttribute("aria-checked", shareOpts[b.dataset.opt] ? "true" : "false");
+        });
+        ov.querySelectorAll('.pv-share-seg[data-opt="fade"] button').forEach(function (b) {
+          b.classList.toggle("on", b.dataset.v === shareOpts.fade);
+        });
+        optsSum.textContent = (shareOpts.mask ? "渐隐开" : "渐隐关") + " · 非当前行" +
+          (shareOpts.fade === "clear" ? "清晰" : shareOpts.fade === "light" ? "轻微" : "标准") +
+          (shareOpts.clear ? " · 清晰增强" : "");
+      }
+      optsHead.addEventListener("click", function () {
+        shareOpts.open = !shareOpts.open; saveShareOpts(); syncShareOptsUI();
+      });
+      ov.querySelectorAll(".pv-share-switch").forEach(function (b) {
+        b.addEventListener("click", function () {
+          shareOpts[b.dataset.opt] = !shareOpts[b.dataset.opt];
+          saveShareOpts(); syncShareOptsUI(); syncHead();
+          if (step === 2) queuePreview();
+        });
+      });
+      ov.querySelectorAll('.pv-share-seg[data-opt="fade"] button').forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (shareOpts.fade === b.dataset.v) return;
+          shareOpts.fade = b.dataset.v;
+          saveShareOpts(); syncShareOptsUI();
+          if (step === 2) queuePreview();
+        });
+      });
+      syncShareOptsUI();
       var step = 1, previewToken = 0, previewTimer = 0, previewCache = new Map(); /* pv-share-perf-20261228 */
       function close() {
         previewToken++; clearTimeout(previewTimer);
@@ -3584,7 +3677,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
       }
       function syncHead() {
         titleEl.textContent = step === 1 ? "选要分享的歌词" : "选风格";
-        subEl.textContent = step === 1 ? "点选行，超 5 行自动长图上下渐隐（最多 10 行）" : (selected.size > 5 ? "已选 " + selected.size + " 行 · 长图上下渐隐，点风格看预览" : "点风格看预览，比例已配好");
+        subEl.textContent = step === 1 ? "点选行，超 5 行自动长图" + (shareOpts.mask ? "上下渐隐" : "") + "（最多 10 行）" : (selected.size > 5 ? "已选 " + selected.size + " 行 · 长图" + (shareOpts.mask ? "上下渐隐" : "") + "，点风格看预览" : "点风格看预览，比例已配好");
         dots[0].className = step === 1 ? "on" : "";
         dots[1].className = step === 2 ? "on" : "";
         step1.hidden = step !== 1; step2.hidden = step !== 2;
@@ -3665,7 +3758,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
         previewTimer = setTimeout(renderPreview, 50); /* pv-share-perf-20261228: 防抖 130→50ms,连点仍合并 */
       }
       async function renderPreview() {
-        var key = sortedSel().join(",") + "|" + focusIdx() + "|" + styleId;
+        var key = sortedSel().join(",") + "|" + focusIdx() + "|" + styleId + "|" + (shareOpts.mask ? 1 : 0) + shareOpts.fade + (shareOpts.clear ? 1 : 0); /* pv-share-opts-20261229: 选项进缓存键,改选项不串旧预览 */
         if (previewCache.has(key)) { /* pv-share-perf-20261228: 切回看过的风格直接用缓存图 */
           previewToken++;
           previewImg.src = previewCache.get(key);
@@ -3676,9 +3769,9 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
         try {
           /* pv-share-perf-20261228: 预览 .4 倍(432 宽,仍高于显示尺寸)+ JPEG 异步编码,
              不再 .5 倍 PNG 同步 toDataURL 卡主线程;生成图仍 2 倍 PNG 不变 */
-          var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: .4 });
+          var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: shareOpts.clear ? .55 : .4, shareOpts: shareOpts }); /* pv-share-opts-20261229: 清晰增强时预览升倍率 */
           if (token !== previewToken || !out) return;
-          var blob = await new Promise(function (res) { out.canvas.toBlob(res, "image/jpeg", .82); });
+          var blob = await new Promise(function (res) { out.canvas.toBlob(res, "image/jpeg", shareOpts.clear ? .9 : .82); });
           if (token !== previewToken) return;
           if (blob) {
             var url = URL.createObjectURL(blob);
@@ -3688,7 +3781,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
               URL.revokeObjectURL(previewCache.get(oldKey)); previewCache.delete(oldKey);
             }
             previewImg.src = url;
-          } else previewImg.src = out.canvas.toDataURL("image/jpeg", .82);
+          } else previewImg.src = out.canvas.toDataURL("image/jpeg", shareOpts.clear ? .9 : .82);
         } catch (e) {
           if (typeof toast === "function") toast("预览生成失败，换个风格试试");
         } finally {
@@ -3719,7 +3812,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
           new Promise(function (r) { setTimeout(r, 90); })
         ]);
         try {
-          var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: 2 });
+          var out = await renderShareShot({ indices: sortedSel(), focus: focusIdx(), style: styleId, outScale: 2, shareOpts: shareOpts }); /* pv-share-opts-20261229: 生成图仍 2160 宽 PNG */
           if (!out) throw new Error("empty");
           out.canvas.toBlob(function (blob) {
             if (!blob) { if (typeof toast === "function") toast("图片生成失败"); return; }
