@@ -31,7 +31,7 @@
   <a href="https://github.com/rock-ttml/ttml-editor"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=ffffff"></a>
 </p>
 
-<p align="center"><sub>发布渠道：GitHub Pages（最新版）· EdgeOne 大陆镜像（同一份工具）· GitHub Releases（单文件下载）</sub></p>
+<p align="center"><sub>发布渠道：GitHub Pages（最新版）· EdgeOne 镜像（海外入口，大陆需 VPN，同一份工具）· GitHub Releases（单文件下载）</sub></p>
 
 浏览器打开就能用：载入歌曲或歌词，注音、翻译、打轴都在本机完成，导出或一键贡献。单文件，免安装。
 
@@ -82,7 +82,7 @@ exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 
 ## 快速开始
 
-1. 打开[在线使用](https://rock-ttml.github.io/ttml-editor/)，大陆访问慢可走 [EdgeOne 大陆镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/)，两个入口是同一份工具；或从[发行版](https://github.com/rock-ttml/ttml-editor/releases/latest)下载单文件离线用。
+1. 打开[在线使用](https://rock-ttml.github.io/ttml-editor/)，海外可走 [EdgeOne 镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/)（大陆需 VPN），两个入口是同一份工具；或从[发行版](https://github.com/rock-ttml/ttml-editor/releases/latest)下载单文件离线用。
 2. 载入歌曲文件或歌词文件，也可以直接粘贴歌词。歌曲的元数据与内嵌 TTML 会自动识别载入；LRC / QRC / KRC / YRC / SRT / ASS / VTT 按内容识别转 TTML。
 3. 在处理区生成注音或翻译，或点「开始打轴」逐字 / 逐行对时间轴；逐行编辑里改单行。
 4. 在歌词板预览逐字效果，确认后复制、导出，或登录 GitHub 一键贡献。搜索歌词不用登录。
@@ -323,7 +323,7 @@ python3 -m http.server 8000
 | 入口 | 状态 |
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
-| [EdgeOne 大陆镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/) | 大陆镜像入口，与 GitHub Pages 是同一份工具 |
+| [EdgeOne 镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/) | 海外入口（大陆需 VPN），与 GitHub Pages 是同一份工具 |
 | [v4.0.0B 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B) | 预览单文件下载，Pages 同步此版 |
 | [正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定单文件下载，旧版保留 |
 | [Packages](https://github.com/orgs/rock-ttml/packages) | 容器镜像 `ghcr.io/rock-ttml/ttml-editor` 与 npm 包 `@rock-ttml/ttml-editor` 随发行版自动同步；旧包 `@zjbenjamin/ttml-xiu-gai` 与旧镜像已停更保留 |
@@ -331,9 +331,8 @@ python3 -m http.server 8000
 ## 更新日志
 
 <!-- changelog:start -->
-v4.0.0B 之后未发版的工具更新（10 项）：
+v4.0.0B 之后未发版的工具更新（9 项）：
 
-- `2026-12-29 19:36` docs: EdgeOne大陆镜像与Pages同一份工具，README与须知口径更新
 - `2026-12-29 19:21` feat: 歌词仓库预览下载接入加速镜像（大陆免VPN优先，sha校验防旧版）
 - `2026-12-29 19:18` 词库加速镜像：大陆免VPN jsDelivr优先回退
 - `2026-12-29 19:10` perf(gen): 生成提速-停双拉取/后台拉取暂停/词库查找缓存/学习批量落盘/超时重试收紧
