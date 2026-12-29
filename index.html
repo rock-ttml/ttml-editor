@@ -5278,7 +5278,7 @@ function buildTap(){
     if(sp){tapSplit(sp.getAttribute("data-tap-split"));return;}
     var ex=e.target.closest("[data-tap-export]");
     if(ex){tapExport(ex.getAttribute("data-tap-export"));return;}
-    var bgAct=e.target.closest("[data-tap-bgedit],[data-tap-bgsave],[data-tap-bgdel],[data-tap-bgtap],[data-tap-bgtap2],[data-tap-bgcancal],[data-tap-bgcancal2]");
+    var bgAct=e.target.closest("[data-tap-bgedit],[data-tap-bgtoggleline],[data-tap-bgsave],[data-tap-bgdel],[data-tap-bgtap],[data-tap-bgtap2],[data-tap-bgcancal],[data-tap-bgcancal2]");
     if(bgAct){tapBgAction(bgAct);return;}
     var bw=e.target.closest("[data-tap-bgword]");
     if(bw){tap.idx=+bw.getAttribute("data-tap-line");tap.bgWidx=+bw.getAttribute("data-tap-bgword");tap.target="bg";tap.started=true;tap._userSelected=true;tap._manualSelect=true;
@@ -5363,7 +5363,10 @@ function tapBgAction(btn){
     tap.awaiting=null;tapSeekLocate(bb3);
     tapShow(true);toast("打背景轴：点「连续」记背景字开始");return;
   }
-  if(btn.hasAttribute("data-tap-bgedit")){var i=+btn.getAttribute("data-tap-bgedit");tap.bgEdit=tap.bgEdit===i?-1:i;tapRenderList();tapShow(false);
+  if(btn.hasAttribute("data-tap-bgtoggleline")){tapToggleBgLine(+btn.getAttribute("data-tap-bgtoggleline"));return;}
+  if(btn.hasAttribute("data-tap-bgedit")){var i=+btn.getAttribute("data-tap-bgedit");
+    if(!(ls[i]&&ls[i].bg&&String(ls[i].bg).trim())){tapToggleBgLine(i);return;}
+    tap.bgEdit=tap.bgEdit===i?-1:i;tapRenderList();tapShow(false);
     var inp=tapEl.querySelector('[data-bgfield="text"]');if(inp)inp.focus();return;}
   var row=btn.closest("[data-tap-linerow]");if(!row)return;
   var idx=+row.getAttribute("data-tap-linerow"),line=ls[idx];if(!line)return;
@@ -5538,8 +5541,8 @@ function tapLineHTML(l,i){
   }).join("");
   var hasBg=null!==l.bg&&void 0!==l.bg&&String(l.bg).trim();
   var bgWords=hasBg?tapBgUnits(l).map(function(u,wi){return '<span class="lt-tap-bgword'+(tap.target==="bg"&&tap.mode==="word"&&i===tap.idx&&wi===tap.bgWidx?" cur":"")+(tap.done[tapKey(i,"bg"+wi)]?" done":"")+(_bad.bg[wi]?" bad":"")+'" data-tap-bgword="'+wi+'" data-tap-line="'+i+'" title="'+esc((u.begin||"—")+" → "+(u.end||"—")+(_bad.bg[wi]?" ⚠ 时间轴错误："+_bad.bg[wi]:""))+'"><span class="lt-tap-wtime">'+esc(tapShortTime(u.begin))+'</span><span>'+esc(u.text)+'</span><span class="lt-tap-wend">'+esc(tapShortTime(u.end))+"</span></span>";}).join(""):"";
-  var bg=hasBg?'<div class="lt-tap-bg" data-tap-bgrow="'+i+'"><span class="bglabel">背景'+(l._bgSingerName?" · "+esc(l._bgSingerName):"")+'</span><span class="bgwords">'+bgWords+'</span><button type="button" class="lt-tap-bgedit" data-tap-bgtap2="'+i+'">打背景轴</button><button type="button" class="lt-tap-bgedit" data-tap-bgedit="'+i+'">编辑背景</button></div>'
-    :'<div class="lt-tap-bg add"><button type="button" class="lt-tap-bgedit" data-tap-bgedit="'+i+'">+ 添加背景</button></div>';
+  var bg=hasBg?'<div class="lt-tap-bg" data-tap-bgrow="'+i+'"><span class="bglabel">背景'+(l._bgSingerName?" · "+esc(l._bgSingerName):"")+'</span><span class="bgwords">'+bgWords+'</span><button type="button" class="lt-tap-bgedit" data-tap-bgtap2="'+i+'">打背景轴</button><button type="button" class="lt-tap-bgedit" data-tap-bgtoggleline="'+i+'">背景歌词</button><button type="button" class="lt-tap-bgedit" data-tap-bgedit="'+i+'">编辑背景</button></div>'
+    :'<div class="lt-tap-bg add"><button type="button" class="lt-tap-bgedit" data-tap-bgedit="'+i+'">背景歌词</button></div>';
   if(tap.bgEdit===i){
     bg+='<div class="lt-tap-bgeditor">'
       +'<input type="text" data-bgfield="text" placeholder="背景歌词" value="'+esc(l.bg||"")+'" autocomplete="off">'
@@ -5553,7 +5556,7 @@ function tapLineHTML(l,i){
   }
   var _voices=tapSingerIds().map(function(id){var nm=tapSingerName(id);return [id,id.toUpperCase()+(nm?" "+nm:"")];});
   if(l.agent&&l.agent!=="v1000"&&!_voices.some(function(o){return o[0]===l.agent;}))_voices.push([l.agent,(l.agentName||l.agent)]);
-  _voices.push(["v1000","合唱"],["bg","和声"]);
+  _voices.push(["v1000","合唱"]);
   var vb=_voices.map(function(o){
     var on=o[0]==="bg"?!!hasBg:(l.agent===o[0]);
     return '<button type="button" class="'+(on?"on":"")+'" data-tap-voice="'+esc(o[0])+'" data-tap-voiceline="'+i+'">'+esc(o[1])+"</button>";
@@ -6092,10 +6095,52 @@ function tapOpenSegMenu(btn,i){
     tapRenderList();tapShow(false);
   });
 }
+/* tap-bg-convert-20261230:背景歌词按钮把选中行转上一行背景(可撤销),不再弹新增输入框;已挂背景再点转回独立行 */
+function tapToggleBgLine(i){
+  var ls=tapLines(),line=ls[i];if(!line)return;
+  var hasBg=line.bg&&String(line.bg).trim();
+  tap.bgEdit=-1;
+  if(hasBg){
+    tap.dirty=true;tapPushHistory("bg-to-line");
+    mutate("L"+(i+1)+" 背景已转回独立行（可撤销）",function(ls2){
+      ensurePIdx(ls2);var cur=ls2[i];
+      var nl=cloneLine(cur);nl._pIdx=null;nl._cloneFrom=cur._pIdx;nl.key=null;
+      nl.mainText=cur.bg;nl.editedMain=null;
+      nl.timedSpans=cur.bgTimed&&cur.bgTimed.length?cloneLine(cur.bgTimed):[{text:cur.bg,begin:cur.begin,end:cur.end,segs:[{text:cur.bg,ruby:null}],hasRuby:false,parentRuby:null}];
+      nl.timedCover=nl.timedSpans.length>1;nl.timedGaps=Array(nl.timedSpans.length+1).fill("");
+      nl.segments=nl.timedSpans.map(function(u){return {text:u.text,ruby:u.segs&&u.segs[0]?u.segs[0].ruby:null};});
+      nl.begin=nl.timedSpans[0].begin||cur.begin;nl.end=nl.timedSpans[nl.timedSpans.length-1].end||cur.end;
+      nl.roman=cur.bgRoman||null;nl.romanTimed=cur.bgRomanTimed?cloneLine(cur.bgRomanTimed):[];
+      nl.translation=cur.bgTranslation||null;nl.extraTrans=[];
+      nl.bg=null;nl.bgRoman=null;nl.bgTranslation=null;nl.bgTimed=[];nl.bgRomanTimed=[];nl._bgSingerName="";nl._bgDirty=true;
+      if(cur._bgSingerName)nl._singerName=cur._bgSingerName;
+      cur.bg=null;cur._bgDirty=true;cur.bgRoman=null;cur.bgRomanTimed=[];cur.bgTranslation=null;cur.bgTimed=[];cur._bgSingerName="";
+      ls2.splice(i+1,0,nl);
+    });
+    tap.idx=i+1;tap.widx=0;tap.target="main";tap.awaiting=null;
+    tapRenderList();tapShow(true);return;
+  }
+  if(i===0)return toast("第一行前面没行可挂背景");
+  var prev=ls[i-1];
+  if(prev.bg&&String(prev.bg).trim())return toast("上一行已有背景歌词，先编辑或删除它再转");
+  if(!tapMain(line).trim())return toast("这行是空行，没有歌词可转背景");
+  tap.dirty=true;tapPushHistory("line-to-bg");
+  mutate("L"+(i+1)+" 已转上一行背景歌词（可撤销）",function(ls2){
+    ensurePIdx(ls2);var cur=ls2[i],pr=ls2[i-1];
+    pr.bg=tapMain(cur);pr._bgDirty=true;
+    pr.bgTimed=cur.timedSpans&&cur.timedSpans.length?cloneLine(cur.timedSpans):[{text:pr.bg,begin:cur.begin,end:cur.end,segs:[]}];
+    pr.bgTimedCover=!!cur.timedCover;
+    pr.bgRoman=cur.roman||null;pr.bgRomanTimed=cur.romanTimed?cloneLine(cur.romanTimed):[];
+    pr.bgTranslation=cur.translation||null;
+    if(cur._singerName)pr._bgSingerName=cur._singerName;
+    ls2.splice(i,1);
+  });
+  tap.idx=i-1;tap.bgWidx=0;tap.target="bg";tap.awaiting=null;
+  tapRenderList();tapShow(true);
+}
 function tapVoice(i,kind){
   var ls=tapLines(),line=ls[i];if(!line)return;
-  if(kind==="bg"){tap.bgEdit=tap.bgEdit===i?-1:i;tapRenderList();tapShow(false);
-    var inp=tapEl.querySelector('[data-bgfield="text"]');if(inp)inp.focus();return;}
+  if(kind==="bg"){tapToggleBgLine(i);return;}
   tap.dirty=true;tapPushHistory("voice");
   mutate("L"+(i+1)+" 声部已切",function(){
     if(kind==="none"){line.agent="";line.agentType="";}
