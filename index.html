@@ -1115,11 +1115,7 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
             <div class="ctrl-sec">3 · 注音设置</div>
             <div class="translate-box roman-lang-box">
               <p class="t-hint">语言和方言自动认，逐词对齐。歌名、署名不注音。方言单字读音来自汉字音典（MCPDict）+ 小学堂吴语资料库（PDM）；苗语/古苗语 RPA 词表来自维基词典白苗语数据（CC BY-SA）。</p>
-              <p class="t-hint" id="aiLexRow">本机 AI 学习词库（绑定 <a href="https://github.com/rock-ttml/ttml-lexicon" target="_blank" rel="noopener">词库仓库</a>）：<span id="aiLexCount">0 条</span> <button type="button" id="aiLexToggleBtn" aria-expanded="false" aria-controls="aiLexDetails">详情</button></p>
-              <div id="aiLexDetails" hidden>
-                <p class="t-hint" id="aiLexDetailRow"><span id="aiLexLangCounts"></span>（大模型补读成功与手动修正自动存本机，按语言分库、下次本地优先命中，不上传） <button type="button" id="aiLexViewBtn">查看</button> <button type="button" id="aiLexExportBtn">导出词库</button> <button type="button" id="aiLexImportBtn">导入词库</button> <button type="button" id="aiLexSyncBtn">同步到词库仓库</button> <button type="button" id="aiLexPullBtn">从词库仓库更新</button> <button type="button" id="aiLexClearBtn">清除</button><input type="file" id="aiLexImportFile" accept=".json,application/json" hidden></p>
-                <pre id="aiLexView" hidden style="white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;font-size:12px;"></pre>
-              </div>
+              <p class="t-hint" id="aiLexRow">本机 AI 学习词库（绑定 <a href="https://github.com/rock-ttml/ttml-lexicon" target="_blank" rel="noopener">词库仓库</a>）：<span id="aiLexCount">0 条</span></p>
               <div class="field" style="margin-top:0;">
                 <label for="romanLangMode">语言 / 方言</label>
                 <select id="romanLangMode">
@@ -7608,7 +7604,7 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
 })();
 </script>
 <script>
-/* ai-lexicon-collapse-20261229 词库区默认折叠只一行摘要 */
+/* ai-lexicon-minimal-20261229 词库留GitHub仓库,注音区只极简一行,后台绑定拉取学习照常 */
 /* ai-lexicon-20261229 本机AI学习词库:全部注音语言(中国方言+国际语言)按语言分库不串,本地优先,不上传 */
 (function(){
   function stats(){try{var u=JSON.parse(localStorage.getItem("ttml-roman-db")||"{}"),out={},total=0;Object.keys(u).forEach(function(k){var n=Object.keys(u[k]||{}).length;if(n){out[k]=n;total+=n}});return{total:total,byLang:out,raw:u}}catch(e){return{total:0,byLang:{},raw:{}}}}
@@ -7825,7 +7821,7 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
   window.__lexiconSelfUpgrade=upgrade;
   window.__lexiconNoteAlt=noteAlt;
   document.addEventListener("DOMContentLoaded",function(){
-    var row=document.getElementById("aiLexDetailRow")||document.getElementById("aiLexRow");
+    var row=null;
     if(row&&!document.getElementById("aiLexUpgradeBtn")){
       var b=document.createElement("button");b.type="button";b.id="aiLexUpgradeBtn";b.textContent="自我升级";
       b.addEventListener("click",function(){b.disabled=true;upgrade(true).then(function(){b.disabled=false})});
