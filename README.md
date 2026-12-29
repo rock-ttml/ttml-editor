@@ -325,7 +325,7 @@ python3 -m http.server 8000
 | [EdgeOne（旧版入口）](https://developed-fuchsia-a8puvuns.edgeone.dev/) | 暂时是旧版，同步后两个入口为同一份工具 |
 | [v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 预览单文件下载，Pages 同步此版 |
 | [正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定单文件下载，旧版保留 |
-| [Packages](https://github.com/orgs/rock-ttml/packages) | 容器镜像与 npm 包随发行版自动同步（npm 包名改组织名待定，同步可能失败） |
+| [Packages](https://github.com/orgs/rock-ttml/packages) | 容器镜像 `ghcr.io/rock-ttml/ttml-editor` 与 npm 包 `@rock-ttml/ttml-editor` 随发行版自动同步；旧包 `@zjbenjamin/ttml-xiu-gai` 与旧镜像已停更保留 |
 
 ## 更新日志
 

@@ -1,6 +1,6 @@
 {
-  "name": "@zjbenjamin/ttml-xiu-gai",
-  "version": "3.0.5",
+  "name": "@rock-ttml/ttml-editor",
+  "version": "4.0.0",
   "description": "在浏览器里为同步歌词加注音、翻译与简繁互转，导出 TTML 或嵌回歌曲",
   "homepage": "https://rock-ttml.github.io/ttml-editor/",
   "repository": {
