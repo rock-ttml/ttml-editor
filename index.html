@@ -7734,6 +7734,107 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
 /* lexicon-opt-20261229 命中率统计:包装 romanDbLookup 计数,不改返回值 */
 (function(){try{var orig=window.romanDbLookup;if(typeof orig!=="function")return;var wrapped=function(text,lang){var r=orig(text,lang);try{var h=JSON.parse(localStorage.getItem("ttml-lexicon-hits")||"{}");h.total=(h.total||0)+1;if(r)h.hit=(h.hit||0)+1;localStorage.setItem("ttml-lexicon-hits",JSON.stringify(h))}catch(e){}return r};window.romanDbLookup=wrapped}catch(e){}})();
 </script>
+
+<script>
+/* lexicon-self-upgrade-20261229 词库自我升级:定期增量更新/质量评分淘汰低质/冲突自动选高频/缺口语言补种建议 */
+(function(){
+  var REPO="https://raw.githubusercontent.com/rock-ttml/ttml-lexicon/main/";
+  function load(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function score(roman,meta){
+    var sc=0;meta=meta||{};
+    sc+=meta.src==="manual"?50:meta.src==="repo"?35:20;
+    sc+=Math.min(meta.n||0,20)*2;
+    if(roman&&roman===roman.toLowerCase()&&!/[\u3400-\u9fff，。！？、；：]/.test(roman))sc+=20;
+    if(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(roman||""))sc-=40;
+    if(meta.t&&Date.now()-meta.t>90*864e5&&!(meta.n>1))sc-=15;
+    return sc;
+  }
+  function prune(){
+    var db=load("ttml-roman-db"),meta=load("ttml-roman-db-meta"),pruned=0;
+    Object.keys(db).forEach(function(lang){
+      var keys=Object.keys(db[lang]||{});
+      keys.forEach(function(k){
+        var m=(meta[lang]||{})[k]||{};
+        if(m.src!=="manual"&&score(db[lang][k],m)<20){delete db[lang][k];if(meta[lang])delete meta[lang][k];pruned++}
+      });
+      keys=Object.keys(db[lang]||{});
+      if(keys.length>4500){
+        keys.sort(function(a,b){return score(db[lang][a],(meta[lang]||{})[a])-score(db[lang][b],(meta[lang]||{})[b])});
+        keys.slice(0,keys.length-4500).forEach(function(k){
+          if(((meta[lang]||{})[k]||{}).src!=="manual"){delete db[lang][k];if(meta[lang])delete meta[lang][k];pruned++}
+        });
+      }
+    });
+    save("ttml-roman-db",db);save("ttml-roman-db-meta",meta);
+    return pruned;
+  }
+  function resolveConflicts(){
+    /* alts: {lang:{text:{roman:count}}} 高频胜出;manual 永不被覆盖 */
+    var db=load("ttml-roman-db"),meta=load("ttml-roman-db-meta"),alts=load("ttml-lexicon-alts"),resolved=0;
+    Object.keys(alts).forEach(function(lang){
+      Object.keys(alts[lang]||{}).forEach(function(text){
+        var cur=(db[lang]||{})[text];if(!cur)return;
+        var m=(meta[lang]||{})[text]||{};if(m.src==="manual")return;
+        var best=null,bestN=m.n||1;
+        Object.keys(alts[lang][text]||{}).forEach(function(r){
+          if(r!==cur&&alts[lang][text][r]>bestN){best=r;bestN=alts[lang][text][r]}
+        });
+        if(best){db[lang][text]=best;meta[lang]=meta[lang]||{};meta[lang][text]={n:bestN,src:"repo",t:Date.now()};resolved++}
+      });
+    });
+    save("ttml-roman-db",db);save("ttml-roman-db-meta",meta);
+    return resolved;
+  }
+  function noteAlt(lang,text,roman){
+    var alts=load("ttml-lexicon-alts");alts[lang]=alts[lang]||{};alts[lang][text]=alts[lang][text]||{};
+    alts[lang][text][roman]=(alts[lang][text][roman]||0)+1;save("ttml-lexicon-alts",alts);
+  }
+  function gapHint(){
+    return fetch(REPO+"data/meta/seed-suggestions.json").then(function(r){return r.json()}).then(function(d){
+      var list=(d.suggestions||[]).map(function(x){return x.name+"("+x.lang+")"});
+      save("ttml-lexicon-gaps",list);return list;
+    }).catch(function(){return load("ttml-lexicon-gaps")||[]});
+  }
+  function status(msg){
+    var el=document.getElementById("aiLexUpgradeStatus");
+    if(el)el.textContent=msg;
+  }
+  function upgrade(force){
+    var last=+(localStorage.getItem("ttml-lexicon-upgrade-at")||0);
+    if(!force&&Date.now()-last<24*3600*1000)return Promise.resolve(null);
+    var pruned=prune(),resolved=resolveConflicts();
+    var pull=window.__lexiconPullRepo?window.__lexiconPullRepo(!!force):Promise.resolve(0);
+    return pull.then(function(added){
+      return gapHint().then(function(gaps){
+        var info={at:Date.now(),pruned:pruned,resolved:resolved,added:added||0,gaps:gaps.length};
+        save("ttml-lexicon-upgrade-last",info);
+        localStorage.setItem("ttml-lexicon-upgrade-at",String(Date.now()));
+        status("自我升级：新增 "+info.added+" · 淘汰低质 "+pruned+" · 冲突择优 "+resolved+" · 缺口语言 "+gaps.length+" 种待补种");
+        if(window.__aiLexRefresh)window.__aiLexRefresh();
+        return info;
+      });
+    });
+  }
+  window.__lexiconSelfUpgrade=upgrade;
+  window.__lexiconNoteAlt=noteAlt;
+  document.addEventListener("DOMContentLoaded",function(){
+    var row=document.getElementById("aiLexRow");
+    if(row&&!document.getElementById("aiLexUpgradeBtn")){
+      var b=document.createElement("button");b.type="button";b.id="aiLexUpgradeBtn";b.textContent="自我升级";
+      b.addEventListener("click",function(){b.disabled=true;upgrade(true).then(function(){b.disabled=false})});
+      row.appendChild(document.createTextNode(" "));row.appendChild(b);
+      var st=document.createElement("span");st.id="aiLexUpgradeStatus";
+      var last=load("ttml-lexicon-upgrade-last");
+      if(last&&last.at)st.textContent=" 上次自我升级：新增 "+(last.added||0)+" · 淘汰 "+(last.pruned||0)+" · 择优 "+(last.resolved||0)+" · 缺口 "+(last.gaps||0)+" 种";
+      row.appendChild(st);
+    }
+    upgrade(false);
+  });
+  setInterval(function(){if(!document.hidden)upgrade(false)},30*60*1000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)upgrade(false)});
+})();
+</script>
 </body>
 </html>
 
