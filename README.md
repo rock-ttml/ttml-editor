@@ -331,8 +331,9 @@ python3 -m http.server 8000
 ## 更新日志
 
 <!-- changelog:start -->
-v4.0.0B 之后未发版的工具更新（4 项）：
+v4.0.0B 之后未发版的工具更新（5 项）：
 
+- `2026-12-29 18:36` perf(lexicon): 翻译注音不再等全库拉完，后台分批合并
 - `2026-12-29 17:56` docs(notice): LunaBeat 鸣谢加仓库链接
 - `2026-12-29 17:54` docs(notice): 贡献节补本地词库与贡献关系说明
 - `2026-12-29 17:50` docs(notice): 使用须知更新现行口径（v4.0.0B/词库/贡献审核/manjiang/Packages）
