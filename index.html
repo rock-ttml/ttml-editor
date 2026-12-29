@@ -7663,7 +7663,7 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
   document.addEventListener("DOMContentLoaded",function(){
     var ex=document.getElementById("aiLexExportBtn"),im=document.getElementById("aiLexImportBtn"),fi=document.getElementById("aiLexImportFile"),sy=document.getElementById("aiLexSyncBtn");
     if(ex)ex.addEventListener("click",function(){if(!total(load())){alert("本机学习词库还是空的，生成注音或手动修正后再导出。");return}download()});
-    if(im&&fi){im.addEventListener("click",function(){fi.click()});fi.addEventListener("change",function(){var f=fi.files&&fi.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t),langs=d.langs||d;if(!langs||typeof langs!=="object")throw 0;var cur=load(),added=0;Object.keys(langs).forEach(function(lang){if(!langs[lang]||typeof langs[lang]!=="object")return;cur[lang]=cur[lang]||{};Object.keys(langs[lang]).forEach(function(k){var v=langs[lang][k];if(typeof v==="string"&&v.trim()){if(cur[lang][k]!==v)added++;cur[lang][k]=v.trim().toLowerCase()}})});localStorage.setItem("ttml-roman-db",JSON.stringify(cur));if(d.translations){var tc={};try{tc=JSON.parse(localStorage.getItem("ttml-trans-db")||"{}")}catch(e2){}Object.keys(d.translations).forEach(function(lang){tc[lang]=tc[lang]||{};Object.keys(d.translations[lang]||{}).forEach(function(k){var v=d.translations[lang][k];if(typeof v==="string"&&v.trim()&&tc[lang][k]!==v){tc[lang][k]=v;added++}})});localStorage.setItem("ttml-trans-db",JSON.stringify(tc));if(window.__transLexRefresh)window.__transLexRefresh()}if(window.__aiLexRefresh)window.__aiLexRefresh();alert("已导入 "+added+" 条词条到本机学习词库，刷新后生成注音时本地优先命中。")}catch(e){alert("导入失败：不是 ttml-lexicon 格式的 JSON。")}fi.value=""})})}
+    if(im&&fi){im.addEventListener("click",function(){fi.click()});fi.addEventListener("change",function(){var f=fi.files&&fi.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t),langs=d.langs||d;if(!langs||typeof langs!=="object")throw 0;var cur=load(),added=0,conf=0;Object.keys(langs).forEach(function(lang){if(!langs[lang]||typeof langs[lang]!=="object")return;cur[lang]=cur[lang]||{};Object.keys(langs[lang]).forEach(function(k){var v=langs[lang][k];if(typeof v==="string"&&v.trim()){v=v.trim().toLowerCase();if(!(k in cur[lang])){cur[lang][k]=v;added++}else if(cur[lang][k]!==v)conf++}})});localStorage.setItem("ttml-roman-db",JSON.stringify(cur));if(d.translations){var tc={};try{tc=JSON.parse(localStorage.getItem("ttml-trans-db")||"{}")}catch(e2){}Object.keys(d.translations).forEach(function(lang){tc[lang]=tc[lang]||{};Object.keys(d.translations[lang]||{}).forEach(function(k){var v=d.translations[lang][k];if(typeof v==="string"&&v.trim()&&tc[lang][k]!==v){tc[lang][k]=v;added++}})});localStorage.setItem("ttml-trans-db",JSON.stringify(tc));if(window.__transLexRefresh)window.__transLexRefresh()}if(window.__aiLexRefresh)window.__aiLexRefresh();alert("已导入 "+added+" 条新词条"+(conf?"，"+conf+" 条与本机读音冲突已保留本机版本":"")+"。刷新后生成注音时本地优先命中。")}catch(e){alert("导入失败：不是 ttml-lexicon 格式的 JSON。")}fi.value=""})})}
     if(sy)sy.addEventListener("click",function(){if(!total(load())){alert("本机学习词库还是空的，先生成注音积累词条再同步。");return}if(!confirm("将导出本机学习词库文件，并打开词库仓库 contrib 上传页。登录 GitHub 后上传刚导出的文件提 PR；不点确认不会上传任何数据。"))return;download();window.open("https://github.com/rock-ttml/ttml-lexicon/upload/main/contrib","_blank","noopener")});
     var pu=document.getElementById("aiLexPullBtn");
     if(pu)pu.addEventListener("click",function(){pu.disabled=true;pu.textContent="更新中…";fetch("https://raw.githubusercontent.com/rock-ttml/ttml-lexicon/main/data/index.json").then(function(r){return r.json()}).then(function(idx){var tables=(idx.word_tables||[]);return Promise.all(tables.map(function(t){return fetch("https://raw.githubusercontent.com/rock-ttml/ttml-lexicon/main/"+t.file).then(function(r){return r.json()}).catch(function(){return null})})).then(function(docs){var cur=load(),added=0;docs.forEach(function(d){if(!d||!d.lang)return;cur[d.lang]=cur[d.lang]||{};(d.entries||[]).forEach(function(e){if(e&&e.text&&typeof e.roman==="string"&&!(e.text in cur[d.lang])){cur[d.lang][e.text]=e.roman;added++}})});localStorage.setItem("ttml-roman-db",JSON.stringify(cur));if(window.__aiLexRefresh)window.__aiLexRefresh();alert("已从词库仓库更新 "+added+" 条词条到本机学习词库。")})}).catch(function(){alert("更新失败：连不上词库仓库，稍后再试。")}).finally(function(){pu.disabled=false;pu.textContent="从词库仓库更新"})});
@@ -7679,15 +7679,20 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
     var last=+(localStorage.getItem("ttml-lexicon-repo-at")||0);
     if(!force&&Date.now()-last<6*3600*1000)return Promise.resolve(0);
     return fetch(REPO+"data/index.json").then(function(r){return r.json()}).then(function(idx){
-      return Promise.all((idx.word_tables||[]).map(function(t){return fetch(REPO+t.file).then(function(r){return r.json()}).catch(function(){return null})}));
-    }).then(function(docs){
-      var cur=load("ttml-roman-db"),added=0;
-      docs.forEach(function(d){if(!d||!d.lang)return;cur[d.lang]=cur[d.lang]||{};
-        (d.entries||[]).forEach(function(e){if(e&&e.text&&typeof e.roman==="string"&&!(e.text in cur[d.lang])){cur[d.lang][e.text]=e.roman;added++}})});
-      localStorage.setItem("ttml-roman-db",JSON.stringify(cur));
-      localStorage.setItem("ttml-lexicon-repo-at",String(Date.now()));
-      if(window.__aiLexRefresh)window.__aiLexRefresh();
-      return added;
+      var shas={};try{shas=JSON.parse(localStorage.getItem("ttml-lexicon-shas")||"{}")}catch(e){}
+      var tables=(idx.word_tables||[]).filter(function(t){return !t.sha256||shas[t.file]!==t.sha256});
+      return Promise.all(tables.map(function(t){return fetch(REPO+t.file).then(function(r){return r.json()}).then(function(d){return{t:t,d:d}}).catch(function(){return null})})).then(function(docs){
+        var cur=load("ttml-roman-db"),added=0,conflicts=0;
+        docs.forEach(function(x){if(!x||!x.d||!x.d.lang)return;cur[x.d.lang]=cur[x.d.lang]||{};
+          (x.d.entries||[]).forEach(function(e){if(e&&e.text&&typeof e.roman==="string"){if(!(e.text in cur[x.d.lang])){cur[x.d.lang][e.text]=e.roman;added++}else if(cur[x.d.lang][e.text]!==e.roman)conflicts++}});
+          if(x.t.sha256)shas[x.t.file]=x.t.sha256});
+        localStorage.setItem("ttml-roman-db",JSON.stringify(cur));
+        localStorage.setItem("ttml-lexicon-shas",JSON.stringify(shas));
+        localStorage.setItem("ttml-lexicon-repo-at",String(Date.now()));
+        localStorage.setItem("ttml-lexicon-last",JSON.stringify({added:added,conflicts:conflicts,at:Date.now(),fetched:tables.length,total:(idx.stats||{}).word_entries||0}));
+        if(window.__aiLexRefresh)window.__aiLexRefresh();
+        return added;
+      });
     }).catch(function(){return 0});
   }
   window.__lexiconPullRepo=pullRepo;
@@ -7724,6 +7729,10 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
   document.addEventListener("DOMContentLoaded",transRefresh);
   transRefresh();
 })();
+</script>
+<script>
+/* lexicon-opt-20261229 命中率统计:包装 romanDbLookup 计数,不改返回值 */
+(function(){try{var orig=window.romanDbLookup;if(typeof orig!=="function")return;var wrapped=function(text,lang){var r=orig(text,lang);try{var h=JSON.parse(localStorage.getItem("ttml-lexicon-hits")||"{}");h.total=(h.total||0)+1;if(r)h.hit=(h.hit||0)+1;localStorage.setItem("ttml-lexicon-hits",JSON.stringify(h))}catch(e){}return r};window.romanDbLookup=wrapped}catch(e){}})();
 </script>
 </body>
 </html>
