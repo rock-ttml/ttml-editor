@@ -7,10 +7,10 @@
 <p align="center"><strong>TTML 修改</strong> — 逐字歌词编辑工具<br>注音 · 翻译 · 打轴 · 分享图 · 一键贡献</p>
 
 <p align="center">
-  <a href="https://rock-ttml.github.io/ttml-editor/">在线使用</a> ·
-  <a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A">下载 v4.0.0A 预览版</a> ·
-  <a href="https://github.com/rock-ttml/ttml-lyrics">歌词库</a> ·
-  <a href="https://rock-ttml.github.io/ttml-editor/notice.html">使用须知</a>
+  <strong><a href="https://rock-ttml.github.io/ttml-editor/">▶ 在线使用</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A">⬇ 下载 v4.0.0A 预览版</a></strong><br>
+  <strong><a href="https://github.com/rock-ttml/ttml-lyrics">🎵 歌词库</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://rock-ttml.github.io/ttml-editor/notice.html">📖 使用须知</a></strong>
 </p>
 
 | 产品 | TTML Editor（TTML 修改） |
@@ -26,10 +26,10 @@
 <p align="center">
   <a href="https://github.com/rock-ttml/ttml-editor/releases/latest"><img alt="最新发行版" src="https://img.shields.io/github/v/release/rock-ttml/ttml-editor?style=flat&label=%E7%89%88%E6%9C%AC&color=fa2c55&labelColor=ffffff"></a>
   <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-fa2c55?style=flat&labelColor=ffffff"></a>
-  <a href="https://github.com/rock-ttml/ttml-editor/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=ffffff"></a>
 </p>
 
-<p align="center"><sub>官方发布渠道：GitHub Pages（最新版）· GitHub Releases（单文件下载）· EdgeOne 暂时是旧版</sub></p>
+<p align="center"><sub>发布渠道：GitHub Pages（最新版）· GitHub Releases（单文件下载）· EdgeOne 暂时是旧版</sub></p>
 
 浏览器打开就能用：载入歌曲或歌词，注音、翻译、打轴都在本机完成，导出或一键贡献。单文件，免安装。
 
@@ -61,7 +61,7 @@ exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 | [在线使用](https://rock-ttml.github.io/ttml-editor/) | 浏览器直接打开，无需安装，始终为最新版 |
 | [下载 v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 单文件 HTML，含注音自动补齐、12 月模型、分享小选项 |
 | [下载正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定版单文件，旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
-| PWA 装机 | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
+| [PWA 装机](https://rock-ttml.github.io/ttml-editor/) | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
 
 > 发行版附件命名：今后为 `TTML-Editor-v版本号.html`（预览版加 `-preview`）；旧版附件 `TTML-XiuGai-*` 保留原名不改。
 
@@ -74,8 +74,8 @@ exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 ## 目录
 
 - [下载与安装](#下载与安装) · [系统要求](#系统要求) · [快速开始](#快速开始) · [能做什么](#能做什么)
-- [工作流](#工作流) · [技术栈](#技术栈) · [架构](#架构) · [本地开发](#本地开发)
-- [代码原理与操作逻辑](#代码原理与操作逻辑) · [部署与版本](#部署与版本) · [更新日志](#更新日志)
+- [工作流](#工作流) · [技术栈](#技术栈) · [架构](#架构) · [代码原理与操作逻辑](#代码原理与操作逻辑)
+- [本地开发](#本地开发) · [部署与版本](#部署与版本) · [更新日志](#更新日志)
 - [鸣谢](#鸣谢) · [支持渠道](#支持渠道) · [开源与贡献](#开源与贡献)
 
 ## 快速开始
@@ -155,14 +155,14 @@ exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 ## 技术栈
 
 <p align="center">
-  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white">
-  <img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white">
-  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black">
-  <img alt="PWA" src="https://img.shields.io/badge/PWA-5A0FC8?style=flat&logo=pwa&logoColor=white">
-  <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-222222?style=flat&logo=githubpages&logoColor=white">
-  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white">
-  <img alt="Netlify" src="https://img.shields.io/badge/Netlify-00C7B7?style=flat&logo=netlify&logoColor=white">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white">
+  <a href="https://developer.mozilla.org/zh-CN/docs/Web/HTML"><img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS"><img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/zh-CN/docs/Web/JavaScript"><img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black"></a>
+  <a href="https://web.dev/progressive-web-apps/"><img alt="PWA" src="https://img.shields.io/badge/PWA-5A0FC8?style=flat&logo=pwa&logoColor=white"></a>
+  <a href="https://pages.github.com/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-222222?style=flat&logo=githubpages&logoColor=white"></a>
+  <a href="https://docs.github.com/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white"></a>
+  <a href="https://www.netlify.com/"><img alt="Netlify" src="https://img.shields.io/badge/Netlify-00C7B7?style=flat&logo=netlify&logoColor=white"></a>
+  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white"></a>
 </p>
 
 | 层 | 用什么 |
@@ -198,7 +198,7 @@ README / LICENSE    项目说明与社区文件
 ## 代码原理与操作逻辑
 
 <details>
-<summary>展开：数据流、注音、翻译、打轴、歌词板、分享图、贡献与导出原理</summary>
+<summary><strong>👉 点这里展开：数据流、注音、翻译、打轴、歌词板、分享图、贡献与导出原理</strong></summary>
 
 这一节把「点了按钮之后代码里发生了什么」写透。工具本体是单个 `index.html`（原生 HTML / CSS / JavaScript，零框架、零构建），样式与脚本全部内联；`notice.html` 是使用须知，`sw.js` + `manifest.webmanifest` 提供 PWA 离线，登录代理在独立仓库经 Netlify Functions 转发。
 
@@ -321,10 +321,10 @@ python3 -m http.server 8000
 | 入口 | 状态 |
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
-| EdgeOne | 暂时是旧版，同步后两个入口为同一份工具 |
+| [EdgeOne（旧版入口）](https://developed-fuchsia-a8puvuns.edgeone.dev/) | 暂时是旧版，同步后两个入口为同一份工具 |
 | [v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 预览单文件下载，Pages 同步此版 |
 | [正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定单文件下载，旧版保留 |
-| Packages | 容器镜像与 npm 包随发行版自动同步 |
+| [Packages](https://github.com/orgs/rock-ttml/packages) | 容器镜像与 npm 包随发行版自动同步（npm 包名改组织名待定，同步可能失败） |
 
 ## 更新日志
 
@@ -352,12 +352,12 @@ v4.0.0A 之后未发版的工具更新（4 项）：
 ## 支持渠道
 
 <p align="center">
-  <a href="mailto:rockdev2003@gmail.com"><img alt="邮箱" src="assets/buttons/email-v3.svg" height="36"></a>
-  <a href="https://weibo.com/u/3649199135"><img alt="微博" src="assets/buttons/weibo-v3.svg" height="36"></a>
-  <a href="https://163cn.tv/bmP5ABNm"><img alt="网易云" src="assets/buttons/netease-v3.svg" height="36"></a>
-  <a href="https://v.douyin.com/sky3pD3m8B4/"><img alt="抖音" src="assets/buttons/douyin-v3.svg" height="36"></a>
-  <a href="https://x.com/TheRock_Dev"><img alt="X" src="assets/buttons/x-v3.svg" height="36"></a>
-  <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="36"></a>
+  <a href="mailto:rockdev2003@gmail.com"><img alt="邮箱" src="assets/buttons/email-v3.svg" height="44"></a>
+  <a href="https://weibo.com/u/3649199135"><img alt="微博" src="assets/buttons/weibo-v3.svg" height="44"></a>
+  <a href="https://163cn.tv/bmP5ABNm"><img alt="网易云" src="assets/buttons/netease-v3.svg" height="44"></a>
+  <a href="https://v.douyin.com/sky3pD3m8B4/"><img alt="抖音" src="assets/buttons/douyin-v3.svg" height="44"></a>
+  <a href="https://x.com/TheRock_Dev"><img alt="X" src="assets/buttons/x-v3.svg" height="44"></a>
+  <a href="https://t.me/ttmlxiugai"><img alt="Telegram" src="assets/buttons/telegram-v3.svg" height="44"></a>
 </p>
 
 | 渠道 | 用途 |
