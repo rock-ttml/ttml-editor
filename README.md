@@ -330,9 +330,9 @@ python3 -m http.server 8000
 ## 更新日志
 
 <!-- changelog:start -->
-v4.0.0B 之后未发版的工具更新（0 项）：
+v4.0.0B 之后未发版的工具更新（1 项）：
 
-暂无未发版工具更新。
+- `2026-12-29 17:34` fix: 蛮讲话注音键 zhuji 改 manjiang（泰顺蛮讲非诸暨，旧键兼容）
 <!-- changelog:end -->
 
 ## 鸣谢
