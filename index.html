@@ -2,6 +2,13 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <script>/* lexicon-mirror-20261229 词库加速镜像:大陆免VPN优先 jsDelivr,失败/超时回退 gh-proxy,raw 兜底;只拦截词库公开数据,不碰带凭据请求 */
+(function(){var RAW="https://raw.githubusercontent.com/rock-ttml/ttml-lexicon/main/";var MIRRORS=["https://cdn.jsdelivr.net/gh/rock-ttml/ttml-lexicon@main/","https://gcore.jsdelivr.net/gh/rock-ttml/ttml-lexicon@main/","https://fastly.jsdelivr.net/gh/rock-ttml/ttml-lexicon@main/","https://gh-proxy.com/https://raw.githubusercontent.com/rock-ttml/ttml-lexicon/main/",RAW];var orig=window.fetch.bind(window);
+window.__lexiconMirrors=MIRRORS;
+window.fetch=function(input,init){var url=typeof input==="string"?input:(input&&input.url)||"";if(url.indexOf(RAW)!==0)return orig(input,init);var path=url.slice(RAW.length);var opts=init||{};if(opts.headers||opts.method&&opts.method!=="GET")return orig(input,init);
+var attempt=function(i){if(i>=MIRRORS.length)return Promise.reject(new Error("词库镜像全部失败"));var ctl=("AbortController" in window)?new AbortController():null;var to=ctl?setTimeout(function(){ctl.abort()},path.indexOf("index.json")>=0?6000:15000):0;var o={};for(var k in opts)o[k]=opts[k];if(ctl)o.signal=ctl.signal;return orig(MIRRORS[i]+path,o).then(function(r){clearTimeout(to);if(!r.ok)throw new Error(r.status);return r}).catch(function(e){clearTimeout(to);return attempt(i+1)})};return attempt(0)};})();
+</script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <!-- 刷新防闪：临界样式必须排在 favicon 大图与主样式表之前，
