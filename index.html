@@ -713,7 +713,17 @@ html body .gh-advanced .gh-keyrow,html body .gh-advanced .field{background:trans
 html body .gh-advanced #ghToken{background-color:#2c2c2e!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important}
 html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidden]{display:none!important}
 </style>
-</head>
+<style>/* loaded-compact-20261229 载入后简化:只收说明与间距,功能入口全保留可达,歌词板隔离不动 */
+body.ttml-loaded #introFeatures{display:none!important}
+body.ttml-loaded .import-deck{padding-top:6px!important;padding-bottom:6px!important}
+body.ttml-loaded .import-deck h2,body.ttml-loaded .import-deck .dz-sub,body.ttml-loaded .import-deck .fmtrow{display:none!important}
+body.ttml-loaded #workspace .hint,body.ttml-loaded #workspace .t-hint{font-size:11.5px!important;line-height:1.45!important;opacity:.72}
+body.ttml-loaded #workspace .panel{padding:10px 12px!important}
+body.ttml-loaded #workspace .grid{gap:8px!important;margin-top:8px!important}
+body.ttml-loaded .btn{min-height:36px}
+body.ttml-loaded .btn.primary{font-weight:700}
+body.ttml-loaded .filebar{padding:7px 10px!important}
+</style></head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" /></filter><filter id="glassBend" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="11" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" /></filter></defs></svg>
     <div class="wrap">
@@ -916,7 +926,7 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
             </div></details>
 
             <div class="ctrl-sec">1 · 成分与生成</div>
-            <p class="comp-note">开关只管显示和导出，关了数据也在。新的生成成功才盖掉旧的，盖错能撤销。</p>
+            <p class="comp-note">开关管显示/导出；新生成成功才覆盖，可撤销。</p>
             <div class="compgrid" role="group" aria-label="歌词成分管理">
               <div class="comp primary" data-comp="roman">
                 <span class="comp-top"><span class="comp-ic" aria-hidden="true">注</span><label class="comp-switch"><input type="checkbox" id="optRoman" checked /><b>注音</b></label><span class="comp-state">启用</span></span>
@@ -1122,7 +1132,7 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
 
             <div class="ctrl-sec">3 · 注音设置</div>
             <div class="translate-box roman-lang-box">
-              <p class="t-hint">语言和方言自动认，逐词对齐。歌名、署名不注音。方言单字读音来自汉字音典（MCPDict）+ 小学堂吴语资料库（PDM）；苗语/古苗语 RPA 词表来自维基词典白苗语数据（CC BY-SA）。</p>
+              <p class="t-hint">自动认语言，逐词对齐；歌名、署名不注音。方言单字读音来自汉字音典（MCPDict）+ 小学堂吴语资料库（PDM）；苗语/古苗语 RPA 词表来自维基词典白苗语数据（CC BY-SA）。</p>
               <p class="t-hint" id="aiLexRow">本机 AI 学习词库（绑定 <a href="https://github.com/rock-ttml/ttml-lexicon" target="_blank" rel="noopener">词库仓库</a>）：<span id="aiLexCount">0 条</span></p>
               <div class="field" style="margin-top:0;">
                 <label for="romanLangMode">语言 / 方言</label>
@@ -1187,14 +1197,14 @@ html body .gh-advanced .gh-keyrow[hidden],html body .gh-advanced #ghPatHint[hidd
             <details class="btnless-fold"><summary>更多处理 · 英文分音节 / 简繁转换 / 取消空格</summary>
             <div class="ctrl-sec">4 · 英文分音节</div>
             <div class="translate-box">
-              <p class="t-hint">英文单词按音节拆开，「·」只在页面上显示，不进文件。</p>
+              <p class="t-hint">英文按音节拆，「·」不进文件。</p>
               <button class="btn primary" id="syllBtn" type="button">自动分音节</button>
               <button class="btn ghost" id="syllUndoBtn" type="button" hidden style="width:100%;justify-content:center;margin-top:8px;">撤销分音节</button>
             </div>
 
                         <div class="ctrl-sec">5 · 简繁转换</div>
             <div class="translate-box">
-              <p class="t-hint">只转歌词里的中文（原文和中文译文），外文原文不动。转完能撤销。</p>
+              <p class="t-hint">只转中文，可撤销。</p>
               <div class="zh-btnrow">
                 <button class="btn primary" id="zhS2tBtn" type="button">简→繁</button>
                 <button class="btn primary" id="zhT2sBtn" type="button">繁→简</button>
@@ -1646,7 +1656,7 @@ function ghNormKey(s){return"function"==typeof ghSearchNormalize?ghSearchNormali
   var ws = document.getElementById("workspace");
   var intro = document.getElementById("introFeatures");
   if (ws && intro) {
-    var sync = function () { intro.hidden = !ws.hidden; };
+    var sync = function () { intro.hidden = !ws.hidden; document.body.classList.toggle("ttml-loaded", !ws.hidden); };
     if (window.MutationObserver) {
       new MutationObserver(sync).observe(ws, { attributes: true, attributeFilter: ["hidden"] });
     }
