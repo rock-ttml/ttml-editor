@@ -239,6 +239,7 @@
         <section>
           <h2><span class="n">4</span>一键贡献与歌词仓库</h2>
           <p>点「<b>一键贡献</b>」，歌词会进当前页面绑定的公开仓库（原站是 <a class="copyable" href="https://github.com/rock-ttml/ttml-lyrics" target="_blank" rel="noopener noreferrer">rock-ttml/ttml-lyrics</a>；工具被 fork 并部署到 fork 者的 GitHub Pages 后，会自动改绑 fork 者的 <b class="copyable">owner/ttml-lyrics</b>，页面贡献区「高级设置」里可查看当前绑定仓库）：所有人贡献都会自动提 PR 并显示「已提交审核」，等<b>人工审核</b>：批准走加「批准合并」标签、点审批或手动触发（评论「批准」不生效），批准后自动合并、发布或更新发行版（Release），说明里注明贡献者、来源与覆盖记录。有仓库写权限时工具直接在主仓建干净分支提 PR，手机上点绿色合并即可；没有写权限的外部贡献者自动走 fork。贡献前会先查重（歌名 + 歌手对上认同一首），不会重复收；贡献成功后本首歌词的注音词条会自动同步到 AI 学习词库，只传本首、不传整份本机词库。</p>
+          <p><b>本地词库与贡献的关系</b>：工具里有一份<b>本机 AI 学习词库</b>，按语言 / 方言分库存在你这台设备的浏览器里，不串语言。大模型补读出的读音、你手动修正的注音和翻译都会自动学进去，下次生成时<b>本机已学的优先</b>，本地命中就不调大模型、只补缺的。注音区那一行「本机 AI 学习词库」显示的就是仓库条数和本机缓存条数。点一键贡献时，只会自动把<b>本首歌词的注音词条</b>同步到 <a class="copyable" href="https://github.com/rock-ttml/ttml-lexicon" target="_blank" rel="noopener noreferrer">rock-ttml/ttml-lexicon</a> 词库仓库（有写权限直接进 contrib，没有写权限自动 fork 提 PR），审核合并后并入正式词表，下次大家拉词表就能用上；<b>整份本机词库不会自动上传</b>。想把整份本机词条分享出去，得你自己主动到词库仓库的 contrib 目录提 PR，工具不会替你整份同步。词库长什么样、最近新增了什么，在展示页 <a href="https://rock-ttml.github.io/ttml-lexicon/" target="_blank" rel="noopener noreferrer">rock-ttml.github.io/ttml-lexicon</a> 能看到。</p>
           <p>贡献出去就是<b>公开</b>的，任何人都能下载。只贡献你愿意公开、且有权分享的歌词；不想公开的，导出到自己手机就好。不用登录也能在贡献区按歌名 / 歌手搜索仓库里的歌词（关键词写得不完全一样、简繁全半角不同也能模糊匹配），搜到后直接下载文件，也可预览或载入编辑；搜索框空着时会随机推荐几首，点胶囊就能搜。登录只是一键贡献时需要。</p>
         </section>
 
