@@ -31,7 +31,7 @@
   <a href="https://github.com/rock-ttml/ttml-editor"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=ffffff"></a>
 </p>
 
-<p align="center"><sub>发布渠道：GitHub Pages（最新版）· EdgeOne 镜像（海外入口，大陆需 VPN，同一份工具）· GitHub Releases（单文件下载）</sub></p>
+<p align="center"><sub>发布渠道：GitHub Pages（最新版）· <a href="https://modelscope.cn/studios/rockdev2003/ttml-editor">大陆镜像（魔搭）</a> · <a href="https://modelscope.cn/studios/rockdev2003/ttml-lexicon">词库大陆镜像（魔搭）</a> · EdgeOne 镜像（海外入口，大陆需 VPN）· GitHub Releases（单文件下载）</sub></p>
 
 浏览器打开就能用：载入歌曲或歌词，注音、翻译、打轴都在本机完成，导出或一键贡献。单文件，免安装。
 
@@ -82,7 +82,7 @@ exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 
 ## 快速开始
 
-1. 打开[在线使用](https://rock-ttml.github.io/ttml-editor/)，海外可走 [EdgeOne 镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/)（大陆需 VPN），两个入口是同一份工具；或从[发行版](https://github.com/rock-ttml/ttml-editor/releases/latest)下载单文件离线用。
+1. 打开[在线使用](https://rock-ttml.github.io/ttml-editor/)；中国大陆免 VPN 可走[大陆镜像（魔搭）](https://modelscope.cn/studios/rockdev2003/ttml-editor)（词库页镜像：[魔搭词库](https://modelscope.cn/studios/rockdev2003/ttml-lexicon)），海外可走 [EdgeOne 镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/)（大陆需 VPN），各入口是同一份工具；或从[发行版](https://github.com/rock-ttml/ttml-editor/releases/latest)下载单文件离线用。
 2. 载入歌曲文件或歌词文件，也可以直接粘贴歌词。歌曲的元数据与内嵌 TTML 会自动识别载入；LRC / QRC / KRC / YRC / SRT / ASS / VTT 按内容识别转 TTML。
 3. 在处理区生成注音或翻译，或点「开始打轴」逐字 / 逐行对时间轴；逐行编辑里改单行。
 4. 在歌词板预览逐字效果，确认后复制、导出，或登录 GitHub 一键贡献。搜索歌词不用登录。
@@ -323,6 +323,8 @@ python3 -m http.server 8000
 | 入口 | 状态 |
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
+| [大陆镜像（魔搭）](https://modelscope.cn/studios/rockdev2003/ttml-editor) | 中国大陆免 VPN 入口（ModelScope 创空间 Static 免费托管）；手动上传版，可能晚于 Pages，同步需手动更新或工作流推送 |
+| [词库大陆镜像（魔搭）](https://modelscope.cn/studios/rockdev2003/ttml-lexicon) | 词库展示页大陆入口，同为手动上传版 |
 | [EdgeOne 镜像](https://developed-fuchsia-a8puvuns.edgeone.dev/) | 海外入口（大陆需 VPN），与 GitHub Pages 是同一份工具 |
 | [v4.0.0B 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B) | 预览单文件下载，Pages 同步此版 |
 | [正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定单文件下载，旧版保留 |
