@@ -10,6 +10,7 @@
   <strong><a href="https://rock-ttml.github.io/ttml-editor/">▶ 在线使用</a></strong> &nbsp;·&nbsp;
   <strong><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A">⬇ 下载 v4.0.0A 预览版</a></strong><br>
   <strong><a href="https://github.com/rock-ttml/ttml-lyrics">🎵 歌词库</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://github.com/rock-ttml/ttml-lexicon">📚 AI 词库</a></strong> &nbsp;·&nbsp;
   <strong><a href="https://rock-ttml.github.io/ttml-editor/notice.html">📖 使用须知</a></strong>
 </p>
 
