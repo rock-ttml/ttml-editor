@@ -7609,7 +7609,7 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
 /* ai-lexicon-20261229 本机AI学习词库:全部注音语言(中国方言+国际语言)按语言分库不串,本地优先,不上传 */
 (function(){
   function stats(){try{var u=JSON.parse(localStorage.getItem("ttml-roman-db")||"{}"),out={},total=0;Object.keys(u).forEach(function(k){var n=Object.keys(u[k]||{}).length;if(n){out[k]=n;total+=n}});return{total:total,byLang:out,raw:u}}catch(e){return{total:0,byLang:{},raw:{}}}}
-  function refresh(){var el=document.getElementById("aiLexCount");if(!el)return;var st=stats(),parts=Object.keys(st.byLang).sort().map(function(k){return k+" "+st.byLang[k]});el.textContent=st.total+" 条";var lc=document.getElementById("aiLexLangCounts");if(lc)lc.textContent=parts.length?parts.join(" · ")+" ":""}
+  function refresh(){var el=document.getElementById("aiLexCount");if(!el)return;var st=stats(),parts=Object.keys(st.byLang).sort().map(function(k){return k+" "+st.byLang[k]});var rs={};try{rs=JSON.parse(localStorage.getItem("ttml-lexicon-repo-stats")||"{}")}catch(e){}el.textContent=(rs.word?("仓库 "+rs.word.toLocaleString()+" 条 · 本机缓存 "+st.total.toLocaleString()+" 条"):(st.total+" 条"));var lc=document.getElementById("aiLexLangCounts");if(lc)lc.textContent=parts.length?parts.join(" · ")+" ":""}
   window.__aiLexRefresh=refresh;
   window.__aiLexManualLearn=function(line,isBg,value){
     try{
@@ -7693,14 +7693,18 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
         localStorage.setItem("ttml-roman-db",JSON.stringify(cur));if(window.romanDbRefreshUser)window.romanDbRefreshUser();
         localStorage.setItem("ttml-lexicon-shas",JSON.stringify(shas));
         localStorage.setItem("ttml-lexicon-repo-at",String(Date.now()));
-        localStorage.setItem("ttml-lexicon-last",JSON.stringify({added:added,conflicts:conflicts,at:Date.now(),fetched:tables.length,total:(idx.stats||{}).word_entries||0}));
+        localStorage.setItem("ttml-lexicon-last",JSON.stringify({added:added,conflicts:conflicts,at:Date.now(),fetched:tables.length,total:(idx.stats||{}).word_entries||0}));try{var _st=idx.stats||{};localStorage.setItem("ttml-lexicon-repo-stats",JSON.stringify({word:_st.word_entries_dedup||_st.word_entries||0,char:_st.char_entries_dedup||_st.char_entries||0,gloss:_st.gloss_entries||0,expr:_st.expression_entries||0,at:Date.now()}))}catch(e){} if(window.__transLexRefresh)window.__transLexRefresh();
         if(window.__aiLexRefresh)window.__aiLexRefresh();
         return added;
       });
     }).catch(function(){return 0});
   }
   window.__lexiconPullRepo=pullRepo;
-  function transRefresh(){var el=document.getElementById("transLexCount");if(!el)return;var db=load("ttml-trans-db"),n=0,parts=[];Object.keys(db).sort().forEach(function(k){var c=Object.keys(db[k]||{}).length;if(c){n+=c;parts.push(k+" "+c)}});el.textContent=n+" 条"+(parts.length?"（"+parts.join(" · ")+"）":"")}
+  /* lexicon-real-counts-20261229 条数显示真实拉取数:打开页面轻量拉仓库 index 统计,不受6小时节流,翻译0/注音旧数不再误导 */
+  function refreshRepoStats(){fetch(REPO+"data/index.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(idx){var st=idx.stats||{};try{localStorage.setItem("ttml-lexicon-repo-stats",JSON.stringify({word:st.word_entries_dedup||st.word_entries||0,char:st.char_entries_dedup||st.char_entries||0,gloss:st.gloss_entries||0,expr:st.expression_entries||0,at:Date.now()}))}catch(e){}if(window.__aiLexRefresh)window.__aiLexRefresh();if(window.__transLexRefresh)window.__transLexRefresh()}).catch(function(){})}
+  window.__lexiconRefreshRepoStats=refreshRepoStats;
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refreshRepoStats);else refreshRepoStats();
+  function transRefresh(){var el=document.getElementById("transLexCount");if(!el)return;var db=load("ttml-trans-db"),n=0,parts=[];Object.keys(db).sort().forEach(function(k){var c=Object.keys(db[k]||{}).length;if(c){n+=c;parts.push(k+" "+c)}});var rs={};try{rs=JSON.parse(localStorage.getItem("ttml-lexicon-repo-stats")||"{}")}catch(e){}el.textContent=(rs.gloss?("仓库释义 "+rs.gloss.toLocaleString()+" 条"+(rs.expr?(" · 表达式 "+rs.expr.toLocaleString()+" 条"):"")+" · 本机学习 "+n+" 条"):(n+" 条"+(parts.length?"（"+parts.join(" · ")+"）":"")))}
   window.__transLexRefresh=transRefresh;
   function learnTrans(src,val){
     src=String(src||"").trim();val=String(val||"").trim();
