@@ -7,17 +7,18 @@
 <p align="center"><strong>TTML 修改</strong> — 逐字歌词编辑工具<br>注音 · 翻译 · 打轴 · 分享图 · 一键贡献</p>
 
 <p align="center">
-  <strong><a href="https://rock-ttml.github.io/ttml-editor/">▶ 在线使用</a></strong> &nbsp;·&nbsp;
-  <strong><a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A">⬇ 下载 v4.0.0A 预览版</a></strong><br>
-  <strong><a href="https://github.com/rock-ttml/ttml-lyrics">🎵 歌词库</a></strong> &nbsp;·&nbsp;
-  <strong><a href="https://github.com/rock-ttml/ttml-lexicon">📚 AI 词库</a></strong> &nbsp;·&nbsp;
-  <strong><a href="https://rock-ttml.github.io/ttml-editor/notice.html">📖 使用须知</a></strong>
+  <a href="https://rock-ttml.github.io/ttml-editor/"><img src="assets/nav-online.svg" alt="在线使用" height="30"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B"><img src="assets/nav-download.svg" alt="下载 v4.0.0B 预览版" height="30"></a>
+  <a href="https://github.com/rock-ttml/ttml-lyrics"><img src="assets/nav-lyrics.svg" alt="歌词库" height="30"></a>
+  <a href="https://github.com/rock-ttml/ttml-lexicon"><img src="assets/nav-lexicon.svg" alt="AI 词库" height="30"></a>
+  <a href="https://rock-ttml.github.io/ttml-editor/notice.html"><img src="assets/nav-notice.svg" alt="使用须知" height="30"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/wiki"><img src="assets/nav-wiki.svg" alt="Wiki" height="30"></a>
 </p>
 
 | 产品 | TTML Editor（TTML 修改） |
 | --- | --- |
 | 最新正式版 | v4.0.0 |
-| 预览版 | [v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A)（Pages 同步此版） |
+| 预览版 | [v4.0.0B 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B)（Pages 同步此版） |
 | 发布者 | [rock-ttml](https://github.com/rock-ttml) |
 | 许可证 | [AGPL-3.0](LICENSE) |
 | 运行平台 | 手机 / 平板 / 电脑浏览器，PWA 可装机离线用 |
@@ -47,7 +48,7 @@
 
 ```js
 // 零框架单文件：载入 → 注音/翻译 → 打轴 → 导出，全在本机
-const APP_VERSION = "v4.0.0A 预览版"; // 版号单一常量
+const APP_VERSION = "v4.0.0B 预览版"; // 版号单一常量
 loadSong(file);              // 元数据 + 内嵌 TTML 自动载入
 await generateRomanization(); // 本地优先，大模型只补缺字
 await generateTranslation();  // 整行语义，残留外文复检
@@ -60,7 +61,7 @@ exportTTML();                 // 逐 span 对齐导出 / 一键贡献
 | 方式 | 说明 |
 | --- | --- |
 | [在线使用](https://rock-ttml.github.io/ttml-editor/) | 浏览器直接打开，无需安装，始终为最新版 |
-| [下载 v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 单文件 HTML，含注音自动补齐、12 月模型、分享小选项 |
+| [下载 v4.0.0B 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B) | 单文件 HTML，含注音自动补齐、12 月模型、分享小选项 |
 | [下载正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定版单文件，旧版本在[发行版列表](https://github.com/rock-ttml/ttml-editor/releases)保留 |
 | [PWA 装机](https://rock-ttml.github.io/ttml-editor/) | 在线版浏览器菜单「添加到主屏幕 / 安装应用」，装机后可离线打开 |
 
@@ -323,7 +324,7 @@ python3 -m http.server 8000
 | --- | --- |
 | [GitHub Pages](https://rock-ttml.github.io/ttml-editor/) | 最新版，小步更新直接上页面 |
 | [EdgeOne（旧版入口）](https://developed-fuchsia-a8puvuns.edgeone.dev/) | 暂时是旧版，同步后两个入口为同一份工具 |
-| [v4.0.0A 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0A) | 预览单文件下载，Pages 同步此版 |
+| [v4.0.0B 预览版](https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B) | 预览单文件下载，Pages 同步此版 |
 | [正式版 v4.0.0](https://github.com/rock-ttml/ttml-editor/releases/latest) | 稳定单文件下载，旧版保留 |
 | [Packages](https://github.com/orgs/rock-ttml/packages) | 容器镜像 `ghcr.io/rock-ttml/ttml-editor` 与 npm 包 `@rock-ttml/ttml-editor` 随发行版自动同步；旧包 `@zjbenjamin/ttml-xiu-gai` 与旧镜像已停更保留 |
 
@@ -380,4 +381,4 @@ v4.0.0B 之后未发版的工具更新（4 项）：
 
 © 2026 rock-ttml · 运营者 Rock。本项目以 [AGPL-3.0](LICENSE) 许可证开源：可自由使用与修改，改后对外提供服务须公开源码。歌词内容版权归原作者所有，歌词仓库仅作学习交流；第三方词库与参考项目授权见[鸣谢](#鸣谢)与使用须知版权节。
 
-<sub>TTML Editor v4.0.0A 预览版 · 正式版 v4.0.0 · rock-ttml 发布</sub>
+<sub>TTML Editor v4.0.0B 预览版 · 正式版 v4.0.0 · rock-ttml 发布</sub>
