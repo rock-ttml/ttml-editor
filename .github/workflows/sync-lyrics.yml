@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# 与更新日志工作流共用同一串行组：两个 bot 不再同时推 main 互相冲突
+concurrency:
+  group: ttml-editor-main-writes
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -12,14 +16,31 @@ jobs:
       - uses: actions/checkout@v7
       - name: 同步 ttml-lyrics 到 lyrics 文件夹
         run: |
-          rm -rf /tmp/lyrics lyrics
+          rm -rf /tmp/lyrics
           git clone --depth 1 https://github.com/rock-ttml/ttml-lyrics.git /tmp/lyrics
+          COUNT=$(find /tmp/lyrics -maxdepth 1 -name '*.ttml' | wc -l)
+          echo "上游歌词文件数：$COUNT"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "::warning::上游拉到 0 首歌词，疑似上游异常，保留现有 lyrics 不覆盖"
+            exit 0
+          fi
+          rm -rf lyrics
           mkdir -p lyrics
-          cp /tmp/lyrics/*.ttml lyrics/ 2>/dev/null || true
+          cp /tmp/lyrics/*.ttml lyrics/
           cp /tmp/lyrics/README.md lyrics/README.md 2>/dev/null || true
       - name: 提交同步
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lyrics
-          if git diff --cached --quiet; then echo "无变化"; else git commit -m "同步歌词仓库" && git push; fi
+          if git diff --cached --quiet; then
+            echo "无变化"
+            exit 0
+          fi
+          git commit -m "同步歌词仓库"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            echo "push 被拒（第 $i 次），rebase 后重试"
+            git pull --rebase origin main
+          done
+          git push origin HEAD:main
