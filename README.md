@@ -11,6 +11,7 @@
   <a href="https://github.com/rock-ttml/ttml-editor/releases/tag/v4.0.0B"><img src="assets/nav-download.svg" alt="下载 v4.0.0B 预览版" height="30"></a>
   <a href="https://github.com/rock-ttml/ttml-lyrics"><img src="assets/nav-lyrics.svg" alt="歌词库" height="30"></a>
   <a href="https://github.com/rock-ttml/ttml-lexicon"><img src="assets/nav-lexicon.svg" alt="AI 词库" height="30"></a>
+  <a href="https://modelscope.cn/studios/rockdev2003/ttml-editor"><img src="assets/nav-mirror.svg" alt="大陆镜像" height="30"></a>
   <a href="https://rock-ttml.github.io/ttml-editor/notice.html"><img src="assets/nav-notice.svg" alt="使用须知" height="30"></a>
   <a href="https://github.com/rock-ttml/ttml-editor/wiki"><img src="assets/nav-wiki.svg" alt="Wiki" height="30"></a>
 </p>
@@ -26,9 +27,9 @@
 
 
 <p align="center">
-  <a href="https://github.com/rock-ttml/ttml-editor/releases/latest"><img alt="最新发行版" src="https://img.shields.io/github/v/release/rock-ttml/ttml-editor?style=flat&label=%E7%89%88%E6%9C%AC&color=fa2c55&labelColor=ffffff"></a>
-  <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-fa2c55?style=flat&labelColor=ffffff"></a>
-  <a href="https://github.com/rock-ttml/ttml-editor"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=ffffff"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor/releases/latest"><img alt="最新发行版" src="https://img.shields.io/github/v/release/rock-ttml/ttml-editor?style=flat&label=%E7%89%88%E6%9C%AC&color=fa2c55&labelColor=1c1c24"></a>
+  <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-fa2c55?style=flat&labelColor=1c1c24"></a>
+  <a href="https://github.com/rock-ttml/ttml-editor"><img alt="Stars" src="https://img.shields.io/github/stars/rock-ttml/ttml-editor?style=flat&label=Stars&color=fa2c55&labelColor=1c1c24"></a>
 </p>
 
 <p align="center"><sub>发布渠道：GitHub Pages（最新版）· <a href="https://modelscope.cn/studios/rockdev2003/ttml-editor">大陆镜像（魔搭）</a> · <a href="https://modelscope.cn/studios/rockdev2003/ttml-lexicon">词库大陆镜像（魔搭）</a> · EdgeOne 镜像（海外入口，大陆需 VPN）· GitHub Releases（单文件下载）</sub></p>
@@ -200,7 +201,7 @@ README / LICENSE    项目说明与社区文件
 ## 代码原理与操作逻辑
 
 <details>
-<summary><strong>👉 点这里展开：数据流、注音、翻译、打轴、歌词板、分享图、贡献与导出原理</strong></summary>
+<summary><strong>点这里展开：数据流、注音、翻译、打轴、歌词板、分享图、贡献与导出原理</strong></summary>
 
 这一节把「点了按钮之后代码里发生了什么」写透。工具本体是单个 `index.html`（原生 HTML / CSS / JavaScript，零框架、零构建），样式与脚本全部内联；`notice.html` 是使用须知，`sw.js` + `manifest.webmanifest` 提供 PWA 离线，登录代理在独立仓库经 Netlify Functions 转发。
 
