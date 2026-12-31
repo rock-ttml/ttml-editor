@@ -4,9 +4,9 @@
 
 <h2 align="center">TTML 歌词库</h2>
 
-<p align="center"><sub>76 首逐字歌词 · 点歌名预览注音与翻译</sub></p>
+<p align="center"><sub>78 首逐字歌词 · 点歌名预览注音与翻译</sub></p>
 <p align="center"><a href="https://rock-ttml.github.io/ttml-editor/?search=1"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/nav-search.svg" alt="搜索歌词" height="30"></a> <a href="https://github.com/rock-ttml/ttml-lexicon"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/nav-lexicon.svg" alt="AI 词库" height="30"></a> <a href="https://modelscope.cn/studios/rockdev2003/ttml-editor"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/nav-mirror.svg" alt="大陆镜像" height="30"></a> <a href="https://ttml-editor-e07.pages.dev"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/nav-cloudflare.svg" alt="Cloudflare 海外入口" title="Cloudflare 海外入口，大陆直连不保证" height="30"></a></p>
-<p align="center"><sub>最近上架&nbsp;&nbsp;<a href="https://rock-ttml.github.io/ttml-editor/?preview=%D0%97%D0%B0%D1%8F%20-%20%D0%91%D0%B0%D0%BC%D0%B1%D0%B8%D0%BD%D1%82%D0%BE%D0%BD.ttml"><b>Зая</b>（替换）&nbsp;·&nbsp;Бамбинтон</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://rock-ttml.github.io/ttml-editor/?preview=Sofia%20-%20Alvaro%20Soler.ttml"><b>Sofia</b>&nbsp;·&nbsp;Alvaro&nbsp;Soler</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://rock-ttml.github.io/ttml-editor/?preview=Djadja%20-%20Aya%20Nakamura.ttml"><b>Djadja</b>&nbsp;·&nbsp;Aya&nbsp;Nakamura</a></sub></p>
+<p align="center"><sub>最近上架&nbsp;&nbsp;<a href="https://rock-ttml.github.io/ttml-editor/?preview=Dusk%20Till%20Dawn%20%28feat.%20Sia%29%20%5BRadio%20Edit%5D%20-%20ZAYN%20Sia.ttml"><b>Dusk&nbsp;Till&nbsp;Dawn&nbsp;(feat.&nbsp;Sia)&nbsp;[Radio&nbsp;Edit]</b>&nbsp;·&nbsp;ZAYN&nbsp;Sia</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://rock-ttml.github.io/ttml-editor/?preview=Unstoppable%20-%20Sia%20Furler.ttml"><b>Unstoppable</b>&nbsp;·&nbsp;Sia&nbsp;Furler</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://rock-ttml.github.io/ttml-editor/?preview=%D0%97%D0%B0%D1%8F%20-%20%D0%91%D0%B0%D0%BC%D0%B1%D0%B8%D0%BD%D1%82%D0%BE%D0%BD.ttml"><b>Зая</b>（替换）&nbsp;·&nbsp;Бамбинтон</a></sub></p>
 
 | 歌曲 | 下载 |
 | --- | :---: |
@@ -19,6 +19,7 @@
 | [**Despacito (Remix)**](https://rock-ttml.github.io/ttml-editor/?preview=Despacito%20%28Remix%29%20-%20Luis%20Fonsi%20Daddy%20Yankee%20Justin%20Bieber.ttml)<br><sub>Luis Fonsi Daddy Yankee Justin Bieber</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Despacito%20%28Remix%29%20-%20Luis%20Fonsi%20Daddy%20Yankee%20Justin%20Bieber.ttml) |
 | [**Dive Back In Time**](https://rock-ttml.github.io/ttml-editor/?preview=Dive%20Back%20In%20Time%20-%20%E7%99%BD%E9%B2%A8JAWS.ttml)<br><sub>白鲨JAWS</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Dive%20Back%20In%20Time%20-%20%E7%99%BD%E9%B2%A8JAWS.ttml) |
 | [**Djadja**](https://rock-ttml.github.io/ttml-editor/?preview=Djadja%20-%20Aya%20Nakamura.ttml)<br><sub>Aya Nakamura</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Djadja%20-%20Aya%20Nakamura.ttml) |
+| [**Dusk Till Dawn (feat. Sia) \[Radio Edit\]**](https://rock-ttml.github.io/ttml-editor/?preview=Dusk%20Till%20Dawn%20%28feat.%20Sia%29%20%5BRadio%20Edit%5D%20-%20ZAYN%20Sia.ttml)<br><sub>ZAYN Sia</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Dusk%20Till%20Dawn%20%28feat.%20Sia%29%20%5BRadio%20Edit%5D%20-%20ZAYN%20Sia.ttml) |
 | [**Flamingo**](https://rock-ttml.github.io/ttml-editor/?preview=Flamingo%20-%20%E7%B1%B3%E6%B4%A5%E7%8E%84%E5%B8%88.ttml)<br><sub>米津玄师</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Flamingo%20-%20%E7%B1%B3%E6%B4%A5%E7%8E%84%E5%B8%88.ttml) |
 | [**Gameboy**](https://rock-ttml.github.io/ttml-editor/?preview=Gameboy%20-%20KATSEYE.ttml)<br><sub>KATSEYE</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Gameboy%20-%20KATSEYE.ttml) |
 | [**golden hour**](https://rock-ttml.github.io/ttml-editor/?preview=golden%20hour%20-%20JVKE.ttml)<br><sub>JVKE</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=golden%20hour%20-%20JVKE.ttml) |
@@ -44,6 +45,7 @@
 | [**this is what winter feels like**](https://rock-ttml.github.io/ttml-editor/?preview=this%20is%20what%20winter%20feels%20like%20-%20JVKE.ttml)<br><sub>JVKE</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=this%20is%20what%20winter%20feels%20like%20-%20JVKE.ttml) |
 | [**Trouble Maker**](https://rock-ttml.github.io/ttml-editor/?preview=Trouble%20Maker%20-%20Trouble%20Maker.ttml)<br><sub>Trouble Maker</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Trouble%20Maker%20-%20Trouble%20Maker.ttml) |
 | [**Unravel**](https://rock-ttml.github.io/ttml-editor/?preview=Unravel%20-%20TK%20from%20%E5%87%9B%E3%81%A8%E3%81%97%E3%81%A6%E6%99%82%E9%9B%A8.ttml)<br><sub>TK from 凛として時雨</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Unravel%20-%20TK%20from%20%E5%87%9B%E3%81%A8%E3%81%97%E3%81%A6%E6%99%82%E9%9B%A8.ttml) |
+| [**Unstoppable**](https://rock-ttml.github.io/ttml-editor/?preview=Unstoppable%20-%20Sia%20Furler.ttml)<br><sub>Sia Furler</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Unstoppable%20-%20Sia%20Furler.ttml) |
 | [**Waka Waka (This Time for Africa)**](https://rock-ttml.github.io/ttml-editor/?preview=Waka%20Waka%20%28This%20Time%20for%20Africa%29%20-%20Shakira%20Freshlyground.ttml)<br><sub>Shakira Freshlyground</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Waka%20Waka%20%28This%20Time%20for%20Africa%29%20-%20Shakira%20Freshlyground.ttml) |
 | [**Zoo**](https://rock-ttml.github.io/ttml-editor/?preview=Zoo%20-%20Disney%20Shakira.ttml)<br><sub>Disney Shakira</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=Zoo%20-%20Disney%20Shakira.ttml) |
 | [**ソシアルイル**](https://rock-ttml.github.io/ttml-editor/?preview=%E3%82%BD%E3%82%B7%E3%82%A2%E3%83%AB%E3%82%A4%E3%83%AB%20-%20%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF%20v%20flower%20manika.ttml)<br><sub>初音ミク v flower manika</sub> | [下载](https://rock-ttml.github.io/ttml-editor/?download=%E3%82%BD%E3%82%B7%E3%82%A2%E3%83%AB%E3%82%A4%E3%83%AB%20-%20%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF%20v%20flower%20manika.ttml) |
@@ -90,7 +92,7 @@
 <details>
 <summary>贡献者 · 怎么贡献 · 开源说明</summary>
 
-<a href="https://github.com/zjbenjamin"><img src="https://github.com/zjbenjamin.png?size=48" alt="@zjbenjamin" width="24" height="24"></a> **[@zjbenjamin](https://github.com/zjbenjamin)**<sub> 76 首 · 760 分</sub>
+<a href="https://github.com/zjbenjamin"><img src="https://github.com/zjbenjamin.png?size=48" alt="@zjbenjamin" width="24" height="24"></a> **[@zjbenjamin](https://github.com/zjbenjamin)**<sub> 77 首 · 770 分</sub>
 
 感谢每一位把歌词做细、把注音对准的人。你的名字也会出现在这里（每首 10 分）。
 
