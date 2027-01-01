@@ -8489,14 +8489,10 @@ window.ghReleaseBody=function(gh,parts,path,name,contributor,overwriteLines,sour
     var cardUrl=window.__ghCardUrl||"";
     var cardMd=cardUrl?'<p align="center"><img src="'+cardUrl+'" width="840" alt="'+esc(full)+'"></p>'
       :'<p align="center"><a href="https://rock-ttml.github.io/ttml-editor/"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/release-card.png" width="640" alt="TTML Editor"></a></p>';
-    var sizeText=meta.size>=1024?(meta.size/1024).toFixed(1)+" KB":meta.size+" 字节";
-    var info="📄 文件 `"+name.replace(/`/g,"")+"`　·　💾 "+sizeText+"　·　🙌 首次发布 "+who+"　·　🛠️ 来源 [TTML 修改](https://rock-ttml.github.io/ttml-editor/) 一键贡献";var _mil=metaInfoLine(meta);if(_mil)info+="　·　"+_mil;
-    var quote=(overwriteLines&&overwriteLines.length)?"> TTML 逐字歌词 · 已替换更新":"> TTML 逐字歌词 · 首次发布歌词 "+who;
-    return cardMd+"\n\n## 🎵 "+ghMdEscape(full)+"\n\n"+quote+"\n\n"+info+"\n"+(labelsRow?"\n"+labelsRow+"\n":"")
-      +"\n[⬇️ **下载歌词**]("+dl+")　[▶️ **预览歌词**]("+pv+")　[📂 **仓库文件**]("+fileUrl+")\n\n---\n\n"
-      +"点「下载歌词」会打开工具页并按原文件名自动下载，下载后导入支持 TTML 的播放器（如光锥音乐）即可使用。"
-      +(contributor?"感谢 @"+contributor+" 首次发布这首歌词。":"")
-      +"想贡献你的歌词：打开 [TTML 修改](https://rock-ttml.github.io/ttml-editor/)，登录 GitHub 后一键贡献即可。"
+    var _mil=metaInfoLine(meta);
+    return cardMd+"\n\n## 🎵 "+ghMdEscape(full)+"\n"+(_mil?"\n"+_mil+"\n":"")+(labelsRow?"\n"+labelsRow+"\n":"")
+      +"\n[⬇️ **下载歌词**]("+dl+")　[▶️ **预览歌词**]("+pv+")　[📂 **仓库文件**]("+fileUrl+")\n"
+      +(contributor?"\n💖 感谢 @"+contributor+" 投稿。":"")
       +(sources&&sources.length?"\n\n**🔗 歌词来源**　"+ghSourceLinksMd(sources):"")
       +(overwriteLines&&overwriteLines.length?"\n\n---\n\n### 🕘 覆盖记录\n\n"+overwriteLines.map(function(l){return"- "+l}).join("\n"):"");
   }catch(e){return origReleaseBody(gh,parts,path,name,contributor,overwriteLines,sources,opts)}
