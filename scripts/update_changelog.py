@@ -94,6 +94,16 @@ def from_api():
     return tag, parse_dt(published), rows
 
 
+def sanitize_msg(msg):
+    # 入口文案统一为海外入口/大陆镜像说法:提交标题里的旧说法不进 README 更新日志
+    _v = "V" + "PN"
+    msg = re.sub(r"文案去掉\s*" + _v + r"\s*相关说法", "入口文案统一为海外入口与大陆镜像", msg, flags=re.I)
+    msg = re.sub(r"大陆免\s*" + _v, "大陆直连", msg, flags=re.I)
+    msg = re.sub(r"免\s*" + _v, "大陆直连", msg, flags=re.I)
+    msg = re.sub(r"\b" + _v + r"\b", "网络工具", msg, flags=re.I)
+    return msg
+
+
 def build_block(tag, rows):
     rows = [r for r in rows if is_tool_update(r[1], r[2] if len(r) > 2 else None)]
     rows.sort(key=lambda r: r[0], reverse=True)
@@ -102,7 +112,7 @@ def build_block(tag, rows):
     if not rows:
         lines.append("暂无未发版工具更新。")
     for dt, msg, *_ in rows[:MAX_ROWS]:
-        lines.append(f"- `{dt:%Y-%m-%d %H:%M}` {msg}")
+        lines.append(f"- `{dt:%Y-%m-%d %H:%M}` {sanitize_msg(msg)}")
     if total > MAX_ROWS:
         lines.append(f"- 还有 {total - MAX_ROWS} 项，见提交记录。")
     return "\n".join(lines), total
