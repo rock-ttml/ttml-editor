@@ -9179,6 +9179,129 @@ new MutationObserver(function(){scan()}).observe(document.body,{childList:true,s
 setInterval(scan,1600);scan();
 })();
 </script>
+<style>/*repair-ref-20270101*/
+.repair-ref{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px;line-height:1.6}
+.repair-ref button{margin-top:8px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;touch-action:manipulation}
+.repair-ref button:active{transform:scale(.96)}
+</style>
+<script>/*repair-ref-20270101:每次修复方案写入参考库,同类问题面板显示参考一键套用*/
+(function(){
+var SEED=[
+ {id:"ja-yoon",keys:["拗音","ch to","ちょ"],cat:"日语拗音",solution:"拗音不拆：ちょ=chotto、しょ=shotto 类连读，促音双写后一辅音",apply:"ja-local"},
+ {id:"ja-particle",keys:["助词","は应读","wa 不是 ha"],cat:"日语助词",solution:"助词は读wa、へ读e、を读o",apply:"ja-local"},
+ {id:"ja-word",keys:["本当","hontou","连读"],cat:"日语连读",solution:"词内连读不拆：本当=hontou、して=shite、みたい=mitai",apply:"ja-local"},
+ {id:"symbol",keys:["符号","标点"],cat:"符号",solution:"剥离引号括号等符号，只注/只译正文，符号原样保留",apply:"ai"},
+ {id:"align",keys:["对不齐","分段","黏","分词"],cat:"对齐",solution:"逐词空格分开，与正文span逐段一一对齐，不跨段合并",apply:"ai"},
+ {id:"wrong-lang",keys:["错语言","拼音","疑似错语言","校验"],cat:"语言校验",solution:"按识别语言生成：日语只罗马音不混拼音，错语言不放行",apply:"ai"},
+ {id:"missing",keys:["缺读音","定不了读音","没有生成"],cat:"缺读音",solution:"先查本地/仓库词库补读，缺字再让大模型只补缺处",apply:"ai"},
+ {id:"trans-residual",keys:["残留外文"],cat:"译文残留",solution:"整行语义重译：人名专名保留，其余全译简体中文，不拼贴原文",apply:"ai"},
+ {id:"trans-same",keys:["与原文相同","未译出","没有返回译文"],cat:"未译出",solution:"整行语义理解重译，歌词化口语化，只输出中文译文",apply:"ai"},
+ {id:"model",keys:["超时","限流","429","网络","模型返回","截断"],cat:"模型返回",solution:"降并发退避后只重试失败行，不整首重跑",apply:"ai"},
+ {id:"src-changed",keys:["原文已修改","原文变更"],cat:"原文变更",solution:"按新原文重新生成该行，旧版保留到成功为止",apply:"ai"}
+];
+function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function loadRefs(){try{return JSON.parse(localStorage.getItem("ttmlRepairRefs")||"[]")}catch(e){return[]}}
+function saveRefs(r){try{localStorage.setItem("ttmlRepairRefs",JSON.stringify(r.slice(-80)))}catch(e){}}
+function recordRef(cat,reason,solution,success){
+ if(!solution)return;
+ var refs=loadRefs(),key=cat+"|"+norm(reason).slice(0,60);
+ var found=null;
+ refs.forEach(function(r){if(r.key===key)found=r});
+ if(found){found.solution=solution;found.at=Date.now();if(success)found.count=(found.count||0)+1}
+ else refs.push({key:key,cat:cat,reason:norm(reason).slice(0,120),solution:solution,count:success?1:0,at:Date.now()});
+ saveRefs(refs);
+}
+function matchRef(reason){
+ var refs=loadRefs();
+ for(var i=refs.length-1;i>=0;i--){
+  var r=refs[i];
+  if(r.reason&&reason.indexOf(r.reason.slice(0,18))>=0)return{id:"stored",cat:r.cat,solution:r.solution,count:r.count||0,apply:"ai"};
+ }
+ for(var j=0;j<SEED.length;j++){
+  var s=SEED[j];
+  if(s.keys.some(function(k){return reason.indexOf(k)>=0})){
+   var stored=refs.filter(function(r){return r.cat===s.cat})[0];
+   return{id:s.id,cat:s.cat,solution:s.solution,count:stored?stored.count||0:0,apply:s.apply};
+  }
+ }
+ return null;
+}
+var lastRef=null;
+function enhance(){
+ document.querySelectorAll(".fail-inline,.trans-fail-inline").forEach(function(panel){
+  if(panel.querySelector(".repair-ref"))return;
+  var reason=panel.getAttribute("data-reason")||panel.textContent||"";
+  var ref=matchRef(reason);if(!ref)return;
+  var planMatch=panel.textContent.match(/方案：([^。]+。?)/);
+  if(planMatch)recordRef(ref.cat,reason,planMatch[1].trim(),false);
+  var d=document.createElement("div");
+  d.className="repair-ref";d.setAttribute("data-ref-id",ref.id);
+  d.innerHTML="参考方案（"+esc(ref.cat)+(ref.count?" · 已成功 "+ref.count+" 次":"")+"）："+esc(ref.solution)+
+   '<br><button type="button" onclick="__applyRepairRef(this)">一键套用参考方案</button>';
+  panel.appendChild(d);
+ });
+}
+function jaLocalFix(main,rom){
+ var t=String(rom||"");
+ t=t.replace(/\bch\s+to\b/gi,"chotto").replace(/\bhon\s+tou\b/gi,"hontou")
+    .replace(/\bshi\s+te\b/gi,"shite").replace(/\bmi\s+ta\s+i\b/gi,"mitai");
+ if(/は/.test(main))t=t.replace(/\bha\b/gi,"wa");
+ if(/へ/.test(main))t=t.replace(/\bhe\b/gi,"e");
+ if(/を/.test(main))t=t.replace(/\bwo\b/gi,"o");
+ t=t.replace(/\b(ch|sh|j|ky|gy|ny|hy|by|py|my|ry)\s+(a|u|o)\b/gi,"$1$2").replace(/\s+/g," ").trim();
+ return t;
+}
+function toast(msg){var t=document.getElementById("toast");if(t){t.textContent=msg;t.className="toast show";setTimeout(function(){t.className="toast"},3200)}}
+window.__applyRepairRef=function(btn){
+ var box=btn.closest(".repair-ref"),panel=btn.closest(".fail-inline,.trans-fail-inline");
+ var lineEl=panel&&panel.closest(".line");if(!lineEl)return;
+ var reason=panel.getAttribute("data-reason")||"";
+ var ref=matchRef(reason);if(!ref)return;
+ lastRef={cat:ref.cat,reason:reason,solution:ref.solution};
+ btn.disabled=true;btn.textContent="正在套用…";
+ var main=norm((lineEl.querySelector(".line-main")||{}).textContent||"");
+ var romInput=lineEl.querySelector("[data-roman]");
+ if(ref.apply==="ja-local"&&romInput&&panel.classList.contains("fail-inline")){
+  var fixed=jaLocalFix(main,romInput.value);
+  if(fixed&&fixed!==norm(romInput.value)){
+   romInput.value=fixed;
+   romInput.dispatchEvent(new Event("input",{bubbles:true}));
+   romInput.dispatchEvent(new Event("change",{bubbles:true}));
+   try{if(window.romanDbLearn)romanDbLearn("ja",main.replace(/\s+/g,""),fixed,"repair-ref")}catch(e){}
+   try{localStorage.removeItem("ttmlLineFail");localStorage.setItem("ttmlFailDismiss:"+main+"|"+fixed,"1")}catch(e){}
+   lineEl.querySelectorAll(".badge").forEach(function(b){if(/注音待纠正/.test(b.textContent))b.remove()});
+   panel.remove();
+   recordRef(ref.cat,reason,ref.solution,true);
+   toast("已套用参考方案修复："+fixed);
+   return;
+  }
+ }
+ var aiBtn=panel.querySelector(".fail-btns button.primary")||panel.querySelector(".fail-btns button");
+ if(aiBtn){
+  aiBtn.click();
+  var tries=0;
+  var timer=setInterval(function(){
+   tries++;
+   if(window.__romanRepairHint&&window.__romanRepairHint.indexOf("参考方案")<0)
+    window.__romanRepairHint+="参考方案（同类问题已验证）："+ref.solution+"。按此方案修。\n";
+   if(window.__transRepairHint&&window.__transRepairHint.indexOf("参考方案")<0)
+    window.__transRepairHint+="参考方案（同类问题已验证）："+ref.solution+"。按此方案修。";
+   if(tries>20)clearInterval(timer);
+  },300);
+ }else{btn.disabled=false;btn.textContent="一键套用参考方案"}
+};
+var toastEl=document.getElementById("toast");
+if(toastEl)new MutationObserver(function(){
+ if(/^已修复：/.test(toastEl.textContent)&&lastRef){
+  recordRef(lastRef.cat,lastRef.reason,lastRef.solution,true);
+  lastRef=null;
+ }
+}).observe(toastEl,{childList:true,characterData:true,subtree:true});
+new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true});
+setInterval(enhance,1600);enhance();
+})();
+</script>
 </body>
 </html>
 
