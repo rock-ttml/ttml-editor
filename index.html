@@ -8904,6 +8904,31 @@ window.__failInlineAction=function(btn,act){
  if(prev)prev(btn,act);
 };})();
 </script>
+
+<style>/*fail-btn-feedback-20270101*/
+.fail-inline{position:relative;z-index:5;pointer-events:auto}
+.fail-inline button{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.32,.72,0,1),opacity .18s}
+.fail-inline button:active{transform:scale(.96)}
+.fail-inline button[disabled]{opacity:.55}
+.fail-inline .fail-status{margin-top:8px;font-size:13px;color:#ffd9d9;min-height:1.4em}
+</style>
+<script>/*fail-btn-feedback-20270101:四按钮真能点+反馈*/
+(function(){var prev=window.__failInlineAction;
+window.__failInlineAction=function(btn,act){
+ var panel=btn.closest(".fail-inline");
+ var status=panel&&panel.querySelector(".fail-status");
+ if(!status&&panel){status=document.createElement("div");status.className="fail-status";panel.appendChild(status)}
+ var labels={ai:"正在修复…",redo:"正在重新注音…",keep:"已保留旧版",skip:"已跳过该行"};
+ if(status)status.textContent=labels[act]||"处理中…";
+ btn.disabled=true;var old=btn.textContent;btn.textContent=labels[act]||"处理中…";
+ setTimeout(function(){
+  try{if(prev)prev(btn,act);
+   if(status&&document.body.contains(panel))status.textContent=(act==="ai"||act==="redo")?"已提交处理，结果见上方注音":"完成";
+  }catch(e){if(status)status.textContent="处理失败："+(e&&e.message||e)}
+  btn.disabled=false;if(document.body.contains(btn))btn.textContent=old;
+ },60);
+};})();
+</script>
 </body>
 </html>
 
