@@ -8501,9 +8501,10 @@ window.ghReleaseBody=function(gh,parts,path,name,contributor,overwriteLines,sour
       :'<p align="center"><a href="https://rock-ttml.github.io/ttml-editor/"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/release-card.png" width="640" alt="TTML Editor"></a></p>';
     /*svg-only-20270101:发行说明无纯文字,只有SVG卡片+SVG按钮+SVG感谢横幅(16套轮换,邮件里SVG多被拦截时显示alt与按钮链接)*/
     var _raw="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/";
-    var _btn='<p align="center"><a href="'+dl+'"><img src="'+_raw+'btn-download.svg" width="220" alt="下载歌词"></a> <a href="'+pv+'"><img src="'+_raw+'btn-preview.svg" width="220" alt="预览歌词"></a> <a href="'+fileUrl+'"><img src="'+_raw+'btn-repo.svg" width="220" alt="仓库文件"></a></p>';
+    var _btn='<p align="center"><a href="'+dl+'"><img src="'+_raw+'btn-download.png" width="132" alt="下载歌词"></a> <a href="'+pv+'"><img src="'+_raw+'btn-preview.png" width="132" alt="预览歌词"></a> <a href="'+fileUrl+'"><img src="'+_raw+'btn-repo.png" width="132" alt="仓库文件"></a></p>';
     var _seed=full+who,_ti=0;for(var _k=0;_k<_seed.length;_k++)_ti+=_seed.charCodeAt(_k);
-    var _thx='<p align="center"><img src="'+_raw+'thanks-'+(_ti%16)+'.svg" width="840" alt="感谢投稿"></p>';
+    var _tv=["TTML Editor 感谢您的慷慨","谢谢你把这首歌带到这里","每一行歌词都值得被好好听见","感谢投稿，歌声因你更完整","你的分享让更多人唱对这一句","TTML Editor 谢谢你的用心","好歌词值得被认真对待，谢谢你","感谢你为歌词库添上这一首","逐字之间，都是你的功劳","谢谢你，让旋律有了注脚","TTML Editor 感谢每一位投稿人","这首歌的歌词因你而完整","感谢分享，愿歌声陪你很久","你的投稿是歌词库的礼物","谢谢你认真打磨每一行","TTML Editor 向投稿人致谢"];
+    var _thx='<p align="center"><img src="'+_raw+'thanks-'+(_ti%16)+'.png" width="840" alt="'+_tv[_ti%16]+'"></p>';
     return cardMd+"\n\n"+_btn+"\n\n"+_thx;
   }catch(e){return origReleaseBody(gh,parts,path,name,contributor,overwriteLines,sources,opts)}
 };
@@ -8541,7 +8542,27 @@ async function ensureCard(gh,parts,text,name,contributor){
       if(existing&&existing.sha)body.sha=existing.sha;
       await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/contents/"+ghEncodePath(cardPath),{method:"PUT",body:body,action:"提交歌曲卡片"});
     }
-    window.__ghCardUrl="https://raw.githubusercontent.com/"+parts.owner+"/"+parts.repo+"/"+gh.branch+"/"+cardPath+"?v="+ghHashKey(svg);
+    /*email-png-20270101:邮件里SVG中文方块,浏览器canvas渲PNG一并提交,说明引用PNG;失败退回SVG*/
+    var pngOk=false;
+    try{
+      var pngB64=await new Promise(function(res,rej){
+        var img=new Image();
+        img.onload=function(){try{
+          var cv=document.createElement("canvas");cv.width=1680;cv.height=Math.round(1680*(img.naturalHeight||320)/(img.naturalWidth||840));
+          cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+          res(cv.toDataURL("image/png").split(",")[1]);
+        }catch(e){rej(e)}};
+        img.onerror=rej;
+        img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+      });
+      var pngPath=cardPath.replace(/\.svg$/i,".png"),pngExisting=null;
+      try{pngExisting=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/contents/"+ghEncodePath(pngPath)+"?ref="+encodeURIComponent(gh.branch),{action:"查歌曲卡片PNG"})}catch(e){}
+      var pngBody={message:"渲染邮件 PNG 卡片："+name.replace(/\.ttml$/i,""),content:pngB64,branch:gh.branch};
+      if(pngExisting&&pngExisting.sha)pngBody.sha=pngExisting.sha;
+      await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/contents/"+ghEncodePath(pngPath),{method:"PUT",body:pngBody,action:"提交歌曲卡片PNG"});
+      pngOk=true;
+    }catch(e){}
+    window.__ghCardUrl="https://raw.githubusercontent.com/"+parts.owner+"/"+parts.repo+"/"+gh.branch+"/"+(pngOk?cardPath.replace(/\.svg$/i,".png"):cardPath)+"?v="+ghHashKey(svg);
   }catch(e){window.__ghCardUrl=""}
 }
 /*meta-cover-20270101:贡献时带完整元数据+封面:导出文本 head 补齐缺失元数据字段与封面图(data URL,已缩图),
