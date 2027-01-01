@@ -1617,6 +1617,17 @@ function ghReleaseLabels(text,status,existingBody){
     if(Object.keys(trans).length)labels.push("翻译");
     if(Object.keys(trans).length>=2)labels.push("多语言翻译");
   }catch(e){labels=[]}
+  /*song-card-20270101 元数据标签:歌手/专辑/对唱/合唱/背景歌词/词曲作者,只认文件真实写着的*/
+  try{var _t=String(text||""),_field=function(tag){var m=_t.match(new RegExp("<ttm:"+tag+"\\b[^>]*>([\\s\\S]*?)</ttm:"+tag+">"))||(tag==="album"?_t.match(/<album\b[^>]*>([\s\S]*?)<\/album>/):null);return m?m[1].replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim():""};
+    var _artist=_field("artist"),_album=_field("album");
+    try{!_album&&void 0!==audioState&&audioState.meta&&audioState.meta.album&&(_album=String(audioState.meta.album).trim())}catch(e){}
+    [["歌手：",_artist],["专辑：",_album]].forEach(function(pair){var v=String(pair[1]||"").replace(/\s+/g," ").trim();if(v&&v.length<=40&&!/[,，;；|/\\<>"']/.test(v)&&labels.indexOf(pair[0]+v)<0)labels.push(pair[0]+v)});
+    var _agents={};(_t.match(/<p\b[^>]*>/g)||[]).forEach(function(tag){var a=attrOf(tag,"agent");a&&(_agents[a]=1)});
+    if(_agents.v1&&_agents.v2)labels.push("对唱");
+    if(_agents.v1000)labels.push("合唱");
+    if(/role\s*=\s*["']x-bg["']/.test(_t))labels.push("背景歌词");
+    if(/<songwriter\b/.test(_t))labels.push("词曲作者");
+  }catch(e){}
   var overwrite=status==="overwrite";
   if(status==="added"||status==="both")labels.push("歌词提交");
   if(status==="modified"||status==="both"||overwrite){
@@ -1625,9 +1636,11 @@ function ghReleaseLabels(text,status,existingBody){
   ["歌词提交","歌词补正","已修改","覆盖新版本"].forEach(function(name){
     if(String(existingBody||"").indexOf(name)>=0&&labels.indexOf(name)<0)labels.push(name)});
   if(!labels.length){
-    var old=String(existingBody||"").match(/^\| 🏷️ 标签 \|.*$/m);
-    return old?old[0]:""}
-  return"| 🏷️ 标签 | "+labels.map(function(n){return"`"+n+"`"}).join(" ")+" |";
+    var old=String(existingBody||"").match(/^(?:\| 🏷️ 标签 \||🏷️ 标签：).*$/m);
+    if(!old)return"";
+    var chips=(old[0].match(/`([^`]+)`/g)||[]).join(" ");
+    return chips?"🏷️ 标签："+chips:""}
+  return"🏷️ 标签："+labels.map(function(n){return"`"+n+"`"}).join(" ");
 }
 function ghReleaseBody(gh,parts,path,name,contributor,overwriteLines,sources,opts){var meta=ghSongMeta(name),full=ghReleaseName(name),fileUrl="https://github.com/"+parts.owner+"/"+parts.repo+"/blob/"+encodeURIComponent(gh.branch)+"/"+ghEncodePath(path),rawUrl="https://rock-ttml.github.io/ttml-editor/?download="+encodeURIComponent(name),previewUrl="https://rock-ttml.github.io/ttml-editor/?preview="+encodeURIComponent(name),who=contributor?"@"+contributor:"TTML 修改",labelsRow=ghReleaseLabels(opts&&opts.text,opts&&opts.status,opts&&opts.existingBody);return'<p align="center"><a href="https://rock-ttml.github.io/ttml-editor/"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/release-card.png" width="640" alt="TTML Editor"></a></p>\n\n## 🎵 '+ghMdEscape(full)+"\n\n> TTML 逐字歌词 · 首次发布歌词 "+who+"\n\n| 项目 | 内容 |\n| --- | --- |\n| 🎤 歌名 | "+ghMdEscape(meta.title)+" |\n"+(meta.artist?"| 🌟 歌手 | "+ghMdEscape(meta.artist)+" |\n":"")+"| 📄 文件 | `"+name.replace(/`/g,"")+"` |\n| 🙌 首次发布 | "+who+" |\n| 🛠️ 来源 | [TTML 修改](https://rock-ttml.github.io/ttml-editor/) 一键贡献 |\n"+(labelsRow?labelsRow+"\n":"")+"\n[⬇️ **下载歌词**]("+rawUrl+")　[▶️ **预览歌词**]("+previewUrl+")　[📂 **仓库文件**]("+fileUrl+")\n\n---\n\n点「下载歌词」会打开工具页并按原文件名自动下载，下载后导入支持 TTML 的播放器（如光锥音乐）即可使用。"+(contributor?"感谢 @"+contributor+" 首次发布这首歌词。":"")+"想贡献你的歌词：打开 [TTML 修改](https://rock-ttml.github.io/ttml-editor/)，登录 GitHub 后一键贡献即可。"+(sources&&sources.length?"\n\n**🔗 歌词来源**　"+ghSourceLinksMd(sources):"")+(overwriteLines&&overwriteLines.length?"\n\n---\n\n### 🕘 覆盖记录\n\n"+overwriteLines.map(function(l){return"- "+l}).join("\n"):"")}function ghSafeAssetName(name){var safe=String(name||"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/-+/g,"-").replace(/^[-.]+/,"");return safe=safe.replace(/-+(\.ttml)$/i,"$1"),/\.ttml$/i.test(safe)||(safe=(safe||"lyrics")+".ttml"),/^(ttml)?\.ttml$/i.test(safe)&&(safe="lyrics.ttml"),/[A-Za-z]/.test(safe.replace(/\.ttml$/i,""))?(/[^\x00-\x7F]/.test(String(name||""))&&(safe=safe.replace(/\.ttml$/i,"")+"-"+ghHashKey(name)+".ttml"),safe):"lyrics-"+ghHashKey(name)+".ttml"}async function ghRestoreAssetName(gh,parts,asset,name){var desired=ghSafeAssetName(name);if(!asset||!asset.id||asset.name===desired&&asset.label===name)return asset;try{return await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/assets/"+asset.id,{method:"PATCH",body:{name:desired,label:name},action:"附件名规范化"})}catch(e){return asset}}async function ghUploadReleaseAsset(gh,parts,releaseId,name,text){var res=await ghFetch("https://uploads.github.com/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/"+releaseId+"/assets?name="+encodeURIComponent(ghSafeAssetName(name))+"&label="+encodeURIComponent(name),{method:"POST",headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",Authorization:"Bearer "+gh.token,"Content-Type":"application/ttml+xml;charset=utf-8"},body:text},3e4);if(!res.ok)throw ghAttachRetryAfter(ghError(res.status,"上传发行版附件"),res);return ghRestoreAssetName(gh,parts,await res.json(),name)}async function ghUploadReleaseAssetVerified(gh,parts,releaseId,name,text){for(var lastErr=null,attempt=0;attempt<3;attempt++){var asset=null;try{asset=await ghUploadReleaseAsset(gh,parts,releaseId,name,text)}catch(e){if(lastErr=e,!e||422!==e.status){if(e&&(401===e.status||404===e.status))throw e;if(attempt<2){await new Promise(function(r){setTimeout(r,e&&e.retryAfterMs||700*(attempt+1))});continue}throw e}}try{var rel=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/"+releaseId,{action:"校验发行版附件"}),assets=rel&&rel.assets||[],found=assets.filter(function(a){return a&&(a.label===name||a.name===name||a.name===ghSafeAssetName(name))})[0];if(found)return found;if(assets.length&&asset)return asset;lastErr=new Error("发行版附件上传后校验为空")}catch(e){lastErr=e}}throw lastErr||new Error("发行版附件上传失败")}async function ghListReleases(gh,parts){for(var all=[],page=1;page<=5;page++){var rels=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases?per_page=100&page="+page,{action:"查发行版"});if(!Array.isArray(rels)||!rels.length)break;if(all=all.concat(rels),rels.length<100)break}return all}function ghArtistSimilar(a,b){return a=ghNormKey(a),b=ghNormKey(b),!a||!b||(a===b||a.indexOf(b)>=0||b.indexOf(a)>=0||"function"==typeof ghDice&&ghDice(a,b)>=.8)}function ghTitleSimilar(a,b){return a=ghNormKey(a),b=ghNormKey(b),!(!a||!b)&&(a===b||("function"==typeof ghDice&&ghDice(a,b)>=.92||a.length>=5&&b.length>=5&&"function"==typeof ghEditDistance&&ghEditDistance(a,b)<=1))}function ghSameSong(curTitle,curArtist,otherName){var p=ghParseSongName(otherName),ct=ghNormKey(curTitle),ca=ghNormKey(curArtist),ot=ghNormKey(p.title),oa=ghNormKey(p.artist);return ct&&ot&&ca&&oa?ct===ot&&ca===oa?"同歌名+歌手":ct===oa&&ca===ot?"歌手-歌名倒序":"":""}/*dedupe-audit-20261227*/function ghFindExistingReleases(rels,name,meta){var safe=ghSafeAssetName(name),out=[];return(rels||[]).forEach(function(rel){if(!rel)return;var body=String(rel.body||""),bm=body.match(/歌名\s*\|\s*([^|]+?)\s*\|/),ba=body.match(/歌手\s*\|\s*([^|]+?)\s*\|/),bodyName=bm?bm[1].replace(/\\([\[\]])/g,"$1").trim()+(ba?" - "+ba[1].replace(/\\([\[\]])/g,"$1").trim():""):"";(((rel.assets||[]).some(function(a){return a&&(ghNormKey(a.label)===ghNormKey(name)||a.name===safe&&"lyrics.ttml"!==safe||!!ghSameSong(meta.title,meta.artist,a.label||""))})||body.indexOf("`"+name+"`")>=0||!!ghSameSong(meta.title,meta.artist,rel.name||"")||!!(bodyName&&ghSameSong(meta.title,meta.artist,bodyName)))&&out.push(rel))}),out}function ghReleaseKeeperScore(rel,name){var score=0;return rel.draft||(score+=8),(rel.assets||[]).some(function(a){return a&&Number(a.size)>0&&/\.ttml$/i.test(a.label||a.name||"")})&&(score+=4),/-\d{1,2}$/.test(rel.tag_name||"")||(score+=2),(rel.name||"").indexOf(" - ")>=0&&(score+=1),ghHasCopySuffix(rel.name||"")&&(score-=4),(rel.assets||[]).some(function(a){return a&&ghNormKey(a.label)===ghNormKey(name)})&&(score+=2),score}function ghFindExistingRelease(rels,name,meta){var all=ghFindExistingReleases(rels,name,meta);return all.length?all.slice().sort(function(a,b){return ghReleaseKeeperScore(b,name)-ghReleaseKeeperScore(a,name)||String(a.created_at||"").localeCompare(String(b.created_at||""))})[0]:null}async function ghReleaseByTag(gh,parts,tag){try{return await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/tags/"+encodeURIComponent(tag),{action:"按 tag 查发行版"})}catch(e){if(e&&404===e.status)return null;throw e}}async function ghReleaseLandedAsset(existing,name,text){var bytes=(new TextEncoder).encode(text),cands=(existing.assets||[]).filter(function(a){return a&&(a.label===name||a.name===name||a.name===ghSafeAssetName(name))&&Number(a.size)===bytes.length});if(!cands.length)return null;try{var buf=await crypto.subtle.digest("SHA-256",bytes),hex=Array.prototype.map.call(new Uint8Array(buf),function(b){return("0"+b.toString(16)).slice(-2)}).join("");return cands.filter(function(a){return String(a.digest||"").toLowerCase()==="sha256:"+hex})[0]||null}catch(e){return null}}async function ghPublishRelease(gh,parts,path,text,name,opts){opts=opts||{};var meta=ghSongMeta(name),contributor=gh.user||"";if(!contributor)try{var me=await ghApi(gh,"/user",{action:"查当前账号"});contributor=me&&me.login||""}catch(e){}for(var rels=await ghListReleases(gh,parts),existing=ghFindExistingRelease(rels,name,meta),reused=!!existing,dupRels=ghFindExistingReleases(rels,name,meta).filter(function(r){return!existing||r.id!==existing.id}),di=0;di<dupRels.length;di++)try{await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/"+dupRels[di].id,{method:"DELETE",action:"删重复发行版"})}catch(e){}if(!existing){var baseTag=ghReleaseTagBase(meta.title,meta.artist),tag=baseTag,n=2,byTag=null;try{byTag=await ghReleaseByTag(gh,parts,tag)}catch(e){}byTag&&ghSameSong(meta.title,meta.artist,byTag.name||"")&&(existing=byTag,reused=!0,!0);var usedTags={};for(rels.forEach(function(r){r&&r.tag_name&&(usedTags[r.tag_name]=!0)}),byTag&&!existing&&(usedTags[tag]=!0);!existing&&usedTags[tag];)tag=baseTag+"-"+n,n++;for(var attempt=0;attempt<5&&!existing;attempt++)try{existing=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases",{method:"POST",body:{tag_name:tag,target_commitish:gh.branch,name:ghReleaseName(name),body:ghReleaseBody(gh,parts,path,name,contributor,null,null,{text:text,status:"added"}),draft:!1,prerelease:!1},action:"创建发行版"})}catch(e){if(!e||422!==e.status&&!e.network)throw e;for(var recovered=null,listOk=!1,check=0;check<3&&!recovered;check++){check&&await new Promise(function(r){setTimeout(r,900)});try{var bt=await ghReleaseByTag(gh,parts,tag);if(bt&&ghSameSong(meta.title,meta.artist,bt.name||"")){recovered=bt,listOk=!0;break}rels=await ghListReleases(gh,parts),listOk=!0,recovered=ghFindExistingRelease(rels,name,meta)}catch(e2){if(2===check&&e.network)throw e}}if(recovered){existing=recovered,reused=!0;break}if(e.network||!listOk)throw e;if(usedTags={},rels.forEach(function(r){r&&r.tag_name&&(usedTags[r.tag_name]=!0)}),!usedTags[tag])throw e;for(;usedTags[tag];)tag=baseTag+"-"+n,n++;if(attempt>=4)throw e}if(!existing)throw new Error("创建发行版失败")}var firstContributor=reused&&ghFirstContributor(existing.body,existing.author&&existing.author.login)||contributor,existingAgeMs=reused&&existing.created_at?Date.now()-Date.parse(existing.created_at):1/0,isOverwrite=!1;if(reused&&!0===opts.isOverwrite)isOverwrite=!0;else if(reused&&void 0===opts.isOverwrite&&!opts.reuseIfAssetMatches){isOverwrite=(existing.assets||[]).some(function(a){return a&&/\.ttml$/i.test(a.label||a.name||"")&&Number(a.size)>0})&&existingAgeMs>6e5}if(reused&&!isOverwrite){var landed=await ghReleaseLandedAsset(existing,name,text);if(landed)return landed=await ghRestoreAssetName(gh,parts,landed,name)||landed,{reused:isOverwrite,already:!0,releaseUrl:existing.html_url,releaseName:existing.name||ghReleaseName(name),releaseTag:existing.tag_name||"",assetUrl:landed.browser_download_url}}if(reused&&isOverwrite){try{var logLines=ghOverwriteLogLines(existing.body),diffSummary=opts.diffSummary||"";if(!diffSummary&&!opts.stampLine)try{var oldAsset=(existing.assets||[]).filter(function(x){return x&&/\.ttml$/i.test(x.label||x.name||"")&&x.browser_download_url})[0];if(oldAsset){var oldRes=await ghFetch(oldAsset.browser_download_url,{},15e3);oldRes&&oldRes.ok&&(diffSummary=ghDiffSummary(await oldRes.text(),text))}}catch(e){}var stampLine=opts.stampLine||"覆盖更新："+ghOverwriteStamp()+"（北京时间）"+(contributor?"，由覆盖贡献者 @"+contributor:"")+" 覆盖替换歌词文件「"+name+"」"+(diffSummary?"。相比上一版："+diffSummary:"");opts.stampLine=stampLine,opts.diffSummary=diffSummary,logLines.indexOf(stampLine)<0&&logLines.push(stampLine);var patchBody={body:ghReleaseBody(gh,parts,path,name,firstContributor,logLines,ghExtractSources(existing.body),{text:text,status:"overwrite",existingBody:existing.body})},cleanRelName=ghReleaseName(name);existing.name&&existing.name!==cleanRelName&&ghStripCopySuffix(existing.name,!0)===cleanRelName&&(patchBody.name=cleanRelName),existing=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/"+existing.id,{method:"PATCH",body:patchBody,action:"更新发行版"})||existing}catch(e){}for(var oldAssets=(existing.assets||[]).filter(function(a){return a&&(/\.ttml$/i.test(a.name||"")||/\.ttml$/i.test(a.label||""))}),j=0;j<oldAssets.length;j++)await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/assets/"+oldAssets[j].id,{method:"DELETE",action:"删旧发行版附件"})}if(reused&&!isOverwrite)for(var staleAssets=(existing.assets||[]).filter(function(a){return a&&(/\.ttml$/i.test(a.name||"")||/\.ttml$/i.test(a.label||""))}),sj=0;sj<staleAssets.length;sj++)try{await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/releases/assets/"+staleAssets[sj].id,{method:"DELETE",action:"删竞态旧附件"})}catch(e){}var asset=await ghUploadReleaseAssetVerified(gh,parts,existing.id,name,text);return{reused:isOverwrite,releaseUrl:existing.html_url,releaseName:existing.name||ghReleaseName(name),releaseTag:existing.tag_name||"",assetUrl:asset&&asset.browser_download_url}}!function(){var btn=$("ghPreviewClose");btn&&btn.addEventListener("click",function(){ghClosePreview(!0),setGhStatus("已关闭预览。","ok")})}();var ghContributeBusy=!1;async function ghWithContributeLock(fn,onBusy){if(ghContributeBusy)return onBusy&&onBusy(),{busy:!0};ghContributeBusy=!0;try{if("undefined"!=typeof navigator&&navigator.locks&&navigator.locks.request){var result,ran=!1;return await navigator.locks.request("ttml-gh-contribute",{ifAvailable:!0},async function(lock){lock&&(ran=!0,result=await fn())}),ran?result:(onBusy&&onBusy(),{busy:!0})}return await fn()}finally{ghContributeBusy=!1}}function ghContributeBusyNotice(){setGhStatus("正在贡献/发布发行版，别重复点，等这轮跑完。","err"),toast("正在贡献中，别重复点")}function ghReleaseRetryable(e){return!!e&&(!(!e.network&&!e.rateLimited)||(403===e.status||409===e.status||422===e.status||429===e.status||e.status>=500))}async function ghPublishReleaseWithRetry(gh,parts,path,text,name,opts){var delays=[900,2e3,4e3],lastErr=null,stampLine=(opts=opts||{}).stampLine||null,total=delays.length+1,startedAt=Date.now(),attemptMs=[],prog=null;function showRetryProgress(nextAttempt,wait){var avg=attemptMs.length?attemptMs.reduce(function(a,b){return a+b},0)/attemptMs.length:6e3;avg=Math.max(4e3,Math.min(2e4,avg));for(var remainMs=wait,i=nextAttempt-1;i<delays.length;i++)remainMs+=delays[i];remainMs+=(total-nextAttempt+1)*avg,prog={next:nextAttempt,phase:"wait",baseAt:Date.now(),baseRemainMs:remainMs},ghShowReleaseRetryProgress(function(){var elapsed=Date.now()-startedAt,remain=prog.baseRemainMs-(Date.now()-prog.baseAt),pct=remain>0?elapsed/(elapsed+remain)*100:96;return{label:"歌词已在仓库 · "+("wait"===prog.phase?"发行版没连稳，自动重试 ":"正在重试发行版 ")+prog.next+"/"+total,note:remain>600?"预估还需约 "+Math.ceil(remain/1e3)+" 秒 · 不会重复贡献":"比预估久一点，还在重试 · 不会重复贡献",pct:pct}})}for(var sharedOpts={stampLine:stampLine,isOverwrite:opts.isOverwrite,diffSummary:opts.diffSummary||""},attempt=0;attempt<=delays.length;attempt++){var attemptAt=Date.now();try{sharedOpts.reuseIfAssetMatches=!!opts.reuseIfAssetMatches||attempt>0;var rel=await ghPublishRelease(gh,parts,path,text,name,sharedOpts);return stampLine=sharedOpts.stampLine,ghStopReleaseProgress(),rel}catch(e){if(lastErr=e,attemptMs.push(Date.now()-attemptAt),attempt>=delays.length||!ghReleaseRetryable(e))throw ghStopReleaseProgress(),e;var wait=Math.max(delays[attempt],Math.min(15e3,e.retryAfterMs||0));showRetryProgress(attempt+2,wait),await new Promise(function(r){setTimeout(r,wait)}),prog&&(prog.phase="run")}}throw ghStopReleaseProgress(),lastErr||new Error("发行版发布失败")}function ghRepoFileUrl(gh,parts,path){return"https://github.com/"+parts.owner+"/"+parts.repo+"/blob/"+encodeURIComponent(gh.branch)+"/"+ghEncodePath(path)}function ghShowReleasePublished(name,rel,repoUrl,prefix){ghStatusLinks((prefix||"已贡献至仓库并")+(rel.already?"确认最新发行版：":rel.reused?"更新最新发行版：":"发布最新发行版：")+"「"+(rel.releaseName||name)+"」"+(rel.releaseTag?"（"+rel.releaseTag+"）":"")+"，文件「"+name+"」（已注明来源）。",[{url:rel.releaseUrl,text:"查看发行版"},{url:rel.assetUrl,text:"下载附件"},{url:repoUrl,text:"仓库文件"}])}function ghShowReleaseFailed(gh,parts,path,text,name,repoUrl,err,prefix,diffSummary){var el=$("ghStatus");if(el){ghStopReleaseProgress(),el.className="gh-status err",el.textContent="";var msg=document.createElement("div");msg.textContent=(prefix||"歌词已贡献至仓库")+"："+path+"，只差发行版没发布成功（"+(err&&err.message||"未知错误")+"）。不用重新贡献，点下面只重试发行版这一步。",el.appendChild(msg);var retry=document.createElement("button");if(retry.type="button",retry.className="gh-retry-btn",retry.textContent="只重试发行版",retry.addEventListener("click",function(){var saveBtn=$("ghSaveBtn");retry.disabled=!0,retry.textContent="重试中…",saveBtn&&(saveBtn.disabled=!0),ghWithContributeLock(async function(){try{setGhStatus("正在只重试发行版发布 …");var rel=await ghPublishReleaseWithRetry(gh,parts,path,text,name,{reuseIfAssetMatches:!0,diffSummary:diffSummary||"",isOverwrite:!!diffSummary||void 0});ghShowReleasePublished(name,rel,repoUrl,"歌词已在仓库，并"),toast("发行版已发布")}catch(e2){ghShowReleaseFailed(gh,parts,path,text,name,repoUrl,e2,prefix,diffSummary),toast("发行版还是没发布成功")}finally{saveBtn&&(saveBtn.disabled=!1)}},function(){retry.disabled=!1,retry.textContent="只重试发行版",saveBtn&&(saveBtn.disabled=!1),toast("正在贡献中，别重复点")})}),el.appendChild(retry),repoUrl){var a=document.createElement("a");a.className="gh-retry-link",a.href=repoUrl,a.target="_blank",a.rel="noopener noreferrer",a.textContent="在 GitHub 打开",el.appendChild(a)}}}async function ghPutFile(gh,parts,path,text,branch,name){var put=async function(){var sha=null;try{var cur=await ghApi(gh,ghContentsPath(parts,path)+"?ref="+encodeURIComponent(branch),{action:"查已有文件"});if(cur&&cur.sha&&(sha=cur.sha),cur&&sha)try{var oldText=await ghFetchFileText(gh,parts,cur);if(String(oldText).replace(/\r\n/g,"\n")===String(text).replace(/\r\n/g,"\n"))return{content:{html_url:cur.html_url},unchanged:!0}}catch(e){}}catch(e){if(!e||404!==e.status)throw e}var body={message:(sha?"更新歌词 ":"添加歌词 ")+name,content:utf8ToB64(text),branch:branch};return sha&&(body.sha=sha),ghApi(gh,ghContentsPath(parts,path),{method:"PUT",body:body,action:"存文件"})};try{return await put()}catch(e){if(e&&(409===e.status||422===e.status))return put();throw e}}function ghStepError(step,e,hint){var err=new Error(step+"失败："+(e&&e.message||"未知错误")+(hint||""));return err.status=e&&e.status,err}async function ghFindOpenPr(gh,parts,login,title,artist){/*logic-audit-20261229 分页查全部 open PR，不只前 100 个*/try{for(var pg=1;pg<=10;pg++){var prs=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/pulls?state=open&per_page=100&page="+pg,{action:"查已有 PR"});if(!Array.isArray(prs)||!prs.length)return null;for(var i=0;i<prs.length;i++){var pr=prs[i],headLogin=pr&&pr.head&&pr.head.user&&pr.head.user.login;if(pr&&String(headLogin||"").toLowerCase()===login.toLowerCase()){if(pr.title===title)return pr;if(ghSameSong(title,artist||"",String(pr.title||"").replace(/^贡献歌词[:：]\s*/,"")))return pr}}if(prs.length<100)return null}}catch(e){}return null}function ghPrBody(gh,login,path,name,replaceOlds,diffSummary){var meta=ghSongMeta(name),olds=(replaceOlds||[]).filter(function(n){return n&&n!==name});return"## 🎵 "+ghMdEscape(ghReleaseName(name))+"\n\n> 由 @"+login+" 通过 TTML 修改一键贡献\n\n| 项目 | 内容 |\n| --- | --- |\n| 🎤 歌名 | "+ghMdEscape(meta.title)+" |\n"+(meta.artist?"| 🌟 歌手 | "+ghMdEscape(meta.artist)+" |\n":"")+"| 📄 文件 | `"+path.replace(/`/g,"")+"` |\n"+(olds.length||diffSummary?"\n\n覆盖更新："+ghOverwriteStamp()+"（北京时间）由覆盖贡献者 @"+login+" 覆盖替换，保留原文件名「"+name+"」。"+(diffSummary?"\n\n相比上一版："+diffSummary+"。":""):"\n\n首次发布歌词 @"+login+"，文件名「"+name+"」。")+(olds.length?"\n\n同歌覆盖替换：本 PR 已删除仓库旧文件 "+olds.map(function(n){return"「"+n+"」"}).join("、")+"，只保留「歌名 - 歌手」命名，请人工审核合并。\n":"")+"\n来源："+(olds.length||diffSummary?"覆盖贡献者 @":"首次发布歌词 @")+login+"。审核人给本 PR 加「批准合并」标签或点审批通过后即自动合并（有合并冲突也会自动解冲突覆盖；作者自己的 PR 不能自批，用「批准合并」标签批准），合并后工作流将自动发布发行版，并自动填写发行说明的最近修改时间与内容变动表，发行版附件即本歌词文件，并注明来源。"}async function ghDeleteOldsInBranch(gh,parts,branch,replaceOlds,keepName){for(var olds=(replaceOlds||[]).filter(function(n){return n&&n!==keepName}),i=0;i<olds.length;i++){var dir=gh.dir?gh.dir+"/":"";try{await ghDeleteRepoFile(gh,parts,{name:olds[i],path:dir+olds[i]},branch)}catch(e){}}}async function ghContributeViaPr(gh,parts,path,text,name,directErr,replaceOlds,diffSummary){replaceOlds=Array.isArray(replaceOlds)?replaceOlds:replaceOlds?[replaceOlds]:[];var me,title=ghSongMeta(name).title,prTitle="贡献歌词："+ghReleaseName(name);setGhStatus("正在提交审核：fork 后提 PR，等待人工审核 …")/*manual-pr-review-20261227 tap-single-select-double-play-20261227*/;try{me=await ghApi(gh,"/user",{action:"查当前账号"})}catch(e){throw ghStepError("查当前账号",e,"令牌要能读自己的账号信息。")}var login=me&&me.login;if(!login)throw new Error("查不到令牌对应的 GitHub 账号，换一个令牌再试。");if(login.toLowerCase()===parts.owner.toLowerCase())throw directErr;/*org-contribute-fix-20261227*/var existingPr=await ghFindOpenPr(gh,parts,login,title,ghSongMeta(name).artist);/*contribute-clean-pr-20261229 已有 PR 已冲突且有主仓写权限时不复用旧冲突分支，改开干净 PR 后关旧的*/var stalePr=null;if(existingPr&&existingPr.number){try{var epd=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/pulls/"+existingPr.number,{action:"查已有 PR 状态"});if(epd&&("unknown"===epd.mergeable_state||null===epd.mergeable_state)){await new Promise(function(r){setTimeout(r,2000)});epd=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/pulls/"+existingPr.number,{action:"复查已有 PR 状态"})}if(epd&&"dirty"===epd.mergeable_state){existingPr._dirty=!0;var ri0=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo),{action:"查主仓权限"});if(ri0&&ri0.permissions&&(ri0.permissions.push||ri0.permissions.admin||ri0.permissions.maintain)){stalePr=existingPr;existingPr=null}}}catch(e){}}if(existingPr&&existingPr.head&&existingPr.head.repo&&existingPr.head.repo.full_name&&existingPr.head.ref){var ep=existingPr.head.repo.full_name.split("/");setGhStatus("已有同名 PR，正在更新它 …");try{await ghPutFile(gh,{owner:ep[0],repo:ep[1]},path,text,existingPr.head.ref,name),await ghDeleteOldsInBranch(gh,{owner:ep[0],repo:ep[1]},existingPr.head.ref,replaceOlds,name)}catch(e){throw ghStepError("更新已有 PR 的歌词文件",e,"令牌要选自己的 fork 并给 Contents 读写。")}try{await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/pulls/"+existingPr.number,{method:"PATCH",body:{title:prTitle,body:ghPrBody(gh,login,path,name,replaceOlds,diffSummary)},action:"更新 PR 说明"})}catch(e){}return{prUrl:existingPr.html_url,reused:!0,baseFallback:!!existingPr._dirty}}var forkParts=null;/*fork-name-redirect-fix-20261227*/
 async function ghFindFork(){for(var pg=1;pg<=3;pg++){var list;try{list=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/forks?per_page=100&sort=newest&page="+pg,{action:"查已有 fork"})}catch(e){return null}if(!Array.isArray(list)||!list.length)return null;for(var fi=0;fi<list.length;fi++){var f=list[fi];if(f&&f.owner&&String(f.owner.login||"").toLowerCase()===login.toLowerCase()&&f.full_name){var fp=f.full_name.split("/");return{owner:fp[0],repo:fp[1]}}}if(list.length<100)return null}return null}
@@ -8287,6 +8300,183 @@ body .ttml-health .hrow span:last-child{margin-left:auto;flex:none;padding:3px 1
     }
   }catch(e){}
 })();
+</script>
+<script>
+/*song-card-20270101 歌曲元数据音乐卡片:一键贡献预览 + 发行说明卡片图,
+  与歌词仓 scripts/song_card.py 同口径(深色毛玻璃/SMIL动画/成分徽章)。
+  只动一键贡献相关区域,不动歌词板。*/
+(function(){
+"use strict";
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function clean(s){return String(s||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()}
+function textW(s,size){var w=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);w+=((c>=0x1100&&c<=0x9FFF)||(c>=0xAC00&&c<=0xD7AF)||(c>=0xF900&&c<=0xFAFF)||(c>=0xFE30&&c<=0xFE6F)||(c>=0xFF00&&c<=0xFF60))?size:size*0.55}return w}
+function fit(s,size,maxW){s=String(s||"");if(textW(s,size)<=maxW)return s;while(s&&textW(s+"…",size)>maxW)s=s.slice(0,-1);return s+"…"}
+function parseTime(t){if(!t)return 0;var m=String(t).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d+))?$/);if(m)return (+(m[1]||0))*3600+(+m[2])*60+(+m[3])+parseFloat("0."+(m[4]||"0"));m=String(t).trim().match(/^([\d.]+)s$/);return m?parseFloat(m[1]):0}
+function fmtDur(sec){if(!sec)return"";sec=Math.round(sec);return Math.floor(sec/60)+":"+(sec%60<10?"0":"")+(sec%60)}
+function cardFileName(name){var stem=String(name||"").replace(/\.ttml$/i,""),safe=stem.replace(/[^A-Za-z0-9._-]+/g,"-").replace(/-+/g,"-").replace(/^[-.]+|[-.]+$/g,"");if(!/[A-Za-z]/.test(safe))safe="lyrics";if(safe.length>60)safe=safe.slice(0,60).replace(/[-.]+$/,"");return"assets/card-"+safe+"-"+ghHashKey(name)+".svg"}
+function cardMeta(text,name){
+  var meta=ghSongMeta(name),t=String(text||"");
+  function field(tag){var m=t.match(new RegExp("<ttm:"+tag+"\\b[^>]*>([\\s\\S]*?)</ttm:"+tag+">"))||(tag==="album"?t.match(/<album\b[^>]*>([\s\S]*?)<\/album>/):null);return m?clean(m[1]):""}
+  var title=field("title"),artist=field("artist"),album=field("album");
+  if(title)meta.title=title;if(artist)meta.artist=artist;
+  try{if(!album&&typeof audioState!=="undefined"&&audioState.meta&&audioState.meta.album)album=String(audioState.meta.album).trim()}catch(e){}
+  meta.album=album;
+  meta.songwriters=[];var re=/<songwriter\b[^>]*>([\s\S]*?)<\/songwriter>/g,m;
+  while((m=re.exec(t))&&meta.songwriters.length<6){var w=clean(m[1]);w&&meta.songwriters.push(w)}
+  var lines=(t.match(/<p\b/g)||[]).length,timed=(t.match(/<span\b[^>]*\bbegin\s*=/g)||[]).length;
+  meta.lines=lines;meta.timed=timed;
+  var durM=t.match(/<body\b[^>]*\bdur\s*=\s*"([^"]+)"/),dur=durM?parseTime(durM[1]):0;
+  if(!dur){var ends=t.match(/\bend\s*=\s*"([^"]+)"/g)||[];ends.forEach(function(e){var v=parseTime(e.replace(/^.*"/,"").replace(/"$/,""));if(v>dur)dur=v})}
+  meta.duration=fmtDur(dur);
+  meta.size=new Blob([t]).size;
+  return meta;
+}
+var PALETTES=[["#fa2c55","#7d2ae8"],["#0a84ff","#64d2ff"],["#ff9f0a","#fa2c55"],["#30d158","#0a84ff"],["#bf5af2","#ff6482"],["#64d2ff","#30d158"]];
+function cardSvg(meta,contributor,labels,statusText){
+  var seed=parseInt(ghHashKey(meta.title+meta.artist),16),pal=PALETTES[seed%PALETTES.length],c1=pal[0],c2=pal[1];
+  var chips=(labels||[]).filter(function(l){return l.indexOf("歌手：")!==0&&l.indexOf("专辑：")!==0&&["歌词提交","歌词补正","已修改","覆盖新版本"].indexOf(l)<0}).slice(0,7);
+  var bits=[];if(meta.duration)bits.push("时长 "+meta.duration);if(meta.lines)bits.push(meta.lines+" 行歌词");if(meta.timed)bits.push(meta.timed+" 个逐字时间点");if(meta.size)bits.push(meta.size>=1024?(meta.size/1024).toFixed(1)+" KB":meta.size+" 字节");
+  var sub=meta.artist+(meta.album?" · 《"+meta.album+"》":"");
+  var foot=[statusText||(contributor?"首次发布 "+contributor:""),"TTML 修改一键贡献"].filter(Boolean).join(" · ");
+  var font="'MiSans','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif";
+  var bars="",i;for(i=0;i<12;i++){var x=56+i*13,h1=14+((seed>>(i%8))%26),h2=34-((seed>>((i+3)%8))%22),dur=(0.9+(i%5)*0.17).toFixed(2);
+    bars+='<rect x="'+x+'" y="'+(252-h1)+'" width="7" height="'+h1+'" rx="3.5" fill="'+c1+'" opacity="0.85"><animate attributeName="height" values="'+h1+';'+h2+';'+h1+'" dur="'+dur+'s" repeatCount="indefinite"/><animate attributeName="y" values="'+(252-h1)+';'+(252-h2)+';'+(252-h1)+'" dur="'+dur+'s" repeatCount="indefinite"/></rect>'}
+  var chipSvg="",cx=248;chips.forEach(function(name){var w=textW(name,15)+28;if(cx+w>792)return;
+    chipSvg+='<rect x="'+cx+'" y="196" width="'+Math.round(w)+'" height="32" rx="16" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.22"/><text x="'+Math.round(cx+w/2)+'" y="217" font-size="15" fill="#f5f5f7" text-anchor="middle" font-family="'+font+'">'+esc(name)+'</text>';cx+=w+10});
+  var writers=meta.songwriters&&meta.songwriters.length?fit("词曲 "+meta.songwriters.join("、"),15,540):"";
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" role="img" aria-label="'+esc(meta.title)+'">'
+  +'<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101018"/><stop offset="0.55" stop-color="#17122b"/><stop offset="1" stop-color="#0b0b12"/></linearGradient>'
+  +'<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient>'
+  +'<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.13"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
+  +'<filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="46"/></filter>'
+  +'<clipPath id="card"><rect width="840" height="320" rx="28"/></clipPath></defs>'
+  +'<g clip-path="url(#card)"><rect width="840" height="320" fill="url(#bg)"/>'
+  +'<circle cx="150" cy="40" r="130" fill="'+c1+'" opacity="0.5" filter="url(#blur)"><animate attributeName="cx" values="150;230;150" dur="11s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0.34;0.5" dur="7s" repeatCount="indefinite"/></circle>'
+  +'<circle cx="720" cy="300" r="150" fill="'+c2+'" opacity="0.45" filter="url(#blur)"><animate attributeName="cx" values="720;640;720" dur="13s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.45;0.3;0.45" dur="8s" repeatCount="indefinite"/></circle>'
+  +'<rect x="18" y="18" width="804" height="284" rx="22" fill="#ffffff" fill-opacity="0.055" stroke="#ffffff" stroke-opacity="0.14"/>'
+  +'<circle cx="130" cy="128" r="72" fill="#0a0a10" stroke="#ffffff" stroke-opacity="0.16"/>'
+  +'<g><circle cx="130" cy="128" r="58" fill="none" stroke="#ffffff" stroke-opacity="0.10"/><circle cx="130" cy="128" r="44" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>'
+  +'<path d="M130 56 A72 72 0 0 1 192 92" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round"/>'
+  +'<animateTransform attributeName="transform" type="rotate" from="0 130 128" to="360 130 128" dur="9s" repeatCount="indefinite"/></g>'
+  +'<circle cx="130" cy="128" r="25" fill="url(#accent)"/><circle cx="130" cy="128" r="6" fill="#101018"/>'
+  +bars
+  +'<text x="248" y="86" font-size="37" font-weight="700" fill="#ffffff" font-family="'+font+'">'+esc(fit(meta.title,37,540))+'</text>'
+  +'<text x="248" y="124" font-size="21" fill="#e8e8ee" fill-opacity="0.88" font-family="'+font+'">'+esc(fit(sub,21,540))+'</text>'
+  +'<text x="248" y="156" font-size="16" fill="#ffffff" fill-opacity="0.62" font-family="'+font+'">'+esc(fit(bits.join(" · "),16,540))+'</text>'
+  +(writers?'<text x="248" y="182" font-size="15" fill="#ffffff" fill-opacity="0.5" font-family="'+font+'">'+esc(writers)+'</text>':"")
+  +chipSvg
+  +'<text x="248" y="262" font-size="15" fill="#ffffff" fill-opacity="0.66" font-family="'+font+'">'+esc(fit(foot,15,540))+'</text>'
+  +'<rect x="248" y="276" width="544" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.14"/>'
+  +'<rect x="248" y="276" width="1" height="5" rx="2.5" fill="url(#accent)"><animate attributeName="width" values="1;544;544;1" keyTimes="0;0.82;0.94;1" dur="14s" repeatCount="indefinite"/></rect>'
+  +'<rect x="-320" y="0" width="300" height="320" fill="url(#sweep)"><animate attributeName="x" values="-320;880;880" keyTimes="0;0.4;1" dur="6.5s" repeatCount="indefinite"/></rect>'
+  +'</g></svg>';
+}
+function labelsFromRow(row){return (String(row||"").match(/`([^`]+)`/g)||[]).map(function(s){return s.slice(1,-1)})}
+function ensureArtistLabel(row,meta){
+  var labels=labelsFromRow(row);
+  if(meta.artist&&meta.artist.length<=40&&!/[,，;；|\/\\<>"']/.test(meta.artist)&&labels.indexOf("歌手："+meta.artist)<0)labels.push("歌手："+meta.artist);
+  if(meta.album&&meta.album.length<=40&&!/[,，;；|\/\\<>"']/.test(meta.album)&&labels.indexOf("专辑："+meta.album)<0)labels.push("专辑："+meta.album);
+  return labels.length?"🏷️ 标签："+labels.map(function(n){return"`"+n+"`"}).join(" "):"";
+}
+/* 发行说明:卡片替代表格(与歌词仓 build_body/notes_for 同模板) */
+var origReleaseBody=window.ghReleaseBody;
+window.ghReleaseBody=function(gh,parts,path,name,contributor,overwriteLines,sources,opts){
+  try{
+    var text=(opts&&opts.text)||"",meta=cardMeta(text,name),full=ghReleaseName(name);
+    var fileUrl="https://github.com/"+parts.owner+"/"+parts.repo+"/blob/"+encodeURIComponent(gh.branch)+"/"+ghEncodePath(path);
+    var dl="https://rock-ttml.github.io/ttml-editor/?download="+encodeURIComponent(name);
+    var pv="https://rock-ttml.github.io/ttml-editor/?preview="+encodeURIComponent(name);
+    var who=contributor?"@"+contributor:"TTML 修改";
+    var labelsRow=ensureArtistLabel(ghReleaseLabels(text,opts&&opts.status,opts&&opts.existingBody),meta);
+    var cardUrl=window.__ghCardUrl||"";
+    var cardMd=cardUrl?'<p align="center"><img src="'+cardUrl+'" width="840" alt="'+esc(full)+'"></p>'
+      :'<p align="center"><a href="https://rock-ttml.github.io/ttml-editor/"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/release-card.png" width="640" alt="TTML Editor"></a></p>';
+    var sizeText=meta.size>=1024?(meta.size/1024).toFixed(1)+" KB":meta.size+" 字节";
+    var info="📄 文件 `"+name.replace(/`/g,"")+"`　·　💾 "+sizeText+"　·　🙌 首次发布 "+who+"　·　🛠️ 来源 [TTML 修改](https://rock-ttml.github.io/ttml-editor/) 一键贡献";
+    var quote=(overwriteLines&&overwriteLines.length)?"> TTML 逐字歌词 · 已替换更新":"> TTML 逐字歌词 · 首次发布歌词 "+who;
+    return cardMd+"\n\n## 🎵 "+ghMdEscape(full)+"\n\n"+quote+"\n\n"+info+"\n"+(labelsRow?"\n"+labelsRow+"\n":"")
+      +"\n[⬇️ **下载歌词**]("+dl+")　[▶️ **预览歌词**]("+pv+")　[📂 **仓库文件**]("+fileUrl+")\n\n---\n\n"
+      +"点「下载歌词」会打开工具页并按原文件名自动下载，下载后导入支持 TTML 的播放器（如光锥音乐）即可使用。"
+      +(contributor?"感谢 @"+contributor+" 首次发布这首歌词。":"")
+      +"想贡献你的歌词：打开 [TTML 修改](https://rock-ttml.github.io/ttml-editor/)，登录 GitHub 后一键贡献即可。"
+      +(sources&&sources.length?"\n\n**🔗 歌词来源**　"+ghSourceLinksMd(sources):"")
+      +(overwriteLines&&overwriteLines.length?"\n\n---\n\n### 🕘 覆盖记录\n\n"+overwriteLines.map(function(l){return"- "+l}).join("\n"):"");
+  }catch(e){return origReleaseBody(gh,parts,path,name,contributor,overwriteLines,sources,opts)}
+};
+/* 建发行版前先把卡片提交进歌词仓 assets/,说明里的链接一发布就能显示;
+  失败不阻断贡献,退回横幅图 */
+async function ensureCard(gh,parts,text,name,contributor){
+  window.__ghCardUrl="";
+  try{
+    var meta=cardMeta(text,name);
+    var labels=labelsFromRow(ensureArtistLabel(ghReleaseLabels(text,"added",""),meta));
+    var svg=cardSvg(meta,contributor?"@"+contributor:"",labels,"");
+    var cardPath=cardFileName(name);
+    var existing=null;
+    try{existing=await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/contents/"+ghEncodePath(cardPath)+"?ref="+encodeURIComponent(gh.branch),{action:"查歌曲卡片"})}catch(e){}
+    var oldSvg="";
+    if(existing&&existing.content){try{oldSvg=b64ToUtf8(existing.content)}catch(e){}}
+    if(oldSvg!==svg){
+      var body={message:"生成歌曲卡片："+name.replace(/\.ttml$/i,""),content:utf8ToB64(svg),branch:gh.branch};
+      if(existing&&existing.sha)body.sha=existing.sha;
+      await ghApi(gh,"/repos/"+encodeURIComponent(parts.owner)+"/"+encodeURIComponent(parts.repo)+"/contents/"+ghEncodePath(cardPath),{method:"PUT",body:body,action:"提交歌曲卡片"});
+    }
+    window.__ghCardUrl="https://raw.githubusercontent.com/"+parts.owner+"/"+parts.repo+"/"+gh.branch+"/"+cardPath+"?v="+ghHashKey(svg);
+  }catch(e){window.__ghCardUrl=""}
+}
+var origPublish=window.ghPublishRelease;
+if(typeof origPublish==="function"){
+  window.ghPublishRelease=async function(gh,parts,path,text,name,opts){
+    await ensureCard(gh,parts,text,name,gh.user||"");
+    return origPublish(gh,parts,path,text,name,opts);
+  };
+}
+/* 一键贡献区卡片预览:贡献前看当前歌曲卡片,提交后同一张 */
+function currentExport(){
+  try{
+    if(typeof state==="undefined"||!state.files||!state.files.length)return null;
+    var file=state.files[state.active||0];if(!file)return null;
+    var name=ghSaveFileName(file);
+    var text=buildExport(file,options()).text;
+    return{name:name,text:text};
+  }catch(e){return null}
+}
+function renderPreview(){
+  var box=document.getElementById("ghCardPreview");if(!box)return;
+  var cur=currentExport();
+  if(!cur||!cur.text){box.hidden=true;box.innerHTML="";return}
+  try{
+    var meta=cardMeta(cur.text,cur.name);
+    var labels=labelsFromRow(ensureArtistLabel(ghReleaseLabels(cur.text,"added",""),meta));
+    var svg=cardSvg(meta,"",labels,"贡献后发行说明就用这张卡片");
+    box.innerHTML='<div class="t-hint" style="margin:8px 0 6px;">歌曲卡片预览（贡献后进发行说明）</div>'+svg;
+    var el=box.querySelector("svg");if(el){el.style.width="100%";el.style.height="auto";el.style.display="block";el.style.borderRadius="16px"}
+    box.hidden=false;
+  }catch(e){box.hidden=true}
+}
+function initPreview(){
+  var body=document.getElementById("ghRepoBody");if(!body||document.getElementById("ghCardPreview"))return;
+  var box=document.createElement("div");box.id="ghCardPreview";box.hidden=true;
+  var status=document.getElementById("ghStatus");
+  if(status&&status.parentNode)status.parentNode.insertBefore(box,status.nextSibling);
+  else body.appendChild(box);
+  var toggle=document.getElementById("ghToggle");
+  toggle&&toggle.addEventListener("click",function(){setTimeout(renderPreview,60)});
+  var save=document.getElementById("ghSaveBtn");
+  save&&save.addEventListener("click",function(){renderPreview()});
+  var summary=document.getElementById("actionSummary");
+  if(summary&&window.MutationObserver){
+    var timer=null;
+    new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(renderPreview,400)})
+      .observe(summary,{childList:true,characterData:true,subtree:true});
+  }
+  renderPreview();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initPreview);
+else initPreview();
+window.ghSongCardPreview=renderPreview;
+})();
+
 </script>
 </body>
 </html>
