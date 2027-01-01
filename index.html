@@ -8585,6 +8585,28 @@ function initPreview(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initPreview);
 else initPreview();
 window.ghSongCardPreview=renderPreview;
+/*site-preview-card-20270101:网站预览歌词时也能看到带封面元数据动态卡片(预览区下方,不碰歌词板)*/
+var _siteCardSig="";
+function renderSiteCard(){
+  try{
+    var panel=document.getElementById("previewPanel");if(!panel)return;
+    var box=document.getElementById("siteCardPreview");
+    if(!box){box=document.createElement("div");box.id="siteCardPreview";box.style.cssText="margin:10px 16px 4px;";panel.parentNode.insertBefore(box,panel.nextSibling)}
+    var cur=currentExport();
+    if(!cur||!cur.text){box.hidden=true;_siteCardSig="";return}
+    var meta=cardMeta(cur.text,cur.name);
+    var sig=cur.name+"|"+(meta.title||"")+"|"+(meta.artist||"")+"|"+(meta.cover||"")+"|"+(meta.album||"");
+    if(sig===_siteCardSig&&box.innerHTML)return;
+    _siteCardSig=sig;
+    var labels=labelsFromRow(ensureArtistLabel(ghReleaseLabels(cur.text,"added",""),meta));
+    box.innerHTML=cardSvg(meta,"",labels,"");
+    var el=box.querySelector("svg");if(el){el.style.width="100%";el.style.height="auto";el.style.display="block";el.style.borderRadius="16px"}
+    box.hidden=false;
+  }catch(e){}
+}
+setInterval(renderSiteCard,1500);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(renderSiteCard,300)});
+else setTimeout(renderSiteCard,300);
 })();
 
 </script>
