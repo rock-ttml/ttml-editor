@@ -8489,12 +8489,12 @@ window.ghReleaseBody=function(gh,parts,path,name,contributor,overwriteLines,sour
     var cardUrl=window.__ghCardUrl||"";
     var cardMd=cardUrl?'<p align="center"><img src="'+cardUrl+'" width="840" alt="'+esc(full)+'"></p>'
       :'<p align="center"><a href="https://rock-ttml.github.io/ttml-editor/"><img src="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/release-card.png" width="640" alt="TTML Editor"></a></p>';
-    var _mil=metaInfoLine(meta);
-    return cardMd+"\n\n## 🎵 "+ghMdEscape(full)+"\n"+(_mil?"\n"+_mil+"\n":"")+(labelsRow?"\n"+labelsRow+"\n":"")
-      +"\n[⬇️ **下载歌词**]("+dl+")　[▶️ **预览歌词**]("+pv+")　[📂 **仓库文件**]("+fileUrl+")\n"
-      +(contributor?"\n💖 感谢 @"+contributor+" 投稿。":"")
-      +(sources&&sources.length?"\n\n**🔗 歌词来源**　"+ghSourceLinksMd(sources):"")
-      +(overwriteLines&&overwriteLines.length?"\n\n---\n\n### 🕘 覆盖记录\n\n"+overwriteLines.map(function(l){return"- "+l}).join("\n"):"");
+    /*svg-only-20270101:发行说明无纯文字,只有SVG卡片+SVG按钮+SVG感谢横幅(16套轮换,邮件里SVG多被拦截时显示alt与按钮链接)*/
+    var _raw="https://raw.githubusercontent.com/rock-ttml/ttml-lyrics/main/assets/";
+    var _btn='<p align="center"><a href="'+dl+'"><img src="'+_raw+'btn-download.svg" width="220" alt="下载歌词"></a> <a href="'+pv+'"><img src="'+_raw+'btn-preview.svg" width="220" alt="预览歌词"></a> <a href="'+fileUrl+'"><img src="'+_raw+'btn-repo.svg" width="220" alt="仓库文件"></a></p>';
+    var _seed=full+who,_ti=0;for(var _k=0;_k<_seed.length;_k++)_ti+=_seed.charCodeAt(_k);
+    var _thx='<p align="center"><img src="'+_raw+'thanks-'+(_ti%16)+'.svg" width="840" alt="感谢投稿"></p>';
+    return cardMd+"\n\n"+_btn+"\n\n"+_thx;
   }catch(e){return origReleaseBody(gh,parts,path,name,contributor,overwriteLines,sources,opts)}
 };
 /* 建发行版前先把卡片提交进歌词仓 assets/,说明里的链接一发布就能显示;
