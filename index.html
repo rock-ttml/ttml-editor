@@ -8610,6 +8610,11 @@ else setTimeout(renderSiteCard,300);
 })();
 
 </script>
+<script><style>/*capsule-anim-20270101:顶栏胶囊克制动画:慢呼吸微光+余额变化轻弹,不卡*/
+@keyframes llmCapsuleGlow{0%,100%{box-shadow:0 0 0 0 rgba(250,44,85,0)}50%{box-shadow:0 0 14px 0 rgba(250,44,85,.18)}}
+html body header.top .llm-top-btn{animation:llmCapsuleGlow 4.5s ease-in-out infinite;will-change:box-shadow}
+@media (prefers-reduced-motion:reduce){html body header.top .llm-top-btn{animation:none}}
+</style>
 <script>/*balance-roll-20270101:余额滚动数字+生成后自动刷新+胶囊下方灰色小字(tokens消耗/词库省下预估)*/
 (function(){
 "use strict";
