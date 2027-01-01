@@ -8711,11 +8711,12 @@ else setTimeout(renderSiteCard,300);
 @keyframes llmCapsuleGlow{0%,100%{box-shadow:0 0 0 0 rgba(250,44,85,0)}50%{box-shadow:0 0 14px 0 rgba(250,44,85,.18)}}
 html body header.top .llm-top-btn{animation:llmCapsuleGlow 4.5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){html body header.top .llm-top-btn{animation:none}}
-#llmTokenLine{box-sizing:border-box;max-width:100%;overflow:hidden;text-align:right;font-size:10.5px;line-height:1.65;letter-spacing:.02em;color:#8e8e93;padding:3px 8px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/*tokens-footer-20270101:tokens灰字移页脚,顶栏只留余额滚动胶囊*/
+footer #llmTokenLine{box-sizing:border-box;max-width:100%;overflow:hidden;text-align:center;font-size:10.5px;line-height:1.65;letter-spacing:.02em;color:#8e8e93;padding:8px 12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #llmTokenLine .tk-sep{opacity:.55;margin:0 .45em}
 #llmTopBalance{display:inline-block;font-variant-numeric:tabular-nums}
 </style>
-<script>/*balance-roll-20270101:顶栏胶囊余额滚动数字实时更新(不用点开)+胶囊下方灰色小字精细tokens消耗/TTML Lexicon省下预估*/
+<script>/*balance-roll-20270101:顶栏胶囊余额滚动数字实时更新(不用点开)+页脚灰色小字精细tokens消耗/TTML Lexicon省下预估*/
 (function(){
 "use strict";
 var SAVED_KEY="ttml-lex-saved-v1";
@@ -8727,10 +8728,10 @@ function moneyFmt(amt,cur){var sym=cur==="CNY"?"¥":cur==="USD"?"$":(cur||"")+" 
   return sym+(amt>=0.01?amt.toFixed(2):amt>0?amt.toFixed(4).replace(/0+$/,"").replace(/\.$/,""):"0")}
 function renderLine(){
   try{
-    var bar=document.querySelector(".gh-repo-bar");if(!bar)return;
+    var foot=document.querySelector("footer");if(!foot)return;
     var line=document.getElementById("llmTokenLine");
-    if(!line){line=document.createElement("div");line.id="llmTokenLine";
-      bar.parentNode.insertBefore(line,bar.nextSibling)}
+    if(!line){line=document.createElement("div");line.id="llmTokenLine"}
+    if(line.parentNode!==foot)foot.appendChild(line);
     var u=usage(),st=u.st||{},saved=loadSaved();
     /* 省下预估:本地命中行按原文字符估输入+输出 tokens(约2 tokens/字),旧记录无字符按每处50估 */
     var savedTok=saved.chars?Math.round(saved.chars*2):Math.round((saved.hits||0)*50);
