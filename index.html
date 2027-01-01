@@ -9039,6 +9039,146 @@ window.__failInlineAction=function(btn,act){
 setInterval(function(){window.__scanFailPanels()},1600);
 })();
 </script>
+<style>/*trans-fail-20270101*/
+.trans-fail-inline{position:relative;z-index:5;pointer-events:auto;margin-top:10px;padding:12px 14px;border:1px solid rgba(255,90,90,.45);border-radius:14px;background:rgba(80,18,22,.55);color:#ffe1e1;font-size:14px;line-height:1.6}
+.trans-fail-inline .fail-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.trans-fail-inline button{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.32,.72,0,1),opacity .18s;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:14px}
+.trans-fail-inline button.primary{background:#e5484d;border-color:#e5484d}
+.trans-fail-inline button:active{transform:scale(.96)}
+.trans-fail-inline button[disabled]{opacity:.55}
+.trans-fail-inline .fail-status{margin-top:8px;font-size:13px;color:#ffd9d9;min-height:1.4em}
+</style>
+<script>/*trans-fail-20270101:翻译失败同套原因方案一键上报修复保留跳过成功反馈沉淀*/
+(function(){
+function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function toast(msg){var t=document.getElementById("toast");if(t){t.textContent=msg;t.className="toast show";setTimeout(function(){t.className="toast"},3200)}}
+function classify(msg){
+ msg=String(msg||"");
+ if(/残留外文/.test(msg))return{cat:"译文残留",act:"上报AI按整行语义重译，专名保留、其余全译中文，不拼贴"};
+ if(/与原文相同|未译出/.test(msg))return{cat:"未译出",act:"上报AI整行语义重译，只输出中文译文"};
+ if(/没有返回|为空/.test(msg))return{cat:"模型返回",act:"上报AI重试，只输出这一行译文"};
+ if(/超时|限流|429|网络|连接|401|403|模型|截断/.test(msg))return{cat:"模型返回",act:"退避后上报AI重试该行"};
+ if(/原文已修改/.test(msg))return{cat:"原文变更",act:"按新原文重新翻译"};
+ return{cat:"翻译失败",act:"把错误行+原因上报当前AI，用修复指令只修这一行"};
+}
+function dismissed(main,zh){try{return localStorage.getItem("ttmlTransFailDismiss:"+main+"|"+zh)==="1"}catch(e){return false}}
+function lineEl(i){return document.querySelector('#lineList .line[data-i="'+i+'"]')}
+function storeFail(i,msg){
+ var el=lineEl(i);if(!el)return;
+ var main=norm((el.querySelector(".line-main")||{}).textContent||"");
+ var zh=norm((el.querySelector("[data-tr]")||{}).value||"");
+ try{localStorage.setItem("ttmlTransFail",JSON.stringify({i:i,msg:msg,main:main,zh:zh}))}catch(e){}
+}
+function makePanel(i,msg){
+ var el=lineEl(i);if(!el||el.querySelector(".trans-fail-inline"))return;
+ var main=norm((el.querySelector(".line-main")||{}).textContent||"");
+ var zh=norm((el.querySelector("[data-tr]")||{}).value||"");
+ if(dismissed(main,zh))return;
+ var fc=classify(msg);
+ var d=document.createElement("div");
+ d.className="trans-fail-inline";d.setAttribute("data-reason",msg);d.setAttribute("data-zh",zh);
+ d.innerHTML="<b>L"+(i+1)+" 翻译失败（"+fc.cat+"）</b><br>原因："+esc(msg||"生成失败，旧译文保留")+"<br>方案："+esc(fc.act)+"；成功后自动沉淀词库，下次本地直接命中。"+
+ '<div class="fail-btns"><button type="button" class="primary" onclick="__transFailAction(this,\'ai\')">一键上报AI修复</button><button type="button" onclick="__transFailAction(this,\'redo\')">重新翻译</button><button type="button" onclick="__transFailAction(this,\'keep\')">保留旧版</button><button type="button" onclick="__transFailAction(this,\'skip\')">跳过该行</button></div><div class="fail-status"></div>';
+ el.appendChild(d);
+}
+function scan(){
+ var partial=document.getElementById("overwritePartial");
+ if(partial&&!partial.hidden){
+  document.querySelectorAll("#overwriteFailList li").forEach(function(li){
+   var m=li.textContent.match(/第\s*(\d+)\s*行（(背景翻译|翻译)\s*·\s*[^）]*）：(.+?)\s*→\s*方案：/);
+   if(m){var i=parseInt(m[1],10)-1;storeFail(i,m[3].trim());makePanel(i,m[3].trim())}
+  });
+ }
+ try{
+  var stored=JSON.parse(localStorage.getItem("ttmlTransFail")||"null");
+  if(stored){
+   var el=lineEl(stored.i);
+   if(el){
+    var main=norm((el.querySelector(".line-main")||{}).textContent||"");
+    var zh=norm((el.querySelector("[data-tr]")||{}).value||"");
+    if(main===stored.main&&zh===stored.zh)makePanel(stored.i,stored.msg);
+    else if(main===stored.main&&zh&&zh!==stored.zh)localStorage.removeItem("ttmlTransFail");
+   }
+  }
+ }catch(e){}
+}
+var lastTransClick=null;
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-autotr-dup]");
+ if(b)lastTransClick={i:parseInt(b.getAttribute("data-autotr-dup"),10),at:Date.now()};
+},true);
+var toastEl=document.getElementById("toast");
+if(toastEl)new MutationObserver(function(){
+ if(/生成失败，旧翻译保留/.test(toastEl.textContent)&&lastTransClick&&Date.now()-lastTransClick.at<180000){
+  var reason="生成失败，旧译文保留";
+  document.querySelectorAll(".trans-status,#overwriteStatus").forEach(function(el){
+   if(/翻译失败|覆盖新翻译失败/.test(el.textContent))reason=norm(el.textContent);
+  });
+  storeFail(lastTransClick.i,reason);makePanel(lastTransClick.i,reason);
+ }
+}).observe(toastEl,{childList:true,characterData:true,subtree:true});
+var origPrompt=window.transLexiconHitsPrompt;
+if(typeof origPrompt==="function"&&!origPrompt.__transRepair){
+ var wrapped=function(texts){
+  var base=origPrompt(texts)||"";
+  if(window.__transRepairHint){base+="\n"+window.__transRepairHint;window.__transRepairHint=""}
+  return base;
+ };
+ wrapped.__transRepair=true;window.transLexiconHitsPrompt=wrapped;
+}
+window.__transFailAction=function(btn,act){
+ var panel=btn.closest(".trans-fail-inline"),el=panel&&panel.closest(".line");
+ if(!el)return;
+ var i=parseInt(el.getAttribute("data-i"),10);
+ var main=norm((el.querySelector(".line-main")||{}).textContent||"");
+ var input=el.querySelector("[data-tr]");
+ var zh=input?norm(input.value):"";
+ var reason=panel.getAttribute("data-reason")||"";
+ var status=panel.querySelector(".fail-status");
+ var labels={ai:"正在修复…",redo:"正在重新翻译…",keep:"已保留旧版",skip:"已跳过该行"};
+ if(status)status.textContent=labels[act]||"处理中…";
+ btn.disabled=true;var old=btn.textContent;btn.textContent=labels[act]||"处理中…";
+ setTimeout(function(){
+  if(act==="keep"||act==="skip"){
+   try{
+    localStorage.setItem("ttmlTransFailDismiss:"+main+"|"+zh,"1");
+    localStorage.setItem("ttmlFailSkipIdx:"+i+"|"+main,"1");
+    localStorage.removeItem("ttmlTransFail");
+   }catch(e){}
+   document.querySelectorAll("#overwriteFailList li").forEach(function(li){
+    if(li.textContent.indexOf("第 "+(i+1)+" 行（翻译")>=0||li.textContent.indexOf("第 "+(i+1)+" 行（背景翻译")>=0){
+     li.style.opacity=".45";li.querySelectorAll("button").forEach(function(x){x.disabled=true});
+     if(li.textContent.indexOf("已跳过")<0)li.insertAdjacentHTML("beforeend","（已跳过，保留旧译文）");
+    }
+   });
+   panel.remove();
+   toast(act==="skip"?"已跳过该行，保留旧译文，可复制/贡献/导出":"已保留旧版，可复制/贡献/导出");
+   return;
+  }
+  window.__transRepairHint=act==="ai"?("修复指令：只修这一行，上报错误行与原因。原文："+main+"。当前旧译文："+(zh||"（无）")+"。失败原因："+reason+"。方案：整行语义理解重译成简体中文，歌词化口语化，人名专名保留，其余不残留外文，不拼贴原文，只输出这一行译文。"):"";
+  var b=el.querySelector("[data-autotr-dup]");
+  if(b){b.scrollIntoView({block:"center"});b.click()}
+  else if(status)status.textContent="找不到本行重译按钮";
+  var tries=0;
+  var timer=setInterval(function(){
+   tries++;
+   var cur=input?norm(input.value):"";
+   if(cur&&cur!==zh&&/[\u4e00-\u9fff]/.test(cur)&&!/[\u3040-\u30ff\uac00-\ud7af]/.test(cur)){
+    try{if(window.__learnTransBatched)window.__learnTransBatched(main,cur)}catch(e){}
+    try{localStorage.removeItem("ttmlTransFail")}catch(e){}
+    panel.remove();window.__transRepairHint="";
+    toast("已修复："+cur);
+    clearInterval(timer);return;
+   }
+   if(tries>110){clearInterval(timer);window.__transRepairHint="";btn.disabled=false;if(document.body.contains(btn))btn.textContent=old;if(status&&document.body.contains(panel))status.textContent="还没修好，可再点一键上报AI修复或跳过该行"}
+  },800);
+ },60);
+};
+new MutationObserver(function(){scan()}).observe(document.body,{childList:true,subtree:true});
+setInterval(scan,1600);scan();
+})();
+</script>
 </body>
 </html>
 
