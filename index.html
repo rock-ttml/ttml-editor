@@ -9302,6 +9302,95 @@ new MutationObserver(function(){enhance()}).observe(document.body,{childList:tru
 setInterval(enhance,1600);enhance();
 })();
 </script>
+<script>/*repair-recognize-20270101:参考方案自动改进识别,生成前预防+生成后自动修正提前避开*/
+(function(){
+function norm(s){return String(s||"").replace(/\s+/g," ").trim()}
+function toast(msg){var t=document.getElementById("toast");if(t){t.textContent=msg;t.className="toast show";setTimeout(function(){t.className="toast"},3000)}}
+function refSolutions(){
+ var seed=["日语拗音不拆(ちょ=chotto)、助词は读wa/へ读e/を读o、词内连读(本当=hontou)","符号剥离只处理正文","逐词空格与正文span逐段对齐不跨段合并","日语只罗马音不混拼音","翻译整行语义不拼贴、人名专名保留其余全译中文不残留外文"];
+ try{
+  var refs=JSON.parse(localStorage.getItem("ttmlRepairRefs")||"[]");
+  refs.slice(-12).forEach(function(r){if(r.solution&&seed.indexOf(r.solution)<0)seed.push(r.cat+"："+r.solution)});
+ }catch(e){}
+ return seed.slice(0,16);
+}
+function preventive(kind){
+ return "\n已验证修复方案（生成前避开同类错误）："+refSolutions().join("；")+"。";
+}
+var origRomanPrompt=window.lexiconHitsPrompt;
+if(typeof origRomanPrompt==="function"&&!origRomanPrompt.__repairRecognize){
+ var wr=function(lang,texts){return (origRomanPrompt(lang,texts)||"")+preventive("roman")};
+ wr.__repairRecognize=true;window.lexiconHitsPrompt=wr;
+}
+var origTransPrompt=window.transLexiconHitsPrompt;
+if(typeof origTransPrompt==="function"&&!origTransPrompt.__repairRecognize){
+ var wt=function(texts){return (origTransPrompt(texts)||"")+preventive("trans")};
+ wt.__repairRecognize=true;window.transLexiconHitsPrompt=wt;
+}
+function jaAutoFix(main,rom){
+ var t=String(rom||"");
+ t=t.replace(/\bch\s+to\b/gi,"chotto").replace(/\bcho\s+t\s+to\b/gi,"chotto")
+    .replace(/\bhon\s+tou\b/gi,"hontou").replace(/\bshi\s+te\b/gi,"shite")
+    .replace(/\bmi\s+ta\s+i\b/gi,"mitai");
+ if(/は/.test(main))t=t.replace(/\bha\b/gi,"wa");
+ if(/へ/.test(main))t=t.replace(/\bhe\b/gi,"e");
+ if(/を/.test(main))t=t.replace(/\bwo\b/gi,"o");
+ t=t.replace(/\b(ch|sh|j|ky|gy|ny|hy|by|py|my|ry)\s+(a|u|o)\b/gi,"$1$2").replace(/\s+/g," ").trim();
+ return t;
+}
+function recordSuccess(cat,solution){
+ try{
+  var refs=JSON.parse(localStorage.getItem("ttmlRepairRefs")||"[]");
+  var found=null;refs.forEach(function(r){if(r.cat===cat)found=r});
+  if(found){found.count=(found.count||0)+1;found.at=Date.now()}
+  else refs.push({key:cat+"|auto",cat:cat,reason:"自动识别修正",solution:solution,count:1,at:Date.now()});
+  localStorage.setItem("ttmlRepairRefs",JSON.stringify(refs.slice(-80)));
+ }catch(e){}
+}
+function scan(){
+ document.querySelectorAll("#lineList .line").forEach(function(lineEl){
+  var main=norm((lineEl.querySelector(".line-main")||{}).textContent||"");
+  var romInput=lineEl.querySelector("[data-roman]");
+  var hasBadge=[].some.call(lineEl.querySelectorAll(".badge"),function(b){return /注音待纠正/.test(b.textContent)});
+  if(romInput&&!romInput.disabled&&(hasBadge||lineEl.querySelector(".fail-inline"))){
+   var fixed=jaAutoFix(main,romInput.value);
+   if(fixed&&fixed!==norm(romInput.value)){
+    romInput.value=fixed;
+    romInput.dispatchEvent(new Event("input",{bubbles:true}));
+    romInput.dispatchEvent(new Event("change",{bubbles:true}));
+    try{if(window.romanDbLearn)romanDbLearn("ja",main.replace(/\s+/g,""),fixed,"repair-recognize")}catch(e){}
+    try{localStorage.removeItem("ttmlLineFail");localStorage.setItem("ttmlFailDismiss:"+main+"|"+fixed,"1")}catch(e){}
+    lineEl.querySelectorAll(".badge").forEach(function(b){if(/注音待纠正/.test(b.textContent))b.remove()});
+    var panel=lineEl.querySelector(".fail-inline");if(panel)panel.remove();
+    recordSuccess("日语拗音/助词","拗音不拆、助词は读wa、词内连读，识别阶段自动修正");
+    toast("识别已自动修正："+fixed);
+   }
+  }
+  var trInput=lineEl.querySelector("[data-tr]");
+  if(trInput&&!trInput.disabled&&main&&!/^[\u4e00-\u9fff\s，。！？、；：""''（）《》·-]+$/.test(main)){
+   var zh=norm(trInput.value);
+   if(zh&&!lineEl.querySelector(".trans-fail-inline")){
+    var residual=zh.match(/[\u3040-\u30ff\uac00-\ud7af]+/g);
+    var same=zh===main;
+    if(residual||same){
+     try{
+      var prev=JSON.parse(localStorage.getItem("ttmlTransFail")||"null");
+      if(!prev||prev.main!==main||prev.zh!==zh){
+       localStorage.setItem("ttmlTransFail",JSON.stringify({
+        i:parseInt(lineEl.getAttribute("data-i"),10),
+        msg:residual?("译文残留外文（"+residual.join("、")+"），识别提前发现，旧译文保留"):"译文与原文相同，未译出",
+        main:main,zh:zh
+       }));
+      }
+     }catch(e){}
+    }
+   }
+  }
+ });
+}
+setInterval(scan,2000);scan();
+})();
+</script>
 </body>
 </html>
 
