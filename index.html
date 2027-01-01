@@ -8870,6 +8870,40 @@ function init(){bar=document.querySelector("header.top .gh-repo-bar");if(!bar)re
  addEventListener("resize",function(){lastW=bar.getBoundingClientRect().width},{passive:true});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
+
+<script>/*local-fix-first-20270101:已知错误本地直接修不调AI,fixJaRoman此前定义未被调用*/
+(function(){var prev=window.__failInlineAction;
+function localFix(main,rom){var t=String(rom||"");
+ t=t.replace(/\bch\s+to\b/gi,"chotto").replace(/\bcho\s+t\s+to\b/gi,"chotto")
+    .replace(/\bhon\s+tou\b/gi,"hontou").replace(/\bshi\s+te\b/gi,"shite")
+    .replace(/\bmi\s+ta\s+i\b/gi,"mitai").replace(/\bde\s+mo\b/gi,"de mo");
+ if(/は/.test(main))t=t.replace(/\bha\b/gi,"wa");
+ if(/へ/.test(main))t=t.replace(/\bhe\b/gi,"e");
+ if(/を/.test(main))t=t.replace(/\bwo\b/gi,"o");
+ t=t.replace(/\b(ch|sh|j|ky|gy|ny|hy|by|py|my|ry)\s+(a|u|o)\b/gi,"$1$2").replace(/\s+/g," ").trim();
+ return t}
+window.__failInlineAction=function(btn,act){
+ if(act==="ai"||act==="redo"){
+  var panel=btn.closest(".fail-inline"),line=panel&&panel.closest(".line");
+  var input=line&&line.querySelector("[data-roman]");
+  var main=(line&&line.querySelector(".line-main")||{}).textContent||"";
+  var rom=input?input.value:"",fixed=localFix(main,rom);
+  if(input&&fixed&&fixed!==rom){
+   input.value=fixed;
+   input.dispatchEvent(new Event("input",{bubbles:true}));
+   input.dispatchEvent(new Event("change",{bubbles:true}));
+   try{if(window.romanDbLearn)romanDbLearn("ja",main.replace(/\s+/g,""),fixed,"local-fix")}catch(e){}
+   try{localStorage.removeItem("ttmlLineFail")}catch(e){}
+   if(panel)panel.remove();
+   var toastEl=document.getElementById("toast");
+   if(toastEl){toastEl.textContent="已本地修复："+fixed;toastEl.className="toast show";
+    setTimeout(function(){toastEl.className="toast"},2600)}
+   return;
+  }
+ }
+ if(prev)prev(btn,act);
+};})();
+</script>
 </body>
 </html>
 
