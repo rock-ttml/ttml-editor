@@ -8733,10 +8733,8 @@ else setTimeout(renderSiteCard,300);
 })();
 
 </script>
-<style>/*capsule-anim-20270101:顶栏胶囊克制动画:慢呼吸微光,不卡*/
-@keyframes llmCapsuleGlow{0%,100%{box-shadow:0 0 0 0 rgba(250,44,85,0)}50%{box-shadow:0 0 14px 0 rgba(250,44,85,.18)}}
-html body header.top .llm-top-btn{animation:llmCapsuleGlow 4.5s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){html body header.top .llm-top-btn{animation:none}}
+<style>/*capsule-island-calm-20270102:胶囊岛动画修复,去呼吸光晕/回弹/横向挤压,只留平滑淡入与按压*/
+html body header.top .llm-top-btn{animation:none}
 /*tokens-footer-20270101:tokens灰字移页脚,顶栏只留余额滚动胶囊*/
 footer #llmTokenLine{box-sizing:border-box;max-width:100%;overflow:hidden;text-align:center;font-size:10.5px;line-height:1.65;letter-spacing:.02em;color:#8e8e93;padding:8px 12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #llmTokenLine .tk-sep{opacity:.55;margin:0 .45em}
@@ -8786,7 +8784,7 @@ function roll(el,to,prefix,suffix){
   var from=shown,t0=performance.now(),dur=700;animating=true;
   function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),v=from+(to-from)*e;
     suppress=true;el.textContent=prefix+v.toFixed(2)+suffix;suppress=false;
-    el.style.transform="translateY("+((1-e)*-2)+"px)";el.style.opacity=String(0.55+0.45*e);
+    el.style.transform="";el.style.opacity="";
     if(k<1)requestAnimationFrame(step);
     else{shown=to;animating=false;el.style.transform="";el.style.opacity="";
       if(el.textContent!==target){suppress=true;el.textContent=target;suppress=false}}}
@@ -8867,28 +8865,22 @@ setInterval(window.__scanFailPanels,1500);window.__scanFailPanels();
 })();
 </script>
 
-<style>/*capsule-fluid-20270101:顶栏胶囊流畅变形对齐dock*/
-html body header.top .gh-repo-bar{transform-origin:50% 0;will-change:transform;transition:transform .38s cubic-bezier(.34,1.45,.64,1),background-color .24s cubic-bezier(.32,.72,0,1),box-shadow .24s cubic-bezier(.32,.72,0,1);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-html.ttml-scrolled body header.top .gh-repo-bar{transform:scale(.985) translateY(1px)}
-html body header.top .gh-repo-bar:active{transform:scale(.975)}
-html body header.top .gh-repo-bar>*{transition:transform .32s cubic-bezier(.32,.72,0,1),opacity .24s cubic-bezier(.32,.72,0,1)}
-html body header.top .llm-top-btn:active,html body header.top .ui-lang-btn:active,html body header.top .gh-top-btn:active{transform:scale(.96)}
-#llmTopBalance{font-variant-numeric:tabular-nums;transition:transform .32s cubic-bezier(.32,.72,0,1),opacity .24s}
-@media (prefers-reduced-motion:reduce){html body header.top .gh-repo-bar,html body header.top .gh-repo-bar>*{transition:none!important;transform:none!important}}
+<style>/*capsule-island-calm-20270102:胶囊岛只做背景/阴影/边框的平滑过渡,不缩放不变形不回弹*/
+html body header.top .gh-repo-bar{transform:none;will-change:auto;transition:background-color .28s cubic-bezier(.32,.72,0,1),box-shadow .28s cubic-bezier(.32,.72,0,1),border-color .28s cubic-bezier(.32,.72,0,1);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html.ttml-scrolled body header.top .gh-repo-bar{transform:none}
+html body header.top .gh-repo-bar:active{transform:none}
+html body header.top .llm-top-btn,html body header.top .ui-lang-btn,html body header.top .gh-top-btn{transition:background-color .24s cubic-bezier(.32,.72,0,1),transform .18s cubic-bezier(.32,.72,0,1)}
+html body header.top .llm-top-btn:active,html body header.top .ui-lang-btn:active,html body header.top .gh-top-btn:active{transform:scale(.97)}
+#llmTopBalance{font-variant-numeric:tabular-nums;transition:none}
+html body .ttml-dock{transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .24s cubic-bezier(.32,.72,0,1)!important}
+html body .ttml-dock button{transition:background-color .24s cubic-bezier(.32,.72,0,1),color .24s cubic-bezier(.32,.72,0,1),transform .18s cubic-bezier(.32,.72,0,1)}
+html body .ttml-dock button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){html body header.top .gh-repo-bar,html body header.top .llm-top-btn,html body header.top .ui-lang-btn,html body header.top .gh-top-btn,html body .ttml-dock,html body .ttml-dock button{transition:none!important}}
 </style>
-<script>/*capsule-fluid-20270101 FLIP宽度变形*/
-(function(){"use strict";var bar=null,lastW=0,raf=0,anim=null;
-function flip(){if(!bar)return;var w=bar.getBoundingClientRect().width;
- if(lastW&&Math.abs(w-lastW)>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-  if(anim)anim.cancel();
-  anim=bar.animate([{transform:"scaleX("+(lastW/w)+") scaleY(.96)"},{transform:"scaleX(1) scaleY(1)"}],{duration:380,easing:"cubic-bezier(.32,.72,0,1)"});
- }
- lastW=w;}
-function init(){bar=document.querySelector("header.top .gh-repo-bar");if(!bar)return;
- lastW=bar.getBoundingClientRect().width;
- new MutationObserver(function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(flip)}).observe(bar,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","hidden","style"]});
- bar.addEventListener("contextmenu",function(e){e.preventDefault()});
- addEventListener("resize",function(){lastW=bar.getBoundingClientRect().width},{passive:true});}
+<script>/*capsule-island-calm-20270102:已移除 FLIP scaleX 变形,胶囊宽度变化直接落位不再挤压;长按菜单仍禁用*/
+(function(){"use strict";
+function init(){var bar=document.querySelector("header.top .gh-repo-bar");if(!bar)return;
+ bar.addEventListener("contextmenu",function(e){e.preventDefault()});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
 
