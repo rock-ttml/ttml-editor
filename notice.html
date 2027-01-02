@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- notice-facebook-20270102 -->
+<!-- notice-opt-20270102 -->
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -188,13 +188,17 @@
       .lex-entry .pill{min-height:36px;padding:7px 16px;font-size:13px;background:var(--inner)}
       .lex-entry .pill.lex-main{background:rgba(250,44,85,.16);color:var(--accent)}
       .lex-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+          .notice-toc a.on{background:rgba(250,44,85,.16);color:var(--accent)}
+      .to-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(28,28,30,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease}
+      .to-top.show{opacity:1;pointer-events:auto;transform:none}
+      .to-top:active{transform:scale(.94)}
     </style>
   </head>
   <body>
     <div class="wrap">
       <a class="back" href="./index.html">← 返回 TTML Editor</a>
       <div class="masthead"><img class="brand-logo" draggable="false" src="data:image/png;base64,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" alt="TTML Editor LOGO" width="56" height="56" decoding="async" /><h1>使用<span class="thin">须知</span></h1></div>
-      <p class="lead">加注音、加翻译、打轴，在歌词板里边听边改。改完导出，或一键贡献。花一分钟看完，少踩坑。</p>
+      <p class="lead">注音、翻译、打轴，边听边改。改完导出，或一键贡献到歌词库。先花一分钟看完，少踩坑。</p>
       <nav class="lex-entry" aria-label="AI 词库入口">
         <a class="pill lex-main" href="https://rock-ttml.github.io/ttml-lexicon/" target="_blank" rel="noopener noreferrer">AI 词库官网<span class="ext">↗</span></a>
         <a class="pill" href="https://github.com/rock-ttml/ttml-lexicon" target="_blank" rel="noopener noreferrer">词库仓库<span class="ext">↗</span></a>
@@ -212,6 +216,7 @@
           <p>把一份 TTML 歌词做成你想要的样子：<b>加注音、加翻译、逐行改</b>，跟着歌在歌词板里看效果。最后导出，或直接嵌进 MP3 / FLAC。</p>
           <p>免费、不用注册，打开就能用。注音语言覆盖日语、韩语、粤语、闽南语、苗语、越南语等外语和中国方言，自动识别和手动列表一致，标签统一 ja-Latn 这种格式（如 ko-Latn、yue-Latn，普通话/四川话/东北话为 cmn-Latn）。吴语只保留一个「吴语」；蛮讲话是<b>温州泰顺</b>的（代码 manjiang，标签 cdo-Latn），不是诸暨话，也不是吴语。拉丁字母外语按读音拼读，不是原样抄写；方言单字读音来自汉字音典（MCPDict）。对唱左右分声部，背景歌词和译文一起显示。歌名、歌曲信息不注音，混排的英语词和符号也不注，只注目标语言、逐段对齐。外语署名生成翻译时标签译中文、人名机构保留，纯中文署名不翻译。</p>
           <p>生成注音 / 翻译前会自动拉取 <a href="https://rock-ttml.github.io/ttml-lexicon/" target="_blank" rel="noopener noreferrer">AI 学习词库</a>的词表合并，本机已学的优先，本地命中就不调大模型、只补缺的，省额度。注音一次点生成会在内部自动补齐坏行；「翻译 ⇄ 音译互转」可整首互换翻译与音译（原文时间轴不动，可撤销）。点「分享」可自选最多 10 行歌词、选风格生成分享图。</p>
+          <p>导入歌曲<b>不会自动注音</b>，点生成才加，文件自带的注音会保留。没点「取消空格」，载入、预览、导出都<b>不改原文空格和格式</b>，预览里空格照原样看得见。某行生成失败，失败行下方会写清行号、原因和处理办法，可一键上报 AI 修复、重新生成、保留旧版或跳过该行；跳过不影响复制、贡献和导出。</p>
         </section>
 
         <section>
@@ -243,7 +248,7 @@
             <li>Key 会<b>自动加密存在这台设备上</b>，刷新还在，不用重填；不明文存，也<b>不会写进导出的文件</b>。每个站点、每个浏览器各存各的，换个地方打开要重填。</li>
             <li>用别人的设备，记得点「<b>清除已保存</b>」再走，别把 Key 留下。</li>
             <li>费用是服务商按用量收的，<b>和本站无关</b>。设置里能看额度、用量和预估费用，DeepSeek 还标高峰期/低峰期。报 401 多半是 Key 填错、被删、过期，或账户没余额。</li>
-            <li>一键贡献推荐「<b>用 GitHub 登录</b>」：在 GitHub 页面输代码授权，只申请<b>公开仓库权限</b>（public_repo），凭据加密存在本机。GitHub 登录接口不允许网页直读，请求经本站小代理（<span class="copyable">ttml-github-login.netlify.app</span>）转发，代理只转发、不存储；连不上时页面会明说，可改用令牌方式。</li>
+            <li>一键贡献推荐「<b>用 GitHub 登录</b>」：在 GitHub 页面输代码授权，只申请<b>公开仓库权限</b>（public_repo），凭据加密存在本机。GitHub 登录接口不允许网页直读，请求经本站小代理转发（Cloudflare Workers 优先，Netlify 兜底），代理只转发、不存储；连不上时页面会明说，可改用令牌方式。</li>
             <li>令牌同理加密存本机，别给大权限。公开仓库的歌词<b>不用登录</b>就能预览、下载、载入编辑。</li>
           </ul>
         </section>
@@ -295,7 +300,7 @@
 
         <section>
           <h2><span class="n">8</span>版本与获取</h2>
-          <p>现行预览版 <b>v4.0.0B</b>，正式版 <b>v4.0.0</b>（Latest）保留，旧版发行版都保留。在线用这个页面即可；中国大陆可走 <a href="https://modelscope.cn/studios/rockdev2003/ttml-editor" target="_blank" rel="noopener noreferrer">大陆镜像（魔搭）</a>（词库页镜像 <a href="https://modelscope.cn/studios/rockdev2003/ttml-lexicon" target="_blank" rel="noopener noreferrer">魔搭词库</a>，手动上传版可能晚于最新版），海外可走 <a href="https://developed-fuchsia-a8puvuns.edgeone.dev/" target="_blank" rel="noopener noreferrer">EdgeOne 镜像</a>（大陆直连不保证），各入口是同一份工具；单文件附件在 <a href="https://github.com/rock-ttml/ttml-editor/releases" target="_blank" rel="noopener noreferrer">GitHub 发行版</a>下载，文件名形如 <span class="copyable">TTML-Editor-v版本号.html</span>，下载后双击离线使用。组织 <a class="copyable" href="https://github.com/rock-ttml" target="_blank" rel="noopener noreferrer">rock-ttml</a> 下四个仓库：工具 ttml-editor、歌词 ttml-lyrics、登录代理 ttml-github-login、AI 词库 ttml-lexicon。Packages 新包为 npm <span class="copyable">@rock-ttml/ttml-editor</span> 与镜像 <span class="copyable">ghcr.io/rock-ttml/ttml-editor</span>，旧名包停更保留。</p>
+          <p>现行正式版 <b>v4.0.1</b>（Latest），旧版发行版都保留。更新和优化日志会发在 <a href="https://www.facebook.com/share/19kYe5iWSu/" target="_blank" rel="noopener noreferrer">Facebook 主页</a>。在线用这个页面即可；中国大陆可走 <a href="https://modelscope.cn/studios/rockdev2003/ttml-editor" target="_blank" rel="noopener noreferrer">大陆镜像（魔搭）</a>（词库页镜像 <a href="https://modelscope.cn/studios/rockdev2003/ttml-lexicon" target="_blank" rel="noopener noreferrer">魔搭词库</a>，手动上传版可能晚于最新版），海外可走 <a href="https://developed-fuchsia-a8puvuns.edgeone.dev/" target="_blank" rel="noopener noreferrer">EdgeOne 镜像</a>（大陆直连不保证），各入口是同一份工具；单文件附件在 <a href="https://github.com/rock-ttml/ttml-editor/releases" target="_blank" rel="noopener noreferrer">GitHub 发行版</a>下载，文件名形如 <span class="copyable">TTML-Editor-v版本号.html</span>，下载后双击离线使用。组织 <a class="copyable" href="https://github.com/rock-ttml" target="_blank" rel="noopener noreferrer">rock-ttml</a> 下四个仓库：工具 ttml-editor、歌词 ttml-lyrics、登录代理 ttml-github-login、AI 词库 ttml-lexicon。Packages 新包为 npm <span class="copyable">@rock-ttml/ttml-editor</span> 与镜像 <span class="copyable">ghcr.io/rock-ttml/ttml-editor</span>，旧名包停更保留。</p>
         </section>
 
         <section>
@@ -330,18 +335,10 @@
             <a class="op-chip" href="https://github.com/rock-ttml/ttml-editor" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库：rock-ttml/ttml-editor">
               <span class="op-ic op-ic-gh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>GitHub
             </a>
-            <a class="op-chip" href="https://x.com/TheRock_Dev" target="_blank" rel="noopener noreferrer" aria-label="X：@TheRock_Dev">
-              <span class="op-ic op-ic-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></span>X
-            </a>
             <a class="op-chip" href="https://t.me/ttmlxiugai" target="_blank" rel="noopener noreferrer" aria-label="Telegram：TTML Editor 频道">
               <span class="op-ic op-ic-tg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>Telegram
             </a>
             </div>
-          </div>
-          <p>联络地址：</p>
-          <div class="link-row" style="grid-template-columns:repeat(2,1fr)" aria-label="联络地址">
-            <a class="pill" href="https://maps.app.goo.gl/GgRNn6CJv3b3v2ZPA" target="_blank" rel="noopener noreferrer" aria-label="联络地址一（Google 地图）">联络地址一<span class="ext" aria-hidden="true">↗</span></a>
-            <a class="pill" href="https://maps.app.goo.gl/q1scFz1k6Lu5cKM8A" target="_blank" rel="noopener noreferrer" aria-label="联络地址二（Google 地图）">联络地址二<span class="ext" aria-hidden="true">↗</span></a>
           </div>
         </section>
       </div>
@@ -349,7 +346,7 @@
       <footer>
         <div><a class="back" href="./index.html">← 返回 TTML Editor主页</a></div>
         <div class="copyable">TTML Editor v4.0.1 · 网页运营者：Rock</div>
-        <div>© 2026 Rock 版权所有 · 歌词及歌曲版权归原权利方所有，本工具仅供个人使用。</div>
+        <div>© 2027 Rock 版权所有 · 歌词及歌曲版权归原权利方所有，本工具仅供个人使用。</div>
       </footer>
     </div>
     <script>
@@ -361,7 +358,12 @@
           if (!e.target.closest || !e.target.closest('.copyable')) e.preventDefault();
         }, { capture: true });
         document.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
-      })();
+        if ("IntersectionObserver" in window) {
+        var links=toc.querySelectorAll("a");
+        var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)});var on=toc.querySelector("a.on");if(on)on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}})},{rootMargin:"-30% 0px -60% 0px"});
+        secs.forEach(function(sec){io2.observe(sec)});
+      }
+    })();
     </script>
     <script>
     (function () {
@@ -375,6 +377,10 @@
       }
       addEventListener("scroll", onScroll, { passive: true });
       onScroll();
+      var topBtn=document.createElement("button");topBtn.className="to-top";topBtn.type="button";topBtn.textContent="↑";topBtn.setAttribute("aria-label","回到顶部");
+      topBtn.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+      document.body.appendChild(topBtn);
+      addEventListener("scroll",function(){topBtn.classList.toggle("show",scrollY>600)},{passive:true});
       var secs = Array.prototype.slice.call(document.querySelectorAll(".card section"));
       var toc = document.createElement("nav");
       toc.className = "notice-toc";
