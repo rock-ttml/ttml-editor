@@ -1,6 +1,6 @@
 {
-  "name": "TTML 修改",
-  "short_name": "TTML 修改",
+  "name": "TTML Editor",
+  "short_name": "TTML Editor",
   "description": "歌词注音、翻译、逐段对齐与导出",
   "start_url": "./",
   "scope": "./",
